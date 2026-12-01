@@ -15,26 +15,18 @@ export interface SyncedWallet {
 
 const DEFAULT_SEED_ACCOUNTS = [
   {
-    name: 'BDV (Banco de Venezuela)',
+    name: 'Banco Nacional (VES)',
     type: 'bank_ves',
     currency: 'VES',
-    current_balance: 14874.45,
+    current_balance: 0,
     icon: 'business-outline',
-    color: 'butter',
-  },
-  {
-    name: 'Banco Bolívares (Principal)',
-    type: 'bank_ves',
-    currency: 'VES',
-    current_balance: 339051.32,
-    icon: 'wallet-outline',
     color: 'butter',
   },
   {
     name: 'Efectivo USD',
     type: 'cash_usd',
     currency: 'USD',
-    current_balance: 475,
+    current_balance: 0,
     icon: 'cash-outline',
     color: 'sky',
   },

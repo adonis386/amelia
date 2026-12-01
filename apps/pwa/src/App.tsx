@@ -4,6 +4,7 @@ import {
   type ChatMessage,
 } from '../../../packages/ai/geminiAssistant';
 import { createClient, type User } from '@supabase/supabase-js';
+import { AuthScreen } from './components/AuthScreen';
 import {
   PersonalFinancePlan,
   type CategoryBudget,
@@ -147,6 +148,8 @@ export default function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authMsg, setAuthMsg] = useState<string | null>(null);
   const [cloudSynced, setCloudSynced] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [skipAuthLocal, setSkipAuthLocal] = useState(false);
 
   // Hydrate from localStorage
   useEffect(() => {
@@ -248,6 +251,7 @@ export default function App() {
       const user = data.session?.user ?? null;
       if (!mounted) return;
       setAuthUser(user);
+      setAuthChecked(true);
       if (user) void loadCloud(user);
     });
 
@@ -457,6 +461,15 @@ export default function App() {
       setAiLoading(false);
     }
   };
+
+  if (supabaseClient && authChecked && !authUser && !skipAuthLocal) {
+    return (
+      <AuthScreen
+        supabase={supabaseClient}
+        onContinueLocal={() => setSkipAuthLocal(true)}
+      />
+    );
+  }
 
   return (
     <div className="app-shell">
