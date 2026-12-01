@@ -4,8 +4,15 @@ import {
   type ChatMessage,
 } from '../../../packages/ai/geminiAssistant';
 import { createClient } from '@supabase/supabase-js';
+import {
+  PersonalFinancePlan,
+  type CategoryBudget,
+  type DebtItem,
+  type RecurringPayment,
+  type SavingsGoal,
+} from './components/PersonalFinancePlan';
 
-type Tab = 'home' | 'pos' | 'ai' | 'settings';
+type Tab = 'home' | 'plan' | 'pos' | 'ai' | 'settings';
 type Currency = 'VES' | 'USD' | 'USDT';
 
 interface Wallet {
@@ -74,6 +81,38 @@ export default function App() {
   const [todaySalesUsd, setTodaySalesUsd] = useState(0);
   const [newProdName, setNewProdName] = useState('');
   const [newProdPrice, setNewProdPrice] = useState('');
+
+  // Personal Finance Pro (Subscriptions, Fixed Bills, Budgets, Debts, Goals)
+  const [recurring, setRecurring] = useState<RecurringPayment[]>([
+    {
+      id: 'rec_net',
+      title: 'Internet Fibra',
+      kind: 'fixed_bill',
+      amount: 30,
+      currency: 'USD',
+      frequency: 'monthly',
+      dueDay: 5,
+      active: true,
+    },
+    {
+      id: 'rec_sub',
+      title: 'Suscripción Streaming',
+      kind: 'subscription',
+      amount: 10,
+      currency: 'USD',
+      frequency: 'monthly',
+      dueDay: 15,
+      active: true,
+    },
+  ]);
+  const [budgets, setBudgets] = useState<CategoryBudget[]>([
+    { id: 'b1', category: 'Alimentación', limitUsd: 200, spentUsd: 45 },
+    { id: 'b2', category: 'Transporte', limitUsd: 60, spentUsd: 15 },
+  ]);
+  const [debts, setDebts] = useState<DebtItem[]>([]);
+  const [goals, setGoals] = useState<SavingsGoal[]>([
+    { id: 'g1', title: 'Fondo de Emergencia', targetUsd: 1000, savedUsd: 475 },
+  ]);
 
   // Gemini AI + Supabase settings
   const [geminiKey, setGeminiKey] = useState(
@@ -449,6 +488,51 @@ export default function App() {
         </>
       )}
 
+      {tab === 'plan' && (
+        <PersonalFinancePlan
+          activeRate={activeRate}
+          recurring={recurring}
+          budgets={budgets}
+          debts={debts}
+          goals={goals}
+          onAddRecurring={(item) => setRecurring((prev) => [item, ...prev])}
+          onPayRecurring={(item) => {
+            setWallets((prev) =>
+              prev.map((w) =>
+                w.id === 'cash'
+                  ? { ...w, balance: Math.round((w.balance - item.amount) * 100) / 100 }
+                  : w
+              )
+            );
+            setMonthlyExpense((v) => v + item.amount);
+          }}
+          onDeleteRecurring={(id) =>
+            setRecurring((prev) => prev.filter((r) => r.id !== id))
+          }
+          onAddBudget={(item) => setBudgets((prev) => [item, ...prev])}
+          onAddDebt={(item) => setDebts((prev) => [item, ...prev])}
+          onSettleDebt={(d) => {
+            const delta = d.direction === 'owed_to_me' ? d.remainingUsd : -d.remainingUsd;
+            setWallets((prev) =>
+              prev.map((w) =>
+                w.id === 'cash'
+                  ? { ...w, balance: Math.round((w.balance + delta) * 100) / 100 }
+                  : w
+              )
+            );
+            setDebts((prev) => prev.filter((x) => x.id !== d.id));
+          }}
+          onAddGoal={(item) => setGoals((prev) => [item, ...prev])}
+          onContributeGoal={(id, amt) => {
+            setGoals((prev) =>
+              prev.map((g) =>
+                g.id === id ? { ...g, savedUsd: g.savedUsd + amt } : g
+              )
+            );
+          }}
+        />
+      )}
+
       {tab === 'pos' && (
         <div className="card-pad">
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -672,6 +756,7 @@ export default function App() {
         {(
           [
             { key: 'home', label: 'Inicio' },
+            { key: 'plan', label: 'Plan' },
             { key: 'pos', label: 'Negocio' },
             { key: 'ai', label: 'Amelia IA' },
             { key: 'settings', label: 'Ajustes' },

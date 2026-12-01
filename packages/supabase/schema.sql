@@ -172,3 +172,49 @@ create policy "customer_payments_owner" on public.customer_payments for all usin
 create policy "sale_items_owner" on public.sale_items for all
   using (exists (select 1 from public.sales s where s.id = sale_items.sale_id and s.user_id = auth.uid()))
   with check (exists (select 1 from public.sales s where s.id = sale_items.sale_id and s.user_id = auth.uid()));
+
+-- ============================================================================
+-- 10. Personal Finance Pro: Subscriptions, Fixed Bills, Budgets & Debts
+-- ============================================================================
+
+create table if not exists public.recurring_payments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null,
+  kind text not null check (kind in ('subscription', 'fixed_bill')),
+  amount numeric(14, 2) not null check (amount > 0),
+  currency text not null check (currency in ('VES', 'USD', 'USDT')),
+  frequency text not null check (frequency in ('weekly', 'biweekly', 'monthly', 'yearly')),
+  due_day integer not null check (due_day between 1 and 31),
+  account_id uuid null references public.accounts(id) on delete set null,
+  active boolean not null default true,
+  last_paid_at timestamptz null
+);
+
+create table if not exists public.budgets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  category_name text not null,
+  monthly_limit_usd numeric(14, 2) not null check (monthly_limit_usd > 0),
+  spent_usd numeric(14, 2) not null default 0 check (spent_usd >= 0)
+);
+
+create table if not exists public.debts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  person_name text not null,
+  direction text not null check (direction in ('i_owe', 'owed_to_me')),
+  total_amount numeric(14, 2) not null check (total_amount > 0),
+  remaining_amount numeric(14, 2) not null check (remaining_amount >= 0),
+  currency text not null check (currency in ('VES', 'USD', 'USDT')),
+  due_date timestamptz null,
+  note text not null default ''
+);
+
+alter table public.recurring_payments enable row level security;
+alter table public.budgets enable row level security;
+alter table public.debts enable row level security;
+
+create policy "recurring_owner" on public.recurring_payments for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "budgets_owner" on public.budgets for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "debts_owner" on public.debts for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
