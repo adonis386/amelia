@@ -12,6 +12,7 @@ import {
   type PosCustomer,
   type PosSupplier,
 } from './components/BusinessPosPanel';
+import { CelebrationOverlay } from './components/CelebrationOverlay';
 import {
   PersonalFinancePlan,
   type CategoryBudget,
@@ -193,6 +194,10 @@ export default function App() {
   const [isListening, setIsListening] = useState(false);
   const [aiMode, setAiMode] = useState<'chat' | 'task'>('chat');
   const [showAiPrompts, setShowAiPrompts] = useState(false);
+  const [celebration, setCelebration] = useState<{
+    title: string;
+    subtitle?: string;
+  } | null>(null);
   const [syncingBcv, setSyncingBcv] = useState(false);
 
   // Supabase Auth & Cloud Sync state
@@ -655,6 +660,10 @@ export default function App() {
       )
     );
     setTodaySalesUsd((v) => v + saleTotalUsd);
+    setCelebration({
+      title: isCredit ? '¡Venta a crédito registrada!' : '¡Venta cobrada!',
+      subtitle: `${fmt(saleTotalUsd, 'USD')} sumados a tu negocio`,
+    });
   };
 
   const executeAgentAction = (
@@ -1371,6 +1380,10 @@ export default function App() {
             if (supabaseClient && authUser) {
               void insertSupabaseGoal(supabaseClient, authUser.id, item);
             }
+            setCelebration({
+              title: '¡Nueva meta creada!',
+              subtitle: `${item.title} · Meta ${fmt(item.targetUsd, 'USD')}`,
+            });
           }}
           onContributeGoal={(id, amt) => {
             setGoals((prev) =>
@@ -1379,6 +1392,12 @@ export default function App() {
                 const nextSaved = g.savedUsd + amt;
                 if (supabaseClient && authUser) {
                   void updateSupabaseGoal(supabaseClient, id, nextSaved);
+                }
+                if (nextSaved >= g.targetUsd && g.savedUsd < g.targetUsd) {
+                  setCelebration({
+                    title: '¡Meta alcanzada!',
+                    subtitle: `Completaste "${g.title}"`,
+                  });
                 }
                 return { ...g, savedUsd: nextSaved };
               })
@@ -1739,6 +1758,13 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <CelebrationOverlay
+        visible={celebration !== null}
+        title={celebration?.title ?? ''}
+        subtitle={celebration?.subtitle}
+        onClose={() => setCelebration(null)}
+      />
 
       <nav className="tabbar">
         {(
