@@ -439,9 +439,43 @@ export const PersonalFinancePlan: React.FC<Props> = ({
       {/* 2. BUDGETS */}
       {subTab === 'budgets' && (
         <>
-          <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-            Define cuánto quieres gastar como máximo al mes en cada categoría.
+          <div
+            style={{
+              background: 'var(--primary-soft)',
+              border: '1px solid var(--primary)',
+              borderRadius: 10,
+              padding: 12,
+              fontSize: 12,
+              color: 'var(--on-primary)',
+              lineHeight: 1.5,
+            }}
+          >
+            <strong>¿Cómo funciona?</strong> Ponte un tope mensual por categoría
+            (ej. <em>Comida \$200</em>). Cada vez que registres un gasto en esa
+            categoría, Amelia descuenta automáticamente y te avisa cuánto te queda.
           </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {[
+              { cat: 'Comida', lim: '200' },
+              { cat: 'Transporte', lim: '60' },
+              { cat: 'Servicios', lim: '80' },
+              { cat: 'Compras', lim: '100' },
+            ].map((p) => (
+              <button
+                key={p.cat}
+                className="btn-secondary"
+                style={{ fontSize: 11, padding: '5px 9px' }}
+                onClick={() => {
+                  setBudCat(p.cat);
+                  setBudLimit(p.lim);
+                }}
+              >
+                + {p.cat} (${p.lim})
+              </button>
+            ))}
+          </div>
+
           <div style={{ display: 'flex', gap: 6 }}>
             <input
               className="input"
@@ -472,13 +506,15 @@ export const PersonalFinancePlan: React.FC<Props> = ({
                 setBudLimit('');
               }}
             >
-              +
+              Crear
             </button>
           </div>
 
           {budgets.map((b) => {
             const pct = Math.min(100, Math.round((b.spentUsd / b.limitUsd) * 100));
-            const danger = pct >= 90;
+            const remaining = Math.max(0, b.limitUsd - b.spentUsd);
+            const over = b.spentUsd > b.limitUsd;
+            const danger = pct >= 90 || over;
             return (
               <div
                 key={b.id}
@@ -488,15 +524,27 @@ export const PersonalFinancePlan: React.FC<Props> = ({
                   padding: 12,
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                  <strong>{b.category}</strong>
-                  <span className="tabular" style={{ color: danger ? 'var(--down)' : 'var(--muted)' }}>
-                    {fmtUsd(b.spentUsd)} / {fmtUsd(b.limitUsd)} ({pct}%)
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  <strong style={{ fontSize: 14 }}>{b.category}</strong>
+                  <span
+                    className="tabular"
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: danger ? 'var(--down)' : 'var(--up)',
+                    }}
+                  >
+                    {over
+                      ? `Excedido por ${fmtUsd(b.spentUsd - b.limitUsd)}`
+                      : `Te quedan ${fmtUsd(remaining)}`}
                   </span>
+                </div>
+                <div className="tabular" style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>
+                  Gastado {fmtUsd(b.spentUsd)} de {fmtUsd(b.limitUsd)} ({pct}%)
                 </div>
                 <div
                   style={{
-                    height: 6,
+                    height: 7,
                     background: 'var(--border)',
                     borderRadius: 99,
                     marginTop: 8,

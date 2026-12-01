@@ -451,8 +451,20 @@ export default function App() {
 
     const inUsd =
       target.currency === 'VES' ? val / Math.max(activeRate, 1) : val;
-    if (txType === 'income') setMonthlyIncome((v) => v + inUsd);
-    else setMonthlyExpense((v) => v + inUsd);
+    if (txType === 'income') {
+      setMonthlyIncome((v) => v + inUsd);
+    } else {
+      setMonthlyExpense((v) => v + inUsd);
+      const catLower = txCategory.toLowerCase();
+      setBudgets((prev) =>
+        prev.map((b) =>
+          b.category.toLowerCase().includes(catLower) ||
+          catLower.includes(b.category.toLowerCase())
+            ? { ...b, spentUsd: Math.round((b.spentUsd + inUsd) * 100) / 100 }
+            : b
+        )
+      );
+    }
 
     const labelNote = txNote.trim()
       ? `${txCategory} · ${txNote.trim()}`
