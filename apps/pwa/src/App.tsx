@@ -133,6 +133,7 @@ export default function App() {
   const [txCategory, setTxCategory] = useState<string>('Sueldo');
   const [txNote, setTxNote] = useState('');
   const [txAlreadyInBalance, setTxAlreadyInBalance] = useState(false);
+  const [showTxSheet, setShowTxSheet] = useState(false);
   const [recentTxs, setRecentTxs] = useState<RecentTx[]>([]);
   const [monthlyIncome, setMonthlyIncome] = useState(0);
   const [monthlyExpense, setMonthlyExpense] = useState(0);
@@ -532,6 +533,7 @@ export default function App() {
 
     setTxAmount('');
     setTxNote('');
+    setShowTxSheet(false);
     showToast(
       `✓ ${txType === 'income' ? 'Ingreso' : 'Gasto'} guardado en ${target.name}`
     );
@@ -982,8 +984,8 @@ export default function App() {
                   {eurRate ? ` · EUR BCV Bs. ${eurRate.toFixed(2)}` : ''}
                 </div>
               </div>
-              <button className="btn-primary" onClick={() => setTab('pos')}>
-                POS
+              <button className="btn-primary" onClick={() => setShowTxSheet(true)}>
+                + Registrar
               </button>
             </div>
 
@@ -1168,152 +1170,49 @@ export default function App() {
           })}
 
           <div className="card-pad">
-            <div style={{ fontSize: 13, fontWeight: 700 }}>
-              Registrar ingreso o gasto
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ fontSize: 13, fontWeight: 700 }}>
+                Últimos movimientos
+              </div>
               <button
-                className={txType === 'income' ? 'btn-primary' : 'btn-secondary'}
-                style={{ flex: 1 }}
-                onClick={() => {
-                  setTxType('income');
-                  setTxCategory('Sueldo');
-                }}
+                className="btn-primary"
+                style={{ padding: '6px 12px', fontSize: 12 }}
+                onClick={() => setShowTxSheet(true)}
               >
-                + Ingreso / Ganancia
-              </button>
-              <button
-                className={txType === 'expense' ? 'btn-primary' : 'btn-secondary'}
-                style={{ flex: 1 }}
-                onClick={() => {
-                  setTxType('expense');
-                  setTxCategory('Comida');
-                }}
-              >
-                - Gasto
+                + Movimiento
               </button>
             </div>
 
-            {/* Category selector chips (Sueldo, Ganancia de servicio, etc.) */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {(txType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(
-                (cat) => (
-                  <button
-                    key={cat}
-                    className="btn-secondary"
-                    style={{
-                      fontSize: 11,
-                      padding: '6px 10px',
-                      background:
-                        txCategory === cat
-                          ? 'var(--primary-soft)'
-                          : 'var(--surface-subtle)',
-                      borderColor:
-                        txCategory === cat ? 'var(--primary)' : 'var(--border)',
-                      color:
-                        txCategory === cat ? 'var(--on-primary)' : 'var(--muted)',
-                    }}
-                    onClick={() => setTxCategory(cat)}
-                  >
-                    {cat}
-                  </button>
-                )
-              )}
-            </div>
-
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)' }}>
-              BILLETERA ({wallets.find((w) => w.id === activeTxWalletId)?.name ?? ''})
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {wallets.map((w) => {
-                const selected = w.id === activeTxWalletId;
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    className="btn-secondary"
-                    style={{
-                      fontSize: 11,
-                      padding: '6px 10px',
-                      background: selected
-                        ? 'var(--primary-soft)'
-                        : 'var(--surface-subtle)',
-                      borderColor: selected ? 'var(--primary)' : 'var(--border)',
-                      color: selected ? 'var(--on-primary)' : 'var(--muted)',
-                    }}
-                    onClick={() => setTxWalletId(w.id)}
-                  >
-                    {w.name} ({w.currency})
-                  </button>
-                );
-              })}
-            </div>
-            <input
-              className="input"
-              placeholder="Nota opcional (ej. Quincena, Cliente diseño)"
-              value={txNote}
-              onChange={(e) => setTxNote(e.target.value)}
-            />
-            {txType === 'income' && (
-              <label
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontSize: 12,
-                  color: 'var(--muted)',
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={txAlreadyInBalance}
-                  onChange={(e) => setTxAlreadyInBalance(e.target.checked)}
-                />
-                <span>
-                  Ya está incluido en mi saldo (solo sumar a ingresos del mes)
-                </span>
-              </label>
-            )}
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input
-                className="input tabular"
-                placeholder="Monto"
-                inputMode="decimal"
-                value={txAmount}
-                onChange={(e) => setTxAmount(e.target.value)}
-              />
-              <button className="btn-primary" onClick={handleQuickTx}>
-                Guardar
-              </button>
-            </div>
-
-            {recentTxs.length > 0 && (
-              <div style={{ marginTop: 8 }}>
-                <div
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    color: 'var(--muted)',
-                    marginBottom: 6,
-                  }}
-                >
-                  ÚLTIMOS MOVIMIENTOS
-                </div>
+            {recentTxs.length === 0 ? (
+              <div style={{ fontSize: 12, color: 'var(--muted)', padding: '8px 0' }}>
+                Aún no hay movimientos registrados. Toca <strong>+ Movimiento</strong> para agregar un ingreso o gasto.
+              </div>
+            ) : (
+              <div>
                 {recentTxs.map((tx) => (
                   <div
                     key={tx.id}
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
-                      padding: '8px 0',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '10px 0',
                       borderBottom: '1px solid var(--border)',
                       fontSize: 13,
                     }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ fontWeight: 600 }}>{tx.category}</div>
-                      <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                      <div
+                        style={{
+                          fontSize: 11,
+                          color: 'var(--muted)',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         {tx.walletName}
                         {tx.note ? ` · ${tx.note}` : ''} · {tx.date}
                       </div>
@@ -1322,6 +1221,8 @@ export default function App() {
                       className="tabular"
                       style={{
                         fontWeight: 700,
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
                         color: tx.type === 'income' ? 'var(--up)' : 'var(--down)',
                       }}
                     >
@@ -1837,6 +1738,155 @@ export default function App() {
             <strong>Instalar en iPhone (iOS):</strong> Abre esta web en Safari →
             toca el botón <strong>Compartir</strong> →{' '}
             <strong>Agregar a pantalla de inicio</strong>.
+          </div>
+        </div>
+      )}
+
+      {showTxSheet && (
+        <div
+          className="sheet-backdrop"
+          onClick={() => setShowTxSheet(false)}
+        >
+          <div
+            className="sheet-panel"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sheet-handle" />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong style={{ fontSize: 16 }}>Nuevo movimiento</strong>
+              <button
+                className="btn-secondary"
+                style={{ padding: '4px 10px', fontSize: 12 }}
+                onClick={() => setShowTxSheet(false)}
+              >
+                Cerrar
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                className={txType === 'income' ? 'btn-primary' : 'btn-secondary'}
+                style={{ flex: 1 }}
+                onClick={() => {
+                  setTxType('income');
+                  setTxCategory('Sueldo');
+                }}
+              >
+                + Ingreso
+              </button>
+              <button
+                className={txType === 'expense' ? 'btn-primary' : 'btn-secondary'}
+                style={{ flex: 1 }}
+                onClick={() => {
+                  setTxType('expense');
+                  setTxCategory('Comida');
+                }}
+              >
+                - Gasto
+              </button>
+            </div>
+
+            <input
+              className="input tabular"
+              style={{ fontSize: 22, fontWeight: 700, textAlign: 'center' }}
+              placeholder="0.00"
+              inputMode="decimal"
+              autoFocus
+              value={txAmount}
+              onChange={(e) => setTxAmount(e.target.value)}
+            />
+
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)' }}>
+              CATEGORÍA
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {(txType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(
+                (cat) => (
+                  <button
+                    key={cat}
+                    className="btn-secondary"
+                    style={{
+                      fontSize: 11,
+                      padding: '6px 10px',
+                      background:
+                        txCategory === cat
+                          ? 'var(--primary-soft)'
+                          : 'var(--surface-subtle)',
+                      borderColor:
+                        txCategory === cat ? 'var(--primary)' : 'var(--border)',
+                      color:
+                        txCategory === cat ? 'var(--on-primary)' : 'var(--muted)',
+                    }}
+                    onClick={() => setTxCategory(cat)}
+                  >
+                    {cat}
+                  </button>
+                )
+              )}
+            </div>
+
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)' }}>
+              BILLETERA ({wallets.find((w) => w.id === activeTxWalletId)?.name ?? ''})
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {wallets.map((w) => {
+                const selected = w.id === activeTxWalletId;
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    className="btn-secondary"
+                    style={{
+                      fontSize: 11,
+                      padding: '6px 10px',
+                      background: selected
+                        ? 'var(--primary-soft)'
+                        : 'var(--surface-subtle)',
+                      borderColor: selected ? 'var(--primary)' : 'var(--border)',
+                      color: selected ? 'var(--on-primary)' : 'var(--muted)',
+                    }}
+                    onClick={() => setTxWalletId(w.id)}
+                  >
+                    {w.name} ({w.currency})
+                  </button>
+                );
+              })}
+            </div>
+
+            <input
+              className="input"
+              placeholder="Nota opcional"
+              value={txNote}
+              onChange={(e) => setTxNote(e.target.value)}
+            />
+
+            {txType === 'income' && (
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  fontSize: 12,
+                  color: 'var(--muted)',
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={txAlreadyInBalance}
+                  onChange={(e) => setTxAlreadyInBalance(e.target.checked)}
+                />
+                <span>Ya está en mi saldo (solo sumar a ingresos del mes)</span>
+              </label>
+            )}
+
+            <button
+              className="btn-primary"
+              style={{ minHeight: 44, fontSize: 15 }}
+              onClick={handleQuickTx}
+            >
+              Guardar movimiento
+            </button>
           </div>
         </div>
       )}
