@@ -400,18 +400,26 @@ export default function App() {
     }
   };
 
+  const activeTxWalletId = useMemo(
+    () =>
+      wallets.some((w) => w.id === txWalletId)
+        ? txWalletId
+        : (wallets[0]?.id ?? ''),
+    [wallets, txWalletId]
+  );
+
   const handleQuickTx = () => {
     const val = Number(txAmount.replace(',', '.'));
     if (!Number.isFinite(val) || val <= 0) return;
 
-    const target = wallets.find((w) => w.id === txWalletId);
+    const target = wallets.find((w) => w.id === activeTxWalletId);
     if (!target) return;
 
     const delta = txType === 'income' ? val : -val;
     const nextBalance = Math.round((target.balance + delta) * 100) / 100;
     setWallets((prev) =>
       prev.map((w) =>
-        w.id === txWalletId ? { ...w, balance: nextBalance } : w
+        w.id === target.id ? { ...w, balance: nextBalance } : w
       )
     );
 
@@ -1099,17 +1107,33 @@ export default function App() {
               )}
             </div>
 
-            <select
-              className="input"
-              value={txWalletId}
-              onChange={(e) => setTxWalletId(e.target.value)}
-            >
-              {wallets.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name} ({w.currency})
-                </option>
-              ))}
-            </select>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)' }}>
+              BILLETERA ({wallets.find((w) => w.id === activeTxWalletId)?.name ?? ''})
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {wallets.map((w) => {
+                const selected = w.id === activeTxWalletId;
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    className="btn-secondary"
+                    style={{
+                      fontSize: 11,
+                      padding: '6px 10px',
+                      background: selected
+                        ? 'var(--primary-soft)'
+                        : 'var(--surface-subtle)',
+                      borderColor: selected ? 'var(--primary)' : 'var(--border)',
+                      color: selected ? 'var(--on-primary)' : 'var(--muted)',
+                    }}
+                    onClick={() => setTxWalletId(w.id)}
+                  >
+                    {w.name} ({w.currency})
+                  </button>
+                );
+              })}
+            </div>
             <input
               className="input"
               placeholder="Nota opcional (ej. Quincena, Cliente diseño)"
