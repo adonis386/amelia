@@ -42,8 +42,8 @@ export interface AmeliaAiResponse {
 }
 
 const GEMINI_MODELS = [
-  'gemini-3.8-flash',
   'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
   'gemini-2.5-flash-lite',
 ] as const;
 
@@ -159,7 +159,12 @@ export async function askAmeliaGemini(
     const errBody = await response.text().catch(() => '');
     lastError = `Error de Gemini API (${response.status} en ${model}): ${errBody.slice(0, 140) || 'verifica tu API key.'}`;
 
-    if (response.status !== 404 && response.status !== 429) {
+    // Fall back to next model on 404 (unavailable), 429 (quota), or 5xx (503 high demand)
+    if (
+      response.status !== 404 &&
+      response.status !== 429 &&
+      response.status < 500
+    ) {
       break;
     }
   }
