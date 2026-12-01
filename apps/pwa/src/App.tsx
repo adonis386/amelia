@@ -3,7 +3,7 @@ import {
   askAmeliaGemini,
   type ChatMessage,
 } from '../../../packages/ai/geminiAssistant';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type User } from '@supabase/supabase-js';
 import {
   PersonalFinancePlan,
   type CategoryBudget,
@@ -11,6 +11,12 @@ import {
   type RecurringPayment,
   type SavingsGoal,
 } from './components/PersonalFinancePlan';
+import {
+  hydrateOrSeedFromSupabase,
+  recordSupabaseTransaction,
+  syncSupabaseRates,
+  syncWalletBalance,
+} from './services/supabaseSync';
 
 type Tab = 'home' | 'plan' | 'pos' | 'ai' | 'settings';
 type Currency = 'VES' | 'USD' | 'USDT';
@@ -134,6 +140,14 @@ export default function App() {
   const [aiLoading, setAiLoading] = useState(false);
   const [syncingBcv, setSyncingBcv] = useState(false);
 
+  // Supabase Auth & Cloud Sync state
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authMsg, setAuthMsg] = useState<string | null>(null);
+  const [cloudSynced, setCloudSynced] = useState(false);
+
   // Hydrate from localStorage
   useEffect(() => {
     try {
@@ -200,6 +214,98 @@ export default function App() {
     [supabaseUrl, supabaseKey]
   );
 
+  // Listen to Supabase Auth session & auto-hydrate/seed cloud balances
+  useEffect(() => {
+    if (!supabaseClient) {
+      setAuthUser(null);
+      setCloudSynced(false);
+      return;
+    }
+
+    let mounted = true;
+
+    const loadCloud = async (user: User) => {
+      try {
+        const cloud = await hydrateOrSeedFromSupabase(supabaseClient, user.id);
+        if (!mounted) return;
+        if (cloud.wallets.length > 0) {
+          setWallets(cloud.wallets);
+          setTxWalletId(cloud.wallets[0]!.id);
+        }
+        if (cloud.goals.length > 0) setGoals(cloud.goals);
+        if (cloud.recurring.length > 0) setRecurring(cloud.recurring);
+        setCloudSynced(true);
+        setAuthMsg('Sincronizado con Supabase ✓');
+      } catch (err) {
+        if (!mounted) return;
+        setAuthMsg(
+          err instanceof Error ? err.message : 'Error sincronizando con Supabase.'
+        );
+      }
+    };
+
+    void supabaseClient.auth.getSession().then(({ data }) => {
+      const user = data.session?.user ?? null;
+      if (!mounted) return;
+      setAuthUser(user);
+      if (user) void loadCloud(user);
+    });
+
+    const { data: sub } = supabaseClient.auth.onAuthStateChange(
+      (_event, session) => {
+        const user = session?.user ?? null;
+        if (!mounted) return;
+        setAuthUser(user);
+        if (user) {
+          void loadCloud(user);
+        } else {
+          setCloudSynced(false);
+        }
+      }
+    );
+
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [supabaseClient]);
+
+  const handleSupabaseAuth = async (mode: 'login' | 'signup') => {
+    if (!supabaseClient) {
+      setAuthMsg('Configura primero VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY.');
+      return;
+    }
+    if (!authEmail.trim() || authPassword.length < 6) {
+      setAuthMsg('Ingresa un correo válido y contraseña (mín. 6 caracteres).');
+      return;
+    }
+    setAuthBusy(true);
+    setAuthMsg(null);
+    try {
+      const res =
+        mode === 'login'
+          ? await supabaseClient.auth.signInWithPassword({
+              email: authEmail.trim(),
+              password: authPassword,
+            })
+          : await supabaseClient.auth.signUp({
+              email: authEmail.trim(),
+              password: authPassword,
+            });
+
+      if (res.error) {
+        setAuthMsg(res.error.message);
+      } else if (mode === 'signup' && !res.data.session) {
+        setAuthMsg('Cuenta creada. Revisa tu correo para confirmar o inicia sesión.');
+      } else {
+        setAuthPassword('');
+        setAuthMsg('Sesión iniciada ✓');
+      }
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
   const handleSyncBcv = async () => {
     setSyncingBcv(true);
     try {
@@ -209,7 +315,17 @@ export default function App() {
       ]);
       const usdData = (await usdRes.json()) as { promedio?: number };
       if (usdData.promedio && usdData.promedio > 0) {
-        setBcvRate(Math.round(usdData.promedio * 100) / 100);
+        const nextUsd = Math.round(usdData.promedio * 100) / 100;
+        setBcvRate(nextUsd);
+        if (supabaseClient && authUser) {
+          void syncSupabaseRates(
+            supabaseClient,
+            authUser.id,
+            nextUsd,
+            eurRate,
+            customRate
+          );
+        }
       }
       if (eurRes && eurRes.ok) {
         const eurData = (await eurRes.json()) as { promedio?: number };
@@ -230,11 +346,10 @@ export default function App() {
     if (!target) return;
 
     const delta = txType === 'income' ? val : -val;
+    const nextBalance = Math.round((target.balance + delta) * 100) / 100;
     setWallets((prev) =>
       prev.map((w) =>
-        w.id === txWalletId
-          ? { ...w, balance: Math.round((w.balance + delta) * 100) / 100 }
-          : w
+        w.id === txWalletId ? { ...w, balance: nextBalance } : w
       )
     );
 
@@ -243,6 +358,19 @@ export default function App() {
     if (txType === 'income') setMonthlyIncome((v) => v + inUsd);
     else setMonthlyExpense((v) => v + inUsd);
     setTxAmount('');
+
+    if (supabaseClient && authUser) {
+      void syncWalletBalance(supabaseClient, target.id, nextBalance);
+      void recordSupabaseTransaction(supabaseClient, authUser.id, {
+        accountId: target.id,
+        amount: val,
+        currency: target.currency,
+        exchangeRate: target.currency === 'VES' ? activeRate : 1,
+        amountInBaseUsd: inUsd,
+        type: txType,
+        note: txType === 'income' ? 'Ingreso rápido PWA' : 'Gasto rápido PWA',
+      });
+    }
   };
 
   const cartTotalUsd = useMemo(() => {
@@ -254,13 +382,26 @@ export default function App() {
 
   const handlePosCheckout = () => {
     if (cartTotalUsd <= 0) return;
-    setWallets((prev) =>
-      prev.map((w) =>
-        w.id === 'cash'
-          ? { ...w, balance: Math.round((w.balance + cartTotalUsd) * 100) / 100 }
-          : w
-      )
-    );
+    const usdWallet =
+      wallets.find((w) => w.currency === 'USD') ?? wallets[0];
+    if (usdWallet) {
+      const nextBal = Math.round((usdWallet.balance + cartTotalUsd) * 100) / 100;
+      setWallets((prev) =>
+        prev.map((w) => (w.id === usdWallet.id ? { ...w, balance: nextBal } : w))
+      );
+      if (supabaseClient && authUser) {
+        void syncWalletBalance(supabaseClient, usdWallet.id, nextBal);
+        void recordSupabaseTransaction(supabaseClient, authUser.id, {
+          accountId: usdWallet.id,
+          amount: cartTotalUsd,
+          currency: usdWallet.currency,
+          exchangeRate: 1,
+          amountInBaseUsd: cartTotalUsd,
+          type: 'income',
+          note: 'Venta POS Amelia',
+        });
+      }
+    }
     setItems((prev) =>
       prev.map((it) =>
         it.type === 'product' && cart[it.id]
@@ -320,7 +461,20 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <span className="brand">Amelia</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className="brand">Amelia</span>
+          <button
+            className="btn-secondary"
+            style={{
+              padding: '3px 8px',
+              fontSize: 11,
+              color: cloudSynced ? 'var(--up)' : 'var(--muted)',
+            }}
+            onClick={() => setTab('settings')}
+          >
+            {cloudSynced ? 'Nube ✓' : 'Local'}
+          </button>
+        </div>
         <button className="btn-secondary" onClick={handleSyncBcv} disabled={syncingBcv}>
           {syncingBcv ? 'BCV...' : `BCV Bs. ${bcvRate.toFixed(2)}`}
         </button>
@@ -706,7 +860,84 @@ export default function App() {
 
       {tab === 'settings' && (
         <div className="card-pad">
-          <div style={{ fontWeight: 700, fontSize: 15 }}>Google Gemini API Key</div>
+          <div style={{ fontWeight: 700, fontSize: 15 }}>
+            Cuenta en la Nube (Supabase)
+          </div>
+          {authUser ? (
+            <div
+              style={{
+                border: '1px solid var(--primary)',
+                background: 'var(--primary-soft)',
+                borderRadius: 8,
+                padding: 12,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 13 }}>
+                  {authUser.email}
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--up)' }}>
+                  {cloudSynced
+                    ? 'Saldos sincronizados con Supabase ✓'
+                    : 'Conectando...'}
+                </div>
+              </div>
+              <button
+                className="btn-secondary"
+                onClick={() => void supabaseClient?.auth.signOut()}
+              >
+                Salir
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <input
+                className="input"
+                type="email"
+                placeholder="Tu correo (ej. adonis@gmail.com)"
+                value={authEmail}
+                onChange={(e) => setAuthEmail(e.target.value)}
+              />
+              <input
+                className="input"
+                type="password"
+                placeholder="Contraseña (mín. 6 caracteres)"
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+              />
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  className="btn-primary"
+                  style={{ flex: 1 }}
+                  disabled={authBusy}
+                  onClick={() => void handleSupabaseAuth('login')}
+                >
+                  Iniciar sesión
+                </button>
+                <button
+                  className="btn-secondary"
+                  style={{ flex: 1 }}
+                  disabled={authBusy}
+                  onClick={() => void handleSupabaseAuth('signup')}
+                >
+                  Crear cuenta
+                </button>
+              </div>
+              {authMsg && (
+                <div style={{ fontSize: 12, color: 'var(--on-primary)' }}>
+                  {authMsg}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div style={{ fontWeight: 700, fontSize: 15, marginTop: 8 }}>
+            Google Gemini API Key
+          </div>
           <input
             className="input"
             type="password"
