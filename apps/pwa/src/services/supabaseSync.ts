@@ -72,6 +72,7 @@ export async function hydrateOrSeedFromSupabase(
   debts: DebtItem[];
   posItems: SyncedPosItem[];
   recentTxs: SyncedRecentTx[];
+  aiMessages: { role: 'user' | 'assistant'; text: string }[];
 }> {
   let { data: accRows, error: accErr } = await supabase
     .from('accounts')
@@ -104,7 +105,7 @@ export async function hydrateOrSeedFromSupabase(
 
   const walletNameMap = new Map(wallets.map((w) => [w.id, w.name]));
 
-  const [goalsRes, recRes, budRes, debtRes, itemRes, txRes] = await Promise.all([
+  const [goalsRes, recRes, budRes, debtRes, itemRes, txRes, aiRes] = await Promise.all([
     supabase
       .from('financial_goals')
       .select('id, title, target_amount, current_amount')
@@ -132,6 +133,12 @@ export async function hydrateOrSeedFromSupabase(
       .eq('user_id', userId)
       .order('date', { ascending: false })
       .limit(15),
+    supabase
+      .from('ai_messages')
+      .select('role, content')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: true })
+      .limit(30),
   ]);
 
   const goals: SavingsGoal[] = (goalsRes.data ?? []).map((g) => ({
@@ -195,7 +202,12 @@ export async function hydrateOrSeedFromSupabase(
       };
     });
 
-  return { wallets, goals, recurring, budgets, debts, posItems, recentTxs };
+  const aiMessages = (aiRes.data ?? []).map((m) => ({
+    role: m.role as 'user' | 'assistant',
+    text: String(m.content),
+  }));
+
+  return { wallets, goals, recurring, budgets, debts, posItems, recentTxs, aiMessages };
 }
 
 export async function createSupabaseWallet(
@@ -391,4 +403,24 @@ export async function insertSupabasePosItem(
     stock_qty: item.stock,
     active: true,
   });
+}
+
+export async function insertSupabaseAiMessage(
+  supabase: SupabaseClient,
+  userId: string,
+  role: 'user' | 'assistant',
+  content: string
+): Promise<void> {
+  await supabase.from('ai_messages').insert({
+    user_id: userId,
+    role,
+    content,
+  });
+}
+
+export async function clearSupabaseAiMessages(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<void> {
+  await supabase.from('ai_messages').delete().eq('user_id', userId);
 }

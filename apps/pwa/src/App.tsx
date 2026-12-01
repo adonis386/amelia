@@ -15,10 +15,12 @@ import {
   type SavingsGoal,
 } from './components/PersonalFinancePlan';
 import {
+  clearSupabaseAiMessages,
   createSupabaseWallet,
   deleteSupabaseDebt,
   deleteSupabaseRecurring,
   hydrateOrSeedFromSupabase,
+  insertSupabaseAiMessage,
   insertSupabaseBudget,
   insertSupabaseDebt,
   insertSupabaseGoal,
@@ -295,6 +297,7 @@ export default function App() {
         if (cloud.debts.length > 0) setDebts(cloud.debts);
         if (cloud.posItems.length > 0) setItems(cloud.posItems);
         if (cloud.recentTxs.length > 0) setRecentTxs(cloud.recentTxs);
+        if (cloud.aiMessages.length > 0) setMessages(cloud.aiMessages);
         setCloudSynced(true);
         setAuthMsg('Sincronizado con Supabase ✓');
       } catch (err) {
@@ -753,6 +756,9 @@ export default function App() {
     if (!overrideText) setChatInput('');
     const nextHistory: ChatMessage[] = [...messages, { role: 'user', text }];
     setMessages(nextHistory);
+    if (supabaseClient && authUser) {
+      void insertSupabaseAiMessage(supabaseClient, authUser.id, 'user', text);
+    }
     setAiLoading(true);
     try {
       const result = await askAmeliaGemini(
@@ -777,10 +783,16 @@ export default function App() {
       const confirmation = result.action
         ? executeAgentAction(result.action, text)
         : '';
-      setMessages([
-        ...nextHistory,
-        { role: 'assistant', text: `${result.reply}${confirmation}` },
-      ]);
+      const fullReply = `${result.reply}${confirmation}`;
+      setMessages([...nextHistory, { role: 'assistant', text: fullReply }]);
+      if (supabaseClient && authUser) {
+        void insertSupabaseAiMessage(
+          supabaseClient,
+          authUser.id,
+          'assistant',
+          fullReply
+        );
+      }
     } catch (err) {
       setMessages([
         ...nextHistory,
@@ -1419,6 +1431,23 @@ export default function App() {
                   : 'Agrega tu API Key de Gemini en Ajustes'}
               </div>
             </div>
+            <button
+              className="btn-secondary"
+              style={{ padding: '4px 8px', fontSize: 11 }}
+              onClick={() => {
+                setMessages([
+                  {
+                    role: 'assistant',
+                    text: '¡Chat reiniciado! ¿En qué te ayudo con tus finanzas?',
+                  },
+                ]);
+                if (supabaseClient && authUser) {
+                  void clearSupabaseAiMessages(supabaseClient, authUser.id);
+                }
+              }}
+            >
+              Limpiar
+            </button>
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>

@@ -218,3 +218,18 @@ alter table public.debts enable row level security;
 create policy "recurring_owner" on public.recurring_payments for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "budgets_owner" on public.budgets for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "debts_owner" on public.debts for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- ============================================================================
+-- 11. Amelia IA Chat History
+-- ============================================================================
+
+create table if not exists public.ai_messages (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null check (role in ('user', 'assistant')),
+  content text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.ai_messages enable row level security;
+create policy "ai_messages_owner" on public.ai_messages for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
