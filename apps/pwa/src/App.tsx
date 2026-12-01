@@ -583,15 +583,32 @@ export default function App() {
     setCart({});
   };
 
-  const executeAgentAction = (action: AmeliaAiAction): string => {
+  const executeAgentAction = (
+    action: AmeliaAiAction,
+    rawUserText = ''
+  ): string => {
     if (action.type === 'add_transaction' && action.amount > 0) {
-      const requestedWallet = action.walletName?.trim().toLowerCase();
+      const searchText = [
+        action.walletName ?? '',
+        action.note ?? '',
+        rawUserText,
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      // 1. Exact or substring match against any wallet name (checks walletName, note, and raw user text)
+      const matchedByName = wallets.find((w) => {
+        const wLower = w.name.toLowerCase();
+        const firstToken = wLower.split(/[\s(]+/)[0] ?? wLower;
+        return (
+          (action.walletName &&
+            wLower.includes(action.walletName.trim().toLowerCase())) ||
+          (firstToken.length >= 3 && searchText.includes(firstToken))
+        );
+      });
+
       const target =
-        (requestedWallet
-          ? wallets.find((w) =>
-              w.name.toLowerCase().includes(requestedWallet)
-            )
-          : undefined) ??
+        matchedByName ??
         wallets.find((w) => w.currency === action.currency) ??
         wallets[0];
       if (!target) return '';
@@ -749,7 +766,9 @@ export default function App() {
         },
         messages
       );
-      const confirmation = result.action ? executeAgentAction(result.action) : '';
+      const confirmation = result.action
+        ? executeAgentAction(result.action, text)
+        : '';
       setMessages([
         ...nextHistory,
         { role: 'assistant', text: `${result.reply}${confirmation}` },
