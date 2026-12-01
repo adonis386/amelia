@@ -43,8 +43,8 @@ export interface AmeliaAiResponse {
 
 const GEMINI_MODELS = [
   'gemini-3.5-flash-lite',
-  'gemini-3.8-flash',
   'gemini-2.5-flash-lite',
+  'gemini-3.8-flash',
 ] as const;
 
 function parseAgentResponse(rawText: string): AmeliaAiResponse {
@@ -117,7 +117,7 @@ export async function askAmeliaGemini(
     .join('\n');
 
   const contents = [
-    ...history.slice(-6).map((m) => ({
+    ...history.slice(-4).map((m) => ({
       role: m.role === 'assistant' ? 'model' : 'user',
       parts: [{ text: m.text }],
     })),
@@ -132,7 +132,7 @@ export async function askAmeliaGemini(
     contents,
     generationConfig: {
       temperature: 0.3,
-      maxOutputTokens: 450,
+      maxOutputTokens: 220,
     },
   });
 
