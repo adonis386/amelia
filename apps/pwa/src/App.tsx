@@ -103,9 +103,9 @@ export default function App() {
     },
     {
       id: 'rec_sub',
-      title: 'Suscripción Streaming',
+      title: 'Netflix',
       kind: 'subscription',
-      amount: 10,
+      amount: 7.99,
       currency: 'USD',
       frequency: 'monthly',
       dueDay: 15,
@@ -822,7 +822,7 @@ export default function App() {
               </div>
               <div style={{ fontSize: 11, color: 'var(--muted)' }}>
                 {geminiKey
-                  ? 'Gemini 2.5 Flash conectado · Analiza tus saldos reales'
+                  ? 'Gemini 3.8 Flash conectado · Analiza tus saldos reales'
                   : 'Agrega tu API Key de Gemini en Ajustes'}
               </div>
             </div>

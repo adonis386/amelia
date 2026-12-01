@@ -53,6 +53,98 @@ interface Props {
 
 type PlanSubTab = 'recurring' | 'budgets' | 'debts' | 'goals';
 
+interface BrandMatch {
+  slug: string;
+  color: string;
+  bg: string;
+}
+
+const SUBSCRIPTION_BRANDS: Record<string, BrandMatch> = {
+  netflix: { slug: 'netflix', color: 'E50914', bg: '#FDECEC' },
+  spotify: { slug: 'spotify', color: '1DB954', bg: '#EAF9EE' },
+  disney: { slug: 'disneyplus', color: '113CCF', bg: '#EEF2FF' },
+  hbo: { slug: 'max', color: '002BE7', bg: '#EEF2FF' },
+  max: { slug: 'max', color: '002BE7', bg: '#EEF2FF' },
+  youtube: { slug: 'youtube', color: 'FF0000', bg: '#FDECEC' },
+  prime: { slug: 'primevideo', color: '00A8E1', bg: '#E6F7FC' },
+  amazon: { slug: 'amazon', color: 'FF9900', bg: '#FFF7E6' },
+  icloud: { slug: 'icloud', color: '3693F3', bg: '#EFF7FF' },
+  apple: { slug: 'apple', color: '181A20', bg: '#F5F7FA' },
+  chatgpt: { slug: 'openai', color: '10A37F', bg: '#E6F7F1' },
+  canva: { slug: 'canva', color: '00C4CC', bg: '#E6FAFB' },
+  playstation: { slug: 'playstation', color: '003791', bg: '#EEF2FF' },
+  xbox: { slug: 'xbox', color: '107C10', bg: '#EAF9EE' },
+};
+
+const QUICK_PRESETS = [
+  { title: 'Netflix', amount: '7.99', kind: 'subscription' as const },
+  { title: 'Disney+', amount: '5.99', kind: 'subscription' as const },
+  { title: 'HBO Max', amount: '5.99', kind: 'subscription' as const },
+  { title: 'Spotify', amount: '5.99', kind: 'subscription' as const },
+  { title: 'YouTube', amount: '6.99', kind: 'subscription' as const },
+  { title: 'Internet', amount: '30', kind: 'fixed_bill' as const },
+  { title: 'Alquiler', amount: '200', kind: 'fixed_bill' as const },
+];
+
+function matchBrand(title: string): BrandMatch | null {
+  const lower = title.toLowerCase();
+  for (const [key, brand] of Object.entries(SUBSCRIPTION_BRANDS)) {
+    if (lower.includes(key)) return brand;
+  }
+  return null;
+}
+
+const BrandAvatar: React.FC<{ title: string }> = ({ title }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+  const brand = matchBrand(title);
+
+  if (brand && !imgFailed) {
+    return (
+      <div
+        style={{
+          width: 38,
+          height: 38,
+          borderRadius: 8,
+          background: brand.bg,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}
+      >
+        <img
+          src={`https://cdn.simpleicons.org/${brand.slug}/${brand.color}`}
+          alt={title}
+          width={20}
+          height={20}
+          onError={() => setImgFailed(true)}
+        />
+      </div>
+    );
+  }
+
+  const initials = title.trim().slice(0, 2).toUpperCase() || 'PF';
+  return (
+    <div
+      style={{
+        width: 38,
+        height: 38,
+        borderRadius: 8,
+        background: 'var(--primary-soft)',
+        color: 'var(--on-primary)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontWeight: 700,
+        fontSize: 13,
+        flexShrink: 0,
+      }}
+    >
+      {initials}
+    </div>
+  );
+};
+
 const FREQ_LABEL: Record<RecurringPayment['frequency'], string> = {
   weekly: 'Semanal',
   biweekly: 'Quincenal',
@@ -90,11 +182,11 @@ export const PersonalFinancePlan: React.FC<Props> = ({
   onContributeGoal,
 }) => {
   const [subTab, setSubTab] = useState<PlanSubTab>('recurring');
+  const [showForm, setShowForm] = useState(false);
 
-  // Forms
   const [recTitle, setRecTitle] = useState('');
   const [recAmount, setRecAmount] = useState('');
-  const [recKind, setRecKind] = useState<'subscription' | 'fixed_bill'>('fixed_bill');
+  const [recKind, setRecKind] = useState<'subscription' | 'fixed_bill'>('subscription');
   const [recFreq, setRecFreq] = useState<RecurringPayment['frequency']>('monthly');
   const [recDay, setRecDay] = useState('15');
 
@@ -120,7 +212,7 @@ export const PersonalFinancePlan: React.FC<Props> = ({
 
   return (
     <div className="card-pad">
-      {/* Sub-tabs */}
+      {/* Clean Sub-tabs */}
       <div
         style={{
           display: 'grid',
@@ -163,99 +255,141 @@ export const PersonalFinancePlan: React.FC<Props> = ({
             style={{
               background: 'var(--primary-soft)',
               border: '1px solid var(--primary)',
-              borderRadius: 8,
-              padding: 12,
+              borderRadius: 10,
+              padding: 14,
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
             }}
           >
             <div>
-              <div style={{ fontSize: 11, color: 'var(--muted)' }}>
-                Compromisos fijos / mes
+              <div style={{ fontSize: 12, color: 'var(--on-primary)', fontWeight: 600 }}>
+                Suscripciones y pagos fijos
               </div>
-              <div className="tabular" style={{ fontSize: 20, fontWeight: 700 }}>
-                {fmtUsd(monthlyCommitmentsUsd)}
+              <div className="tabular" style={{ fontSize: 22, fontWeight: 700, marginTop: 2 }}>
+                {fmtUsd(monthlyCommitmentsUsd)}{' '}
+                <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--muted)' }}>
+                  / mes
+                </span>
               </div>
-            </div>
-            <div style={{ fontSize: 12, color: 'var(--on-primary)', fontWeight: 600 }}>
-              {recurring.length} activos
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <button
-                className={recKind === 'fixed_bill' ? 'btn-primary' : 'btn-secondary'}
-                style={{ flex: 1 }}
-                onClick={() => setRecKind('fixed_bill')}
-              >
-                Pago fijo
-              </button>
-              <button
-                className={recKind === 'subscription' ? 'btn-primary' : 'btn-secondary'}
-                style={{ flex: 1 }}
-                onClick={() => setRecKind('subscription')}
-              >
-                Suscripción
-              </button>
-            </div>
-            <input
-              className="input"
-              placeholder="Ej. Internet, Alquiler, Netflix, Spotify"
-              value={recTitle}
-              onChange={(e) => setRecTitle(e.target.value)}
-            />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 72px', gap: 6 }}>
-              <input
-                className="input tabular"
-                placeholder="Monto USD"
-                inputMode="decimal"
-                value={recAmount}
-                onChange={(e) => setRecAmount(e.target.value)}
-              />
-              <select
-                className="input"
-                value={recFreq}
-                onChange={(e) =>
-                  setRecFreq(e.target.value as RecurringPayment['frequency'])
-                }
-              >
-                <option value="monthly">Mensual</option>
-                <option value="biweekly">Quincenal</option>
-                <option value="weekly">Semanal</option>
-                <option value="yearly">Anual</option>
-              </select>
-              <input
-                className="input tabular"
-                placeholder="Día"
-                inputMode="numeric"
-                value={recDay}
-                onChange={(e) => setRecDay(e.target.value)}
-              />
             </div>
             <button
               className="btn-primary"
-              onClick={() => {
-                const amt = Number(recAmount.replace(',', '.'));
-                if (!recTitle.trim() || !amt) return;
-                onAddRecurring({
-                  id: `rec_${Date.now()}`,
-                  title: recTitle.trim(),
-                  kind: recKind,
-                  amount: amt,
-                  currency: 'USD',
-                  frequency: recFreq,
-                  dueDay: Math.max(1, Math.min(31, Number(recDay) || 1)),
-                  active: true,
-                });
-                setRecTitle('');
-                setRecAmount('');
-              }}
+              onClick={() => setShowForm((v) => !v)}
             >
-              + Agregar compromiso fijo
+              {showForm ? 'Cerrar' : '+ Nuevo'}
             </button>
           </div>
+
+          {/* 1-Tap Popular Subscription Presets */}
+          <div>
+            <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 6, fontWeight: 600 }}>
+              AGREGAR RÁPIDO
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {QUICK_PRESETS.map((p) => (
+                <button
+                  key={p.title}
+                  className="btn-secondary"
+                  style={{ fontSize: 12, padding: '6px 10px' }}
+                  onClick={() => {
+                    setRecTitle(p.title);
+                    setRecAmount(p.amount);
+                    setRecKind(p.kind);
+                    setShowForm(true);
+                  }}
+                >
+                  + {p.title}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {showForm && (
+            <div
+              style={{
+                border: '1px solid var(--border)',
+                borderRadius: 10,
+                padding: 12,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  className={recKind === 'subscription' ? 'btn-primary' : 'btn-secondary'}
+                  style={{ flex: 1 }}
+                  onClick={() => setRecKind('subscription')}
+                >
+                  Suscripción
+                </button>
+                <button
+                  className={recKind === 'fixed_bill' ? 'btn-primary' : 'btn-secondary'}
+                  style={{ flex: 1 }}
+                  onClick={() => setRecKind('fixed_bill')}
+                >
+                  Pago fijo
+                </button>
+              </div>
+              <input
+                className="input"
+                placeholder="Nombre (ej. Netflix, Disney+, Internet)"
+                value={recTitle}
+                onChange={(e) => setRecTitle(e.target.value)}
+              />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 72px', gap: 6 }}>
+                <input
+                  className="input tabular"
+                  placeholder="Monto $"
+                  inputMode="decimal"
+                  value={recAmount}
+                  onChange={(e) => setRecAmount(e.target.value)}
+                />
+                <select
+                  className="input"
+                  value={recFreq}
+                  onChange={(e) =>
+                    setRecFreq(e.target.value as RecurringPayment['frequency'])
+                  }
+                >
+                  <option value="monthly">Mensual</option>
+                  <option value="biweekly">Quincenal</option>
+                  <option value="weekly">Semanal</option>
+                  <option value="yearly">Anual</option>
+                </select>
+                <input
+                  className="input tabular"
+                  placeholder="Día"
+                  inputMode="numeric"
+                  value={recDay}
+                  onChange={(e) => setRecDay(e.target.value)}
+                />
+              </div>
+              <button
+                className="btn-primary"
+                onClick={() => {
+                  const amt = Number(recAmount.replace(',', '.'));
+                  if (!recTitle.trim() || !amt) return;
+                  onAddRecurring({
+                    id: `rec_${Date.now()}`,
+                    title: recTitle.trim(),
+                    kind: recKind,
+                    amount: amt,
+                    currency: 'USD',
+                    frequency: recFreq,
+                    dueDay: Math.max(1, Math.min(31, Number(recDay) || 1)),
+                    active: true,
+                  });
+                  setRecTitle('');
+                  setRecAmount('');
+                  setShowForm(false);
+                }}
+              >
+                Guardar compromiso
+              </button>
+            </div>
+          )}
 
           {recurring.map((r) => (
             <div
@@ -266,14 +400,16 @@ export const PersonalFinancePlan: React.FC<Props> = ({
                 justifyContent: 'space-between',
                 padding: '10px 0',
                 borderBottom: '1px solid var(--border)',
-                gap: 8,
+                gap: 10,
               }}
             >
-              <div>
-                <div style={{ fontWeight: 600, fontSize: 14 }}>{r.title}</div>
-                <div style={{ fontSize: 11, color: 'var(--muted)' }}>
-                  {r.kind === 'subscription' ? 'Suscripción' : 'Pago fijo'} ·{' '}
-                  {FREQ_LABEL[r.frequency]} · Día {r.dueDay}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1 }}>
+                <BrandAvatar title={r.title} />
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 14 }}>{r.title}</div>
+                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                    {FREQ_LABEL[r.frequency]} · Cobra el día {r.dueDay}
+                  </div>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -303,6 +439,9 @@ export const PersonalFinancePlan: React.FC<Props> = ({
       {/* 2. BUDGETS */}
       {subTab === 'budgets' && (
         <>
+          <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+            Define cuánto quieres gastar como máximo al mes en cada categoría.
+          </div>
           <div style={{ display: 'flex', gap: 6 }}>
             <input
               className="input"
@@ -313,7 +452,7 @@ export const PersonalFinancePlan: React.FC<Props> = ({
             <input
               className="input tabular"
               style={{ width: 110 }}
-              placeholder="Límite $"
+              placeholder="Tope $"
               inputMode="decimal"
               value={budLimit}
               onChange={(e) => setBudLimit(e.target.value)}
@@ -345,7 +484,7 @@ export const PersonalFinancePlan: React.FC<Props> = ({
                 key={b.id}
                 style={{
                   border: '1px solid var(--border)',
-                  borderRadius: 8,
+                  borderRadius: 10,
                   padding: 12,
                 }}
               >
@@ -381,6 +520,9 @@ export const PersonalFinancePlan: React.FC<Props> = ({
       {/* 3. DEBTS & LOANS */}
       {subTab === 'debts' && (
         <>
+          <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+            Lleva el control claro de lo que te deben y lo que debes pagar.
+          </div>
           <div style={{ display: 'flex', gap: 6 }}>
             <button
               className={debtDir === 'owed_to_me' ? 'btn-primary' : 'btn-secondary'}
@@ -474,10 +616,13 @@ export const PersonalFinancePlan: React.FC<Props> = ({
       {/* 4. SAVINGS GOALS */}
       {subTab === 'goals' && (
         <>
+          <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+            Separa tus objetivos de ahorro y suma aportes con un toque.
+          </div>
           <div style={{ display: 'flex', gap: 6 }}>
             <input
               className="input"
-              placeholder="Nueva meta (ej. Fondo emergencia)"
+              placeholder="Nueva meta (ej. Viaje, Laptop)"
               value={goalTitle}
               onChange={(e) => setGoalTitle(e.target.value)}
             />
@@ -515,7 +660,7 @@ export const PersonalFinancePlan: React.FC<Props> = ({
                 key={g.id}
                 style={{
                   border: '1px solid var(--border)',
-                  borderRadius: 8,
+                  borderRadius: 10,
                   padding: 12,
                 }}
               >

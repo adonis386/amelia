@@ -14,12 +14,15 @@ export interface ChatMessage {
   text: string;
 }
 
-const GEMINI_ENDPOINT =
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const GEMINI_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash-lite',
+] as const;
 
 /**
- * Calls Google Gemini 2.5 Flash directly with the user's API key (BYOK)
- * and injects a concise snapshot of Amelia's financial state.
+ * Calls Google Gemini API directly with the user's API key (BYOK),
+ * automatically falling back across active Flash models.
  */
 export async function askAmeliaGemini(
   apiKey: string,
@@ -64,38 +67,43 @@ export async function askAmeliaGemini(
     },
   ];
 
-  const response = await fetch(
-    `${GEMINI_ENDPOINT}?key=${encodeURIComponent(cleanKey)}`,
-    {
+  const payload = JSON.stringify({
+    system_instruction: { parts: [{ text: systemPrompt }] },
+    contents,
+    generationConfig: {
+      temperature: 0.4,
+      maxOutputTokens: 450,
+    },
+  });
+
+  let lastError = 'No se pudo conectar con Gemini API.';
+
+  for (const model of GEMINI_MODELS) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt }] },
-        contents,
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 450,
-        },
-      }),
+      body: payload,
+    });
+
+    if (response.ok) {
+      const data = (await response.json()) as {
+        candidates?: Array<{
+          content?: { parts?: Array<{ text?: string }> };
+        }>;
+      };
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (reply) return reply;
     }
-  );
 
-  if (!response.ok) {
     const errBody = await response.text().catch(() => '');
-    throw new Error(
-      `Error de Gemini API (${response.status}): ${errBody.slice(0, 140) || 'verifica tu API key.'}`
-    );
+    lastError = `Error de Gemini API (${response.status} en ${model}): ${errBody.slice(0, 140) || 'verifica tu API key.'}`;
+
+    // Only try fallback model on 404 (model unavailable) or 429 (quota)
+    if (response.status !== 404 && response.status !== 429) {
+      break;
+    }
   }
 
-  const data = (await response.json()) as {
-    candidates?: Array<{
-      content?: { parts?: Array<{ text?: string }> };
-    }>;
-  };
-
-  const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-  if (!reply) {
-    throw new Error('Gemini no devolvió respuesta. Intenta de nuevo.');
-  }
-  return reply;
+  throw new Error(lastError);
 }
