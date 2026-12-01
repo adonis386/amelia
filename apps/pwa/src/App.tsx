@@ -234,10 +234,10 @@ export default function App() {
     setCart({});
   };
 
-  const handleSendAi = async () => {
-    const text = chatInput.trim();
+  const handleSendAi = async (overrideText?: string) => {
+    const text = (overrideText ?? chatInput).trim();
     if (!text || aiLoading) return;
-    setChatInput('');
+    if (!overrideText) setChatInput('');
     const nextHistory: ChatMessage[] = [...messages, { role: 'user', text }];
     setMessages(nextHistory);
     setAiLoading(true);
@@ -549,6 +549,53 @@ export default function App() {
 
       {tab === 'ai' && (
         <div className="chat-box">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              padding: 10,
+              borderRadius: 8,
+              background: 'var(--primary-soft)',
+              border: '1px solid var(--primary)',
+            }}
+          >
+            <img
+              src={isHealthy ? '/bebe_feliz.png' : '/bebe_triste.png'}
+              alt="Amelia IA"
+              style={{ width: 36, height: 36, objectFit: 'contain' }}
+            />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 700, fontSize: 13 }}>
+                Amelia IA · Coach Financiero
+              </div>
+              <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                {geminiKey
+                  ? 'Gemini 2.5 Flash conectado · Analiza tus saldos reales'
+                  : 'Agrega tu API Key de Gemini en Ajustes'}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {[
+              '¿Cómo están mis finanzas hoy?',
+              '¿Cuánto puedo ahorrar este mes?',
+              'Analiza mis bolívares vs USD',
+              'Consejos para mi negocio POS',
+            ].map((prompt) => (
+              <button
+                key={prompt}
+                className="btn-secondary"
+                disabled={aiLoading}
+                onClick={() => void handleSendAi(prompt)}
+                style={{ fontSize: 11, padding: '6px 10px' }}
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+
           {messages.map((m, i) => (
             <div key={i} className={`bubble ${m.role}`}>
               {m.text}
