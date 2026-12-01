@@ -338,6 +338,20 @@ export async function insertSupabaseBudget(
   });
 }
 
+export async function updateSupabaseBudget(
+  supabase: SupabaseClient,
+  b: CategoryBudget
+): Promise<void> {
+  await supabase
+    .from('budgets')
+    .update({
+      category_name: b.category,
+      monthly_limit_usd: b.limitUsd,
+      spent_usd: b.spentUsd,
+    })
+    .eq('id', b.id);
+}
+
 export async function deleteSupabaseBudget(
   supabase: SupabaseClient,
   id: string

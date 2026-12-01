@@ -45,6 +45,7 @@ interface Props {
   onPayRecurring: (item: RecurringPayment) => void;
   onDeleteRecurring: (id: string) => void;
   onAddBudget: (item: CategoryBudget) => void;
+  onUpdateBudget: (item: CategoryBudget) => void;
   onDeleteBudget: (id: string) => void;
   onAddDebt: (item: DebtItem) => void;
   onSettleDebt: (item: DebtItem) => void;
@@ -179,6 +180,7 @@ export const PersonalFinancePlan: React.FC<Props> = ({
   onPayRecurring,
   onDeleteRecurring,
   onAddBudget,
+  onUpdateBudget,
   onDeleteBudget,
   onAddDebt,
   onSettleDebt,
@@ -198,6 +200,9 @@ export const PersonalFinancePlan: React.FC<Props> = ({
 
   const [budCat, setBudCat] = useState('');
   const [budLimit, setBudLimit] = useState('');
+  const [editingBudgetId, setEditingBudgetId] = useState<string | null>(null);
+  const [editBudLimit, setEditBudLimit] = useState('');
+  const [editBudSpent, setEditBudSpent] = useState('');
 
   const [debtPerson, setDebtPerson] = useState('');
   const [debtAmount, setDebtAmount] = useState('');
@@ -548,12 +553,64 @@ export const PersonalFinancePlan: React.FC<Props> = ({
                     <button
                       className="btn-secondary"
                       style={{ padding: '4px 8px', fontSize: 11 }}
+                      onClick={() => {
+                        if (editingBudgetId === b.id) {
+                          setEditingBudgetId(null);
+                        } else {
+                          setEditingBudgetId(b.id);
+                          setEditBudLimit(String(b.limitUsd));
+                          setEditBudSpent(String(b.spentUsd));
+                        }
+                      }}
+                    >
+                      ✎
+                    </button>
+                    <button
+                      className="btn-secondary"
+                      style={{ padding: '4px 8px', fontSize: 11 }}
                       onClick={() => onDeleteBudget(b.id)}
                     >
                       ×
                     </button>
                   </div>
                 </div>
+                {editingBudgetId === b.id && (
+                  <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+                    <input
+                      className="input tabular"
+                      style={{ minHeight: 36, fontSize: 12 }}
+                      placeholder="Tope $"
+                      inputMode="decimal"
+                      value={editBudLimit}
+                      onChange={(e) => setEditBudLimit(e.target.value)}
+                    />
+                    <input
+                      className="input tabular"
+                      style={{ minHeight: 36, fontSize: 12 }}
+                      placeholder="Gastado $"
+                      inputMode="decimal"
+                      value={editBudSpent}
+                      onChange={(e) => setEditBudSpent(e.target.value)}
+                    />
+                    <button
+                      className="btn-primary"
+                      style={{ padding: '6px 10px', fontSize: 11 }}
+                      onClick={() => {
+                        const lim = Number(editBudLimit.replace(',', '.'));
+                        const sp = Number(editBudSpent.replace(',', '.')) || 0;
+                        if (!Number.isFinite(lim) || lim <= 0) return;
+                        onUpdateBudget({
+                          ...b,
+                          limitUsd: lim,
+                          spentUsd: Math.max(0, sp),
+                        });
+                        setEditingBudgetId(null);
+                      }}
+                    >
+                      Guardar
+                    </button>
+                  </div>
+                )}
                 <div className="tabular" style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>
                   Gastado {fmtUsd(b.spentUsd)} de {fmtUsd(b.limitUsd)} ({pct}%)
                 </div>

@@ -31,6 +31,7 @@ import {
   recordSupabaseTransaction,
   syncSupabaseRates,
   syncWalletBalance,
+  updateSupabaseBudget,
   updateSupabaseGoal,
 } from './services/supabaseSync';
 
@@ -1295,6 +1296,14 @@ export default function App() {
             setBudgets((prev) => [item, ...prev]);
             if (supabaseClient && authUser) {
               void insertSupabaseBudget(supabaseClient, authUser.id, item);
+            }
+          }}
+          onUpdateBudget={(item) => {
+            setBudgets((prev) =>
+              prev.map((b) => (b.id === item.id ? item : b))
+            );
+            if (supabaseClient && authUser) {
+              void updateSupabaseBudget(supabaseClient, item);
             }
           }}
           onDeleteBudget={(id) => {
