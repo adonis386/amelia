@@ -274,8 +274,113 @@ body,
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 16px;
+  padding: 16px 16px 20px;
   flex: 1;
+  min-height: calc(100dvh - 124px);
+  background: radial-gradient(
+    ellipse 90% 35% at 50% 100%,
+    rgba(168, 216, 255, 0.32) 0%,
+    rgba(239, 247, 255, 0.14) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+.gemini-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 24px 12px;
+}
+
+.gemini-hero-title {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: var(--ink);
+  margin: 0;
+}
+
+.gemini-mode-pill {
+  align-self: center;
+  display: inline-flex;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.gemini-mode-btn {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 5px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.gemini-mode-btn.active {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.gemini-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 8px 6px 10px;
+  box-shadow: 0 6px 22px rgba(11, 46, 78, 0.08);
+}
+
+.gemini-composer-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  min-height: 36px;
+}
+
+.gemini-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.gemini-send-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: none;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
 }
 
 .bubble {

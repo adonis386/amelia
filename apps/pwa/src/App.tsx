@@ -191,6 +191,8 @@ export default function App() {
   const [chatInput, setChatInput] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [aiMode, setAiMode] = useState<'chat' | 'task'>('chat');
+  const [showAiPrompts, setShowAiPrompts] = useState(false);
   const [syncingBcv, setSyncingBcv] = useState(false);
 
   // Supabase Auth & Cloud Sync state
@@ -1447,112 +1449,167 @@ export default function App() {
 
       {tab === 'ai' && (
         <div className="chat-box">
+          {/* Minimal top bar for AI tab */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 10,
-              padding: 10,
-              borderRadius: 8,
-              background: 'var(--primary-soft)',
-              border: '1px solid var(--primary)',
+              justifyContent: 'space-between',
+              paddingBottom: 4,
             }}
           >
-            <img
-              src={isHealthy ? '/bebe_feliz.png' : '/bebe_triste.png'}
-              alt="Amelia IA"
-              style={{ width: 36, height: 36, objectFit: 'contain' }}
-            />
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700, fontSize: 13 }}>
-                Amelia IA · Coach Financiero
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--muted)' }}>
-                {geminiKey
-                  ? 'Gemini 4 Hydrogen conectado · Analiza tus saldos reales'
-                  : 'Agrega tu API Key de Gemini en Ajustes'}
-              </div>
-            </div>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--muted)' }}>
+              Amelia <span style={{ color: 'var(--ink)' }}>Hydrogen ▾</span>
+            </span>
             <button
               className="btn-secondary"
-              style={{ padding: '4px 8px', fontSize: 11 }}
+              style={{ padding: '4px 10px', fontSize: 11, borderRadius: 999 }}
               onClick={() => {
-                setMessages([
-                  {
-                    role: 'assistant',
-                    text: '¡Chat reiniciado! ¿En qué te ayudo con tus finanzas?',
-                  },
-                ]);
+                setMessages([]);
                 if (supabaseClient && authUser) {
                   void clearSupabaseAiMessages(supabaseClient, authUser.id);
                 }
               }}
             >
-              Limpiar
+              Nuevo chat
             </button>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {[
-              '¿Cómo están mis finanzas hoy?',
-              '¿Cuánto puedo ahorrar este mes?',
-              'Analiza mis bolívares vs USD',
-              'Consejos para mi negocio POS',
-            ].map((prompt) => (
-              <button
-                key={prompt}
-                className="btn-secondary"
-                disabled={aiLoading}
-                onClick={() => void handleSendAi(prompt)}
-                style={{ fontSize: 11, padding: '6px 10px' }}
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-
-          {messages.map((m, i) => (
-            <div key={i} className={`bubble ${m.role}`}>
-              {m.text}
+          {/* Centered Gemini-style Hero when chat has <= 1 welcome message */}
+          {messages.length <= 1 ? (
+            <div className="gemini-hero">
+              <img
+                src={isHealthy ? '/bebe_feliz.png' : '/bebe_triste.png'}
+                alt="Amelia"
+                style={{ width: 64, height: 64, objectFit: 'contain' }}
+              />
+              <h2 className="gemini-hero-title">
+                ¡Es tu turno
+                {authUser?.email
+                  ? `, ${authUser.email.split('@')[0]!.replace(/[^a-zA-Z]/g, '').slice(0, 12)}`
+                  : ''}
+                !
+              </h2>
+              <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                {aiMode === 'task'
+                  ? 'Modo Tarea: dicta gastos, ingresos, metas o suscripciones'
+                  : 'Pregúntame sobre tus saldos, BCV o cómo ahorrar mejor'}
+              </div>
             </div>
-          ))}
-          {aiLoading && (
-            <div className="bubble assistant typing-bubble">
-              <span className="typing-dot" />
-              <span className="typing-dot" />
-              <span className="typing-dot" />
-              <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 4 }}>
-                Amelia está escribiendo...
-              </span>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
+              {messages.map((m, i) => (
+                <div key={i} className={`bubble ${m.role}`}>
+                  {m.text}
+                </div>
+              ))}
+              {aiLoading && (
+                <div className="bubble assistant typing-bubble">
+                  <span className="typing-dot" />
+                  <span className="typing-dot" />
+                  <span className="typing-dot" />
+                  <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 4 }}>
+                    Amelia está escribiendo...
+                  </span>
+                </div>
+              )}
             </div>
           )}
-          <div style={{ display: 'flex', gap: 6, marginTop: 'auto' }}>
+
+          {showAiPrompts && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
+              {(aiMode === 'task'
+                ? [
+                    'Gasté $12 en comida en Efectivo USD',
+                    'Recibí $200 de sueldo en Efectivo USD',
+                    'Crea una meta de $500 para un teléfono',
+                    'Agrega Disney+ de $6 el día 10',
+                  ]
+                : [
+                    '¿Cómo están mis finanzas hoy?',
+                    '¿Cuánto puedo ahorrar este mes?',
+                    'Analiza mis bolívares vs USD',
+                  ]
+              ).map((prompt) => (
+                <button
+                  key={prompt}
+                  className="btn-secondary"
+                  disabled={aiLoading}
+                  onClick={() => {
+                    setShowAiPrompts(false);
+                    void handleSendAi(prompt);
+                  }}
+                  style={{ fontSize: 11, padding: '6px 10px', borderRadius: 999 }}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Floating Mode Pill: Chat | Tarea */}
+          <div className="gemini-mode-pill">
             <button
-              className={isListening ? 'btn-primary' : 'btn-secondary'}
-              disabled={aiLoading}
-              onClick={handleVoiceCommand}
-              title="Hablar con Amelia IA"
-              style={{ minWidth: 44, padding: '0 12px', fontSize: 16 }}
+              type="button"
+              className={`gemini-mode-btn ${aiMode === 'chat' ? 'active' : ''}`}
+              onClick={() => setAiMode('chat')}
             >
-              {isListening ? '⏹' : '🎤'}
+              Chat
+            </button>
+            <button
+              type="button"
+              className={`gemini-mode-btn ${aiMode === 'task' ? 'active' : ''}`}
+              onClick={() => setAiMode('task')}
+            >
+              Tarea
+            </button>
+          </div>
+
+          {/* Floating Gemini Pill Composer */}
+          <div className="gemini-composer">
+            <button
+              type="button"
+              className="gemini-icon-btn"
+              onClick={() => setShowAiPrompts((v) => !v)}
+              title="Sugerencias rápidas"
+            >
+              +
             </button>
             <input
-              className="input"
+              className="gemini-composer-input"
               placeholder={
                 isListening
-                  ? 'Escuchando tu comando de voz...'
-                  : 'Ej: Gasté $12 en comida...'
+                  ? 'Escuchando...'
+                  : aiMode === 'task'
+                    ? 'Ej: Gasté 15$ en comida...'
+                    : 'Pregúntale a Amelia...'
               }
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && void handleSendAi()}
             />
             <button
-              className="btn-primary"
+              type="button"
+              className="gemini-icon-btn"
               disabled={aiLoading}
-              onClick={() => void handleSendAi()}
+              onClick={handleVoiceCommand}
+              title="Comando de voz"
+              style={{
+                color: isListening ? 'var(--down)' : 'var(--muted)',
+              }}
             >
-              {aiLoading ? '...' : 'Enviar'}
+              {isListening ? '⏹' : '🎤'}
+            </button>
+            <button
+              type="button"
+              className="gemini-send-btn"
+              disabled={aiLoading}
+              onClick={() =>
+                chatInput.trim() ? void handleSendAi() : handleVoiceCommand()
+              }
+              title={chatInput.trim() ? 'Enviar' : 'Hablar'}
+            >
+              {aiLoading ? '…' : chatInput.trim() ? '↑' : 'ılı'}
             </button>
           </div>
         </div>
