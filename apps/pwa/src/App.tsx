@@ -213,6 +213,11 @@ export default function App() {
       const saved = JSON.parse(raw);
       if (Array.isArray(saved.wallets)) setWallets(saved.wallets);
       if (Array.isArray(saved.items)) setItems(saved.items);
+      if (Array.isArray(saved.recurring)) setRecurring(saved.recurring);
+      if (Array.isArray(saved.budgets)) setBudgets(saved.budgets);
+      if (Array.isArray(saved.debts)) setDebts(saved.debts);
+      if (Array.isArray(saved.goals)) setGoals(saved.goals);
+      if (Array.isArray(saved.recentTxs)) setRecentTxs(saved.recentTxs);
       if (typeof saved.bcvRate === 'number') setBcvRate(saved.bcvRate);
       if (typeof saved.customRate === 'number') setCustomRate(saved.customRate);
       if (typeof saved.geminiKey === 'string' && saved.geminiKey)
@@ -233,6 +238,11 @@ export default function App() {
         JSON.stringify({
           wallets,
           items,
+          recurring,
+          budgets,
+          debts,
+          goals,
+          recentTxs,
           bcvRate,
           customRate,
           geminiKey,
@@ -243,7 +253,20 @@ export default function App() {
     } catch {
       // ignore quota errors
     }
-  }, [wallets, items, bcvRate, customRate, geminiKey, supabaseUrl, supabaseKey]);
+  }, [
+    wallets,
+    items,
+    recurring,
+    budgets,
+    debts,
+    goals,
+    recentTxs,
+    bcvRate,
+    customRate,
+    geminiKey,
+    supabaseUrl,
+    supabaseKey,
+  ]);
 
   // Auto-sync live BCV USD & EUR rates on startup
   useEffect(() => {
