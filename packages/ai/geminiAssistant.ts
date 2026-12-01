@@ -20,6 +20,7 @@ export type AmeliaAiAction =
       txType: 'income' | 'expense';
       amount: number;
       currency: 'USD' | 'VES' | 'USDT';
+      walletName?: string;
       category: string;
       note: string;
     }
@@ -108,7 +109,7 @@ export async function askAmeliaGemini(
     walletLines,
     '',
     'ACCIONES DISPONIBLES: Si el usuario te pide registrar un gasto, ingreso/ganancia/sueldo, crear una meta o agregar una suscripción/pago fijo, confirma en texto corto y agrega AL FINAL exactamente un bloque XML con JSON válido:',
-    '1) Gasto o ingreso: <AMELIA_ACTION>{"type":"add_transaction","txType":"expense|income","amount":15,"currency":"USD|VES|USDT","category":"Comida|Sueldo|Ganancia de servicio|Servicios|Transporte|Otro","note":"detalle corto"}</AMELIA_ACTION>',
+    '1) Gasto o ingreso: <AMELIA_ACTION>{"type":"add_transaction","txType":"expense|income","amount":15,"currency":"USD|VES|USDT","walletName":"nombre exacto de la billetera (ej. BDT, BDV, Efectivo USD)","category":"Comida|Sueldo|Ganancia de servicio|Servicios|Transporte|Otro","note":"detalle corto"}</AMELIA_ACTION>',
     '2) Crear meta: <AMELIA_ACTION>{"type":"create_goal","title":"Nombre meta","targetUsd":500}</AMELIA_ACTION>',
     '3) Suscripción/pago fijo: <AMELIA_ACTION>{"type":"add_recurring","title":"Netflix","amount":7.99,"kind":"subscription|fixed_bill","dueDay":15}</AMELIA_ACTION>',
     'Si el usuario solo hace una pregunta o pide consejo, NO incluyas <AMELIA_ACTION>.',

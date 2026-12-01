@@ -585,8 +585,15 @@ export default function App() {
 
   const executeAgentAction = (action: AmeliaAiAction): string => {
     if (action.type === 'add_transaction' && action.amount > 0) {
+      const requestedWallet = action.walletName?.trim().toLowerCase();
       const target =
-        wallets.find((w) => w.currency === action.currency) ?? wallets[0];
+        (requestedWallet
+          ? wallets.find((w) =>
+              w.name.toLowerCase().includes(requestedWallet)
+            )
+          : undefined) ??
+        wallets.find((w) => w.currency === action.currency) ??
+        wallets[0];
       if (!target) return '';
 
       const delta = action.txType === 'income' ? action.amount : -action.amount;
@@ -1395,6 +1402,16 @@ export default function App() {
               {m.text}
             </div>
           ))}
+          {aiLoading && (
+            <div className="bubble assistant typing-bubble">
+              <span className="typing-dot" />
+              <span className="typing-dot" />
+              <span className="typing-dot" />
+              <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 4 }}>
+                Amelia está escribiendo...
+              </span>
+            </div>
+          )}
           <div style={{ display: 'flex', gap: 6, marginTop: 'auto' }}>
             <button
               className={isListening ? 'btn-primary' : 'btn-secondary'}
