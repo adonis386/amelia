@@ -45,10 +45,13 @@ interface Props {
   onPayRecurring: (item: RecurringPayment) => void;
   onDeleteRecurring: (id: string) => void;
   onAddBudget: (item: CategoryBudget) => void;
+  onDeleteBudget: (id: string) => void;
   onAddDebt: (item: DebtItem) => void;
   onSettleDebt: (item: DebtItem) => void;
+  onDeleteDebt: (id: string) => void;
   onAddGoal: (item: SavingsGoal) => void;
   onContributeGoal: (id: string, amountUsd: number) => void;
+  onDeleteGoal: (id: string) => void;
 }
 
 type PlanSubTab = 'recurring' | 'budgets' | 'debts' | 'goals';
@@ -176,10 +179,13 @@ export const PersonalFinancePlan: React.FC<Props> = ({
   onPayRecurring,
   onDeleteRecurring,
   onAddBudget,
+  onDeleteBudget,
   onAddDebt,
   onSettleDebt,
+  onDeleteDebt,
   onAddGoal,
   onContributeGoal,
+  onDeleteGoal,
 }) => {
   const [subTab, setSubTab] = useState<PlanSubTab>('recurring');
   const [showForm, setShowForm] = useState(false);
@@ -524,20 +530,29 @@ export const PersonalFinancePlan: React.FC<Props> = ({
                   padding: 12,
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <strong style={{ fontSize: 14 }}>{b.category}</strong>
-                  <span
-                    className="tabular"
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color: danger ? 'var(--down)' : 'var(--up)',
-                    }}
-                  >
-                    {over
-                      ? `Excedido por ${fmtUsd(b.spentUsd - b.limitUsd)}`
-                      : `Te quedan ${fmtUsd(remaining)}`}
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span
+                      className="tabular"
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 700,
+                        color: danger ? 'var(--down)' : 'var(--up)',
+                      }}
+                    >
+                      {over
+                        ? `Excedido por ${fmtUsd(b.spentUsd - b.limitUsd)}`
+                        : `Te quedan ${fmtUsd(remaining)}`}
+                    </span>
+                    <button
+                      className="btn-secondary"
+                      style={{ padding: '4px 8px', fontSize: 11 }}
+                      onClick={() => onDeleteBudget(b.id)}
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
                 <div className="tabular" style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>
                   Gastado {fmtUsd(b.spentUsd)} de {fmtUsd(b.limitUsd)} ({pct}%)
@@ -655,6 +670,13 @@ export const PersonalFinancePlan: React.FC<Props> = ({
                 >
                   Liquidar
                 </button>
+                <button
+                  className="btn-secondary"
+                  style={{ padding: '6px 8px', fontSize: 11 }}
+                  onClick={() => onDeleteDebt(d.id)}
+                >
+                  ×
+                </button>
               </div>
             </div>
           ))}
@@ -719,13 +741,22 @@ export const PersonalFinancePlan: React.FC<Props> = ({
                       {fmtUsd(g.savedUsd)} de {fmtUsd(g.targetUsd)} ({pct}%)
                     </div>
                   </div>
-                  <button
-                    className="btn-primary"
-                    style={{ padding: '6px 10px', fontSize: 11 }}
-                    onClick={() => onContributeGoal(g.id, 10)}
-                  >
-                    + $10
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <button
+                      className="btn-primary"
+                      style={{ padding: '6px 10px', fontSize: 11 }}
+                      onClick={() => onContributeGoal(g.id, 10)}
+                    >
+                      + $10
+                    </button>
+                    <button
+                      className="btn-secondary"
+                      style={{ padding: '6px 8px', fontSize: 11 }}
+                      onClick={() => onDeleteGoal(g.id)}
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
                 <div
                   style={{

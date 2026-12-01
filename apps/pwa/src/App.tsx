@@ -17,7 +17,9 @@ import {
 import {
   clearSupabaseAiMessages,
   createSupabaseWallet,
+  deleteSupabaseBudget,
   deleteSupabaseDebt,
+  deleteSupabaseGoal,
   deleteSupabaseRecurring,
   hydrateOrSeedFromSupabase,
   insertSupabaseAiMessage,
@@ -1295,10 +1297,22 @@ export default function App() {
               void insertSupabaseBudget(supabaseClient, authUser.id, item);
             }
           }}
+          onDeleteBudget={(id) => {
+            setBudgets((prev) => prev.filter((b) => b.id !== id));
+            if (supabaseClient && authUser) {
+              void deleteSupabaseBudget(supabaseClient, id);
+            }
+          }}
           onAddDebt={(item) => {
             setDebts((prev) => [item, ...prev]);
             if (supabaseClient && authUser) {
               void insertSupabaseDebt(supabaseClient, authUser.id, item);
+            }
+          }}
+          onDeleteDebt={(id) => {
+            setDebts((prev) => prev.filter((d) => d.id !== id));
+            if (supabaseClient && authUser) {
+              void deleteSupabaseDebt(supabaseClient, id);
             }
           }}
           onSettleDebt={(d) => {
@@ -1335,6 +1349,12 @@ export default function App() {
                 return { ...g, savedUsd: nextSaved };
               })
             );
+          }}
+          onDeleteGoal={(id) => {
+            setGoals((prev) => prev.filter((g) => g.id !== id));
+            if (supabaseClient && authUser) {
+              void deleteSupabaseGoal(supabaseClient, id);
+            }
           }}
         />
       )}

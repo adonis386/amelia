@@ -338,6 +338,13 @@ export async function insertSupabaseBudget(
   });
 }
 
+export async function deleteSupabaseBudget(
+  supabase: SupabaseClient,
+  id: string
+): Promise<void> {
+  await supabase.from('budgets').delete().eq('id', id);
+}
+
 export async function insertSupabaseDebt(
   supabase: SupabaseClient,
   userId: string,
@@ -386,6 +393,13 @@ export async function updateSupabaseGoal(
     .from('financial_goals')
     .update({ current_amount: savedUsd })
     .eq('id', id);
+}
+
+export async function deleteSupabaseGoal(
+  supabase: SupabaseClient,
+  id: string
+): Promise<void> {
+  await supabase.from('financial_goals').delete().eq('id', id);
 }
 
 export async function insertSupabasePosItem(
