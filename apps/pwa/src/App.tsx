@@ -1287,6 +1287,7 @@ export default function App() {
 
       {tab === 'plan' && (
         <PersonalFinancePlan
+          wallets={wallets}
           activeRate={activeRate}
           recurring={recurring}
           budgets={budgets}
@@ -1358,22 +1359,48 @@ export default function App() {
               void deleteSupabaseDebt(supabaseClient, id);
             }
           }}
-          onSettleDebt={(d) => {
-            const delta = d.direction === 'owed_to_me' ? d.remainingUsd : -d.remainingUsd;
-            const target = wallets.find((w) => w.currency === 'USD') ?? wallets[0];
+          onSettleDebt={(d, walletId) => {
+            const target = wallets.find((w) => w.id === walletId) ?? wallets[0];
             if (target) {
+              const amountInWallet =
+                target.currency === 'VES'
+                  ? Math.round(d.remainingUsd * activeRate * 100) / 100
+                  : d.remainingUsd;
+              const delta =
+                d.direction === 'owed_to_me' ? amountInWallet : -amountInWallet;
               const nextBal = Math.round((target.balance + delta) * 100) / 100;
               setWallets((prev) =>
                 prev.map((w) => (w.id === target.id ? { ...w, balance: nextBal } : w))
               );
+              if (d.direction === 'owed_to_me') {
+                setMonthlyIncome((v) => v + d.remainingUsd);
+              } else {
+                setMonthlyExpense((v) => v + d.remainingUsd);
+              }
               if (supabaseClient && authUser) {
                 void syncWalletBalance(supabaseClient, target.id, nextBal);
+                void recordSupabaseTransaction(supabaseClient, authUser.id, {
+                  accountId: target.id,
+                  amount: amountInWallet,
+                  currency: target.currency,
+                  exchangeRate: target.currency === 'VES' ? activeRate : 1,
+                  amountInBaseUsd: d.remainingUsd,
+                  type: d.direction === 'owed_to_me' ? 'income' : 'expense',
+                  note: `${d.direction === 'owed_to_me' ? 'Cobro deuda' : 'Pago deuda'} · ${d.person}`,
+                });
               }
             }
             setDebts((prev) => prev.filter((x) => x.id !== d.id));
             if (supabaseClient && authUser) {
               void deleteSupabaseDebt(supabaseClient, d.id);
             }
+            setCelebration({
+              title:
+                d.direction === 'owed_to_me'
+                  ? '¡Cobro recibido!'
+                  : '¡Deuda liquidada!',
+              subtitle: `${d.person} · ${fmt(d.remainingUsd, 'USD')}${target ? ` en ${target.name}` : ''}`,
+            });
           }}
           onAddGoal={(item) => {
             setGoals((prev) => [item, ...prev]);

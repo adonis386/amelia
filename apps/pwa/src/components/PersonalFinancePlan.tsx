@@ -36,6 +36,7 @@ export interface SavingsGoal {
 }
 
 interface Props {
+  wallets: { id: string; name: string; currency: Currency }[];
   activeRate: number;
   recurring: RecurringPayment[];
   budgets: CategoryBudget[];
@@ -48,7 +49,7 @@ interface Props {
   onUpdateBudget: (item: CategoryBudget) => void;
   onDeleteBudget: (id: string) => void;
   onAddDebt: (item: DebtItem) => void;
-  onSettleDebt: (item: DebtItem) => void;
+  onSettleDebt: (item: DebtItem, walletId: string) => void;
   onDeleteDebt: (id: string) => void;
   onAddGoal: (item: SavingsGoal) => void;
   onContributeGoal: (id: string, amountUsd: number) => void;
@@ -171,6 +172,7 @@ function fmtUsd(v: number): string {
 }
 
 export const PersonalFinancePlan: React.FC<Props> = ({
+  wallets,
   activeRate,
   recurring,
   budgets,
@@ -207,6 +209,8 @@ export const PersonalFinancePlan: React.FC<Props> = ({
   const [debtPerson, setDebtPerson] = useState('');
   const [debtAmount, setDebtAmount] = useState('');
   const [debtDir, setDebtDir] = useState<'i_owe' | 'owed_to_me'>('owed_to_me');
+  const [settlingDebtId, setSettlingDebtId] = useState<string | null>(null);
+  const [settleWalletId, setSettleWalletId] = useState(wallets[0]?.id ?? '');
 
   const [goalTitle, setGoalTitle] = useState('');
   const [goalTarget, setGoalTarget] = useState('');
@@ -698,43 +702,123 @@ export const PersonalFinancePlan: React.FC<Props> = ({
             <div
               key={d.id}
               style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
                 padding: '10px 0',
                 borderBottom: '1px solid var(--border)',
               }}
             >
-              <div>
-                <div style={{ fontWeight: 600, fontSize: 14 }}>{d.person}</div>
-                <div
-                  style={{
-                    fontSize: 11,
-                    color: d.direction === 'owed_to_me' ? 'var(--up)' : 'var(--down)',
-                  }}
-                >
-                  {d.direction === 'owed_to_me' ? 'Por cobrar' : 'Por pagar'}
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: 14 }}>{d.person}</div>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      color:
+                        d.direction === 'owed_to_me'
+                          ? 'var(--up)'
+                          : 'var(--down)',
+                    }}
+                  >
+                    {d.direction === 'owed_to_me' ? 'Por cobrar' : 'Por pagar'}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span
+                    className="tabular"
+                    style={{ fontWeight: 700, fontSize: 14 }}
+                  >
+                    {fmtUsd(d.remainingUsd)}
+                  </span>
+                  <button
+                    className="btn-primary"
+                    style={{ padding: '6px 10px', fontSize: 11 }}
+                    onClick={() => {
+                      setSettlingDebtId(settlingDebtId === d.id ? null : d.id);
+                      if (!settleWalletId && wallets[0]) {
+                        setSettleWalletId(wallets[0].id);
+                      }
+                    }}
+                  >
+                    Liquidar
+                  </button>
+                  <button
+                    className="btn-secondary"
+                    style={{ padding: '6px 8px', fontSize: 11 }}
+                    onClick={() => onDeleteDebt(d.id)}
+                  >
+                    ×
+                  </button>
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span className="tabular" style={{ fontWeight: 700, fontSize: 14 }}>
-                  {fmtUsd(d.remainingUsd)}
-                </span>
-                <button
-                  className="btn-primary"
-                  style={{ padding: '6px 10px', fontSize: 11 }}
-                  onClick={() => onSettleDebt(d)}
+
+              {settlingDebtId === d.id && (
+                <div
+                  style={{
+                    marginTop: 10,
+                    padding: 10,
+                    borderRadius: 8,
+                    background: 'var(--primary-soft)',
+                    border: '1px solid var(--primary)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                  }}
                 >
-                  Liquidar
-                </button>
-                <button
-                  className="btn-secondary"
-                  style={{ padding: '6px 8px', fontSize: 11 }}
-                  onClick={() => onDeleteDebt(d.id)}
-                >
-                  ×
-                </button>
-              </div>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: 'var(--on-primary)',
+                    }}
+                  >
+                    {d.direction === 'owed_to_me'
+                      ? '¿En qué billetera recibiste el pago?'
+                      : '¿Desde qué billetera pagaste?'}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {wallets.map((w) => {
+                      const active =
+                        (settleWalletId || wallets[0]?.id) === w.id;
+                      return (
+                        <button
+                          key={w.id}
+                          className="btn-secondary"
+                          style={{
+                            fontSize: 11,
+                            padding: '5px 9px',
+                            background: active ? '#ffffff' : 'transparent',
+                            borderColor: active
+                              ? 'var(--primary)'
+                              : 'var(--border)',
+                            color: active
+                              ? 'var(--on-primary)'
+                              : 'var(--muted)',
+                          }}
+                          onClick={() => setSettleWalletId(w.id)}
+                        >
+                          {w.name} ({w.currency})
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    className="btn-primary"
+                    onClick={() => {
+                      const chosen = settleWalletId || wallets[0]?.id || '';
+                      if (!chosen) return;
+                      onSettleDebt(d, chosen);
+                      setSettlingDebtId(null);
+                    }}
+                  >
+                    Confirmar liquidación
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </>
