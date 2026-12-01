@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   askAmeliaGemini,
+  type AmeliaAiAction,
   type ChatMessage,
 } from '../../../packages/ai/geminiAssistant';
 import { createClient, type User } from '@supabase/supabase-js';
@@ -180,6 +181,7 @@ export default function App() {
   ]);
   const [chatInput, setChatInput] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const [syncingBcv, setSyncingBcv] = useState(false);
 
   // Supabase Auth & Cloud Sync state
@@ -581,6 +583,138 @@ export default function App() {
     setCart({});
   };
 
+  const executeAgentAction = (action: AmeliaAiAction): string => {
+    if (action.type === 'add_transaction' && action.amount > 0) {
+      const target =
+        wallets.find((w) => w.currency === action.currency) ?? wallets[0];
+      if (!target) return '';
+
+      const delta = action.txType === 'income' ? action.amount : -action.amount;
+      const nextBal = Math.round((target.balance + delta) * 100) / 100;
+      setWallets((prev) =>
+        prev.map((w) => (w.id === target.id ? { ...w, balance: nextBal } : w))
+      );
+
+      const inUsd =
+        target.currency === 'VES'
+          ? action.amount / Math.max(activeRate, 1)
+          : action.amount;
+      if (action.txType === 'income') setMonthlyIncome((v) => v + inUsd);
+      else setMonthlyExpense((v) => v + inUsd);
+
+      setRecentTxs((prev) => [
+        {
+          id: `tx_${Date.now()}`,
+          type: action.txType,
+          category: action.category || 'Agente IA',
+          amount: action.amount,
+          currency: target.currency,
+          walletName: target.name,
+          note: action.note || 'Vía Amelia IA',
+          date: new Date().toLocaleTimeString('es-VE', {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        },
+        ...prev.slice(0, 9),
+      ]);
+
+      if (supabaseClient && authUser) {
+        void syncWalletBalance(supabaseClient, target.id, nextBal);
+        void recordSupabaseTransaction(supabaseClient, authUser.id, {
+          accountId: target.id,
+          amount: action.amount,
+          currency: target.currency,
+          exchangeRate: target.currency === 'VES' ? activeRate : 1,
+          amountInBaseUsd: inUsd,
+          type: action.txType,
+          note: `${action.category} · ${action.note || 'Amelia IA'}`,
+        });
+      }
+
+      return `\n\n✓ ${action.txType === 'income' ? 'Ingreso' : 'Gasto'} de ${fmt(action.amount, target.currency)} guardado en ${target.name}.`;
+    }
+
+    if (action.type === 'create_goal' && action.targetUsd > 0) {
+      const newGoal: SavingsGoal = {
+        id: `goal_${Date.now()}`,
+        title: action.title,
+        targetUsd: action.targetUsd,
+        savedUsd: 0,
+      };
+      setGoals((prev) => [newGoal, ...prev]);
+      if (supabaseClient && authUser) {
+        void insertSupabaseGoal(supabaseClient, authUser.id, newGoal);
+      }
+      return `\n\n✓ Meta "${action.title}" ($${action.targetUsd}) creada en Plan.`;
+    }
+
+    if (action.type === 'add_recurring' && action.amount > 0) {
+      const newRec: RecurringPayment = {
+        id: `rec_${Date.now()}`,
+        title: action.title,
+        kind: action.kind,
+        amount: action.amount,
+        currency: 'USD',
+        frequency: 'monthly',
+        dueDay: Math.max(1, Math.min(31, action.dueDay || 15)),
+        active: true,
+      };
+      setRecurring((prev) => [newRec, ...prev]);
+      if (supabaseClient && authUser) {
+        void insertSupabaseRecurring(supabaseClient, authUser.id, newRec);
+      }
+      return `\n\n✓ Compromiso "${action.title}" ($${action.amount}/mes) agregado a Plan.`;
+    }
+
+    return '';
+  };
+
+  const handleVoiceCommand = () => {
+    type SpeechRecCtor = new () => {
+      lang: string;
+      interimResults: boolean;
+      maxAlternatives: number;
+      onstart: (() => void) | null;
+      onend: (() => void) | null;
+      onerror: (() => void) | null;
+      onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+      start: () => void;
+    };
+    const w = window as unknown as {
+      SpeechRecognition?: SpeechRecCtor;
+      webkitSpeechRecognition?: SpeechRecCtor;
+    };
+    const SpeechRec = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+
+    if (!SpeechRec) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: 'Tu navegador no soporta dictado por voz directo. Puedes usar el micrófono del teclado de tu iPhone/Android.',
+        },
+      ]);
+      return;
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'es-VE';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => setIsListening(true);
+    recognition.onend = () => setIsListening(false);
+    recognition.onerror = () => setIsListening(false);
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript?.trim();
+      if (transcript) {
+        void handleSendAi(transcript);
+      }
+    };
+    recognition.start();
+  };
+
   const handleSendAi = async (overrideText?: string) => {
     const text = (overrideText ?? chatInput).trim();
     if (!text || aiLoading) return;
@@ -589,7 +723,7 @@ export default function App() {
     setMessages(nextHistory);
     setAiLoading(true);
     try {
-      const reply = await askAmeliaGemini(
+      const result = await askAmeliaGemini(
         geminiKey,
         text,
         {
@@ -603,12 +737,16 @@ export default function App() {
           })),
           monthlyIncomeUSD: monthlyIncome,
           monthlyExpenseUSD: monthlyExpense,
-          activeGoalsCount: 0,
+          activeGoalsCount: goals.length,
           todaySalesUSD: todaySalesUsd,
         },
         messages
       );
-      setMessages([...nextHistory, { role: 'assistant', text: reply }]);
+      const confirmation = result.action ? executeAgentAction(result.action) : '';
+      setMessages([
+        ...nextHistory,
+        { role: 'assistant', text: `${result.reply}${confirmation}` },
+      ]);
     } catch (err) {
       setMessages([
         ...nextHistory,
@@ -1257,10 +1395,23 @@ export default function App() {
               {m.text}
             </div>
           ))}
-          <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
+          <div style={{ display: 'flex', gap: 6, marginTop: 'auto' }}>
+            <button
+              className={isListening ? 'btn-primary' : 'btn-secondary'}
+              disabled={aiLoading}
+              onClick={handleVoiceCommand}
+              title="Hablar con Amelia IA"
+              style={{ minWidth: 44, padding: '0 12px', fontSize: 16 }}
+            >
+              {isListening ? '⏹' : '🎤'}
+            </button>
             <input
               className="input"
-              placeholder="Pregúntale a Amelia IA..."
+              placeholder={
+                isListening
+                  ? 'Escuchando tu comando de voz...'
+                  : 'Ej: Gasté $12 en comida...'
+              }
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && void handleSendAi()}

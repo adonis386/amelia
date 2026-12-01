@@ -14,22 +14,76 @@ export interface ChatMessage {
   text: string;
 }
 
+export type AmeliaAiAction =
+  | {
+      type: 'add_transaction';
+      txType: 'income' | 'expense';
+      amount: number;
+      currency: 'USD' | 'VES' | 'USDT';
+      category: string;
+      note: string;
+    }
+  | {
+      type: 'create_goal';
+      title: string;
+      targetUsd: number;
+    }
+  | {
+      type: 'add_recurring';
+      title: string;
+      amount: number;
+      kind: 'subscription' | 'fixed_bill';
+      dueDay: number;
+    };
+
+export interface AmeliaAiResponse {
+  reply: string;
+  action?: AmeliaAiAction;
+}
+
 const GEMINI_MODELS = [
   'gemini-3.8-flash',
   'gemini-3.5-flash-lite',
   'gemini-2.5-flash-lite',
 ] as const;
 
+function parseAgentResponse(rawText: string): AmeliaAiResponse {
+  const match = rawText.match(
+    /<AMELIA_ACTION>\s*([\s\S]*?)\s*<\/AMELIA_ACTION>/i
+  );
+  if (!match?.[1]) {
+    return { reply: rawText.trim() };
+  }
+
+  const cleanReply = rawText
+    .replace(/<AMELIA_ACTION>[\s\S]*?<\/AMELIA_ACTION>/gi, '')
+    .trim();
+
+  try {
+    const parsed = JSON.parse(match[1]) as AmeliaAiAction;
+    if (parsed && typeof parsed.type === 'string') {
+      return {
+        reply: cleanReply || '¡Listo! Acción registrada en tus finanzas.',
+        action: parsed,
+      };
+    }
+  } catch {
+    // Fallback to plain reply if JSON is malformed
+  }
+
+  return { reply: cleanReply || rawText.trim() };
+}
+
 /**
- * Calls Google Gemini API directly with the user's API key (BYOK),
- * automatically falling back across active Flash models.
+ * Calls Google Gemini API with BYOK API key and supports Agent Actions
+ * (recording transactions, creating goals, adding subscriptions/bills).
  */
 export async function askAmeliaGemini(
   apiKey: string,
   userMessage: string,
   context: AmeliaAiFinancialContext,
   history: ChatMessage[] = []
-): Promise<string> {
+): Promise<AmeliaAiResponse> {
   const cleanKey = apiKey.trim();
   if (!cleanKey) {
     throw new Error('Configura tu API Key de Google Gemini en Ajustes.');
@@ -40,11 +94,11 @@ export async function askAmeliaGemini(
     .join('\n');
 
   const systemPrompt = [
-    'Eres Amelia, una asistente financiera personal y de emprendimiento diseñada para economías multimoneda en Venezuela y Latinoamérica.',
-    'Responde siempre en español claro, empático, conciso y accionable (máximo 4-5 líneas o viñetas cortas).',
+    'Eres Amelia, una asistente financiera agéntica para economías multimoneda (Venezuela y LatAm).',
+    'Responde siempre en español claro, empático y conciso (máximo 4 líneas).',
     'Contexto financiero actual del usuario:',
     `- Patrimonio neto estimado: $${context.totalNetWorthUSD.toFixed(2)} USD`,
-    `- Tasa BCV: Bs. ${context.bcvRate.toFixed(2)} / USD | Tasa personalizada: Bs. ${context.customRate.toFixed(2)} / USD`,
+    `- Tasa BCV: Bs. ${context.bcvRate.toFixed(2)} / USD | Personalizada: Bs. ${context.customRate.toFixed(2)} / USD`,
     `- Flujo del mes: Ingresos $${context.monthlyIncomeUSD.toFixed(2)} USD | Gastos $${context.monthlyExpenseUSD.toFixed(2)} USD`,
     `- Metas activas: ${context.activeGoalsCount}`,
     context.todaySalesUSD !== undefined
@@ -52,6 +106,12 @@ export async function askAmeliaGemini(
       : '',
     'Billeteras:',
     walletLines,
+    '',
+    'ACCIONES DISPONIBLES: Si el usuario te pide registrar un gasto, ingreso/ganancia/sueldo, crear una meta o agregar una suscripción/pago fijo, confirma en texto corto y agrega AL FINAL exactamente un bloque XML con JSON válido:',
+    '1) Gasto o ingreso: <AMELIA_ACTION>{"type":"add_transaction","txType":"expense|income","amount":15,"currency":"USD|VES|USDT","category":"Comida|Sueldo|Ganancia de servicio|Servicios|Transporte|Otro","note":"detalle corto"}</AMELIA_ACTION>',
+    '2) Crear meta: <AMELIA_ACTION>{"type":"create_goal","title":"Nombre meta","targetUsd":500}</AMELIA_ACTION>',
+    '3) Suscripción/pago fijo: <AMELIA_ACTION>{"type":"add_recurring","title":"Netflix","amount":7.99,"kind":"subscription|fixed_bill","dueDay":15}</AMELIA_ACTION>',
+    'Si el usuario solo hace una pregunta o pide consejo, NO incluyas <AMELIA_ACTION>.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -71,7 +131,7 @@ export async function askAmeliaGemini(
     system_instruction: { parts: [{ text: systemPrompt }] },
     contents,
     generationConfig: {
-      temperature: 0.4,
+      temperature: 0.3,
       maxOutputTokens: 450,
     },
   });
@@ -92,14 +152,13 @@ export async function askAmeliaGemini(
           content?: { parts?: Array<{ text?: string }> };
         }>;
       };
-      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      if (reply) return reply;
+      const rawReply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (rawReply) return parseAgentResponse(rawReply);
     }
 
     const errBody = await response.text().catch(() => '');
     lastError = `Error de Gemini API (${response.status} en ${model}): ${errBody.slice(0, 140) || 'verifica tu API key.'}`;
 
-    // Only try fallback model on 404 (model unavailable) or 429 (quota)
     if (response.status !== 404 && response.status !== 429) {
       break;
     }
