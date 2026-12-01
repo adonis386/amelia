@@ -4,6 +4,7 @@ import {
   type ChatMessage,
 } from '../../../packages/ai/geminiAssistant';
 import { createClient, type User } from '@supabase/supabase-js';
+import { AnalyticsCard } from './components/AnalyticsCard';
 import { AuthScreen } from './components/AuthScreen';
 import {
   PersonalFinancePlan,
@@ -13,10 +14,19 @@ import {
   type SavingsGoal,
 } from './components/PersonalFinancePlan';
 import {
+  createSupabaseWallet,
+  deleteSupabaseDebt,
+  deleteSupabaseRecurring,
   hydrateOrSeedFromSupabase,
+  insertSupabaseBudget,
+  insertSupabaseDebt,
+  insertSupabaseGoal,
+  insertSupabasePosItem,
+  insertSupabaseRecurring,
   recordSupabaseTransaction,
   syncSupabaseRates,
   syncWalletBalance,
+  updateSupabaseGoal,
 } from './services/supabaseSync';
 
 type Tab = 'home' | 'plan' | 'pos' | 'ai' | 'settings';
@@ -182,6 +192,15 @@ export default function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [skipAuthLocal, setSkipAuthLocal] = useState(false);
 
+  // Wallet manager & transfer UI state
+  const [walletAction, setWalletAction] = useState<'none' | 'add' | 'transfer'>('none');
+  const [newWalletName, setNewWalletName] = useState('');
+  const [newWalletCurrency, setNewWalletCurrency] = useState<Currency>('USD');
+  const [newWalletBalance, setNewWalletBalance] = useState('');
+  const [transferFromId, setTransferFromId] = useState('');
+  const [transferToId, setTransferToId] = useState('');
+  const [transferAmount, setTransferAmount] = useState('');
+
   // Hydrate from localStorage
   useEffect(() => {
     try {
@@ -265,9 +284,15 @@ export default function App() {
         if (cloud.wallets.length > 0) {
           setWallets(cloud.wallets);
           setTxWalletId(cloud.wallets[0]!.id);
+          setTransferFromId(cloud.wallets[0]!.id);
+          setTransferToId(cloud.wallets[1]?.id ?? cloud.wallets[0]!.id);
         }
         if (cloud.goals.length > 0) setGoals(cloud.goals);
         if (cloud.recurring.length > 0) setRecurring(cloud.recurring);
+        if (cloud.budgets.length > 0) setBudgets(cloud.budgets);
+        if (cloud.debts.length > 0) setDebts(cloud.debts);
+        if (cloud.posItems.length > 0) setItems(cloud.posItems);
+        if (cloud.recentTxs.length > 0) setRecentTxs(cloud.recentTxs);
         setCloudSynced(true);
         setAuthMsg('Sincronizado con Supabase ✓');
       } catch (err) {
@@ -437,6 +462,90 @@ export default function App() {
       return sum + (it ? it.priceUsd * qty : 0);
     }, 0);
   }, [cart, items]);
+
+  const currencyTotals = useMemo(() => {
+    let usd = 0;
+    let vesInUsd = 0;
+    let usdt = 0;
+    for (const w of wallets) {
+      if (w.currency === 'USD') usd += w.balance;
+      else if (w.currency === 'USDT') usdt += w.balance;
+      else vesInUsd += w.balance / Math.max(activeRate, 1);
+    }
+    return { usd, vesInUsd, usdt };
+  }, [wallets, activeRate]);
+
+  const handleAddWallet = async () => {
+    const name = newWalletName.trim();
+    const bal = Number(newWalletBalance.replace(',', '.')) || 0;
+    if (!name) return;
+
+    if (supabaseClient && authUser) {
+      const created = await createSupabaseWallet(supabaseClient, authUser.id, {
+        name,
+        currency: newWalletCurrency,
+        balance: bal,
+      });
+      if (created) {
+        setWallets((prev) => [...prev, created]);
+      }
+    } else {
+      setWallets((prev) => [
+        ...prev,
+        {
+          id: `w_${Date.now()}`,
+          name,
+          currency: newWalletCurrency,
+          balance: Math.round(bal * 100) / 100,
+        },
+      ]);
+    }
+    setNewWalletName('');
+    setNewWalletBalance('');
+    setWalletAction('none');
+  };
+
+  const handleTransfer = () => {
+    const amt = Number(transferAmount.replace(',', '.'));
+    const from = wallets.find((w) => w.id === transferFromId) ?? wallets[0];
+    const to = wallets.find((w) => w.id === transferToId);
+    if (!from || !to || from.id === to.id || !Number.isFinite(amt) || amt <= 0)
+      return;
+
+    const amtInUsd =
+      from.currency === 'VES' ? amt / Math.max(activeRate, 1) : amt;
+    const creditInTo =
+      to.currency === 'VES' ? amtInUsd * activeRate : amtInUsd;
+
+    const nextFrom = Math.round((from.balance - amt) * 100) / 100;
+    const nextTo = Math.round((to.balance + creditInTo) * 100) / 100;
+
+    setWallets((prev) =>
+      prev.map((w) => {
+        if (w.id === from.id) return { ...w, balance: nextFrom };
+        if (w.id === to.id) return { ...w, balance: nextTo };
+        return w;
+      })
+    );
+
+    if (supabaseClient && authUser) {
+      void syncWalletBalance(supabaseClient, from.id, nextFrom);
+      void syncWalletBalance(supabaseClient, to.id, nextTo);
+      void recordSupabaseTransaction(supabaseClient, authUser.id, {
+        accountId: from.id,
+        targetAccountId: to.id,
+        amount: amt,
+        currency: from.currency,
+        exchangeRate: from.currency === 'VES' || to.currency === 'VES' ? activeRate : 1,
+        amountInBaseUsd: amtInUsd,
+        type: 'transfer',
+        note: `Transferencia a ${to.name}`,
+      });
+    }
+
+    setTransferAmount('');
+    setWalletAction('none');
+  };
 
   const handlePosCheckout = () => {
     if (cartTotalUsd <= 0) return;
@@ -633,15 +742,123 @@ export default function App() {
             </div>
           </div>
 
+          <AnalyticsCard
+            monthlyIncomeUsd={monthlyIncome}
+            monthlyExpenseUsd={monthlyExpense}
+            usdTotal={currencyTotals.usd}
+            vesInUsd={currencyTotals.vesInUsd}
+            usdtTotal={currencyTotals.usdt}
+          />
+
           <div className="section-head">
             <div>
               <div className="section-title">Billeteras</div>
               <div className="underline-bar" />
             </div>
-            <span style={{ fontSize: 11, color: 'var(--muted)' }}>
-              Saldo / Equiv.
-            </span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button
+                className="btn-secondary"
+                style={{ padding: '4px 8px', fontSize: 11 }}
+                onClick={() =>
+                  setWalletAction((v) => (v === 'add' ? 'none' : 'add'))
+                }
+              >
+                + Billetera
+              </button>
+              <button
+                className="btn-secondary"
+                style={{ padding: '4px 8px', fontSize: 11 }}
+                onClick={() =>
+                  setWalletAction((v) =>
+                    v === 'transfer' ? 'none' : 'transfer'
+                  )
+                }
+              >
+                ⇄ Transferir
+              </button>
+            </div>
           </div>
+
+          {walletAction === 'add' && (
+            <div className="card-pad" style={{ paddingTop: 4 }}>
+              <input
+                className="input"
+                placeholder="Nombre (ej. Banesco, Zelle, Binance)"
+                value={newWalletName}
+                onChange={(e) => setNewWalletName(e.target.value)}
+              />
+              <div style={{ display: 'flex', gap: 6 }}>
+                <select
+                  className="input"
+                  style={{ width: 100 }}
+                  value={newWalletCurrency}
+                  onChange={(e) =>
+                    setNewWalletCurrency(e.target.value as Currency)
+                  }
+                >
+                  <option value="USD">USD</option>
+                  <option value="VES">VES</option>
+                  <option value="USDT">USDT</option>
+                </select>
+                <input
+                  className="input tabular"
+                  placeholder="Saldo inicial"
+                  inputMode="decimal"
+                  value={newWalletBalance}
+                  onChange={(e) => setNewWalletBalance(e.target.value)}
+                />
+                <button
+                  className="btn-primary"
+                  onClick={() => void handleAddWallet()}
+                >
+                  Crear
+                </button>
+              </div>
+            </div>
+          )}
+
+          {walletAction === 'transfer' && wallets.length >= 2 && (
+            <div className="card-pad" style={{ paddingTop: 4 }}>
+              <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                Convierte automáticamente entre monedas a tasa Bs.{' '}
+                {activeRate.toFixed(2)}/USD
+              </div>
+              <select
+                className="input"
+                value={transferFromId || wallets[0]!.id}
+                onChange={(e) => setTransferFromId(e.target.value)}
+              >
+                {wallets.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    Desde: {w.name} ({w.currency})
+                  </option>
+                ))}
+              </select>
+              <select
+                className="input"
+                value={transferToId || wallets[1]!.id}
+                onChange={(e) => setTransferToId(e.target.value)}
+              >
+                {wallets.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    Hacia: {w.name} ({w.currency})
+                  </option>
+                ))}
+              </select>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <input
+                  className="input tabular"
+                  placeholder="Monto origen"
+                  inputMode="decimal"
+                  value={transferAmount}
+                  onChange={(e) => setTransferAmount(e.target.value)}
+                />
+                <button className="btn-primary" onClick={handleTransfer}>
+                  Transferir
+                </button>
+              </div>
+            </div>
+          )}
 
           {wallets.map((w) => {
             const equivUsd =
@@ -803,39 +1020,85 @@ export default function App() {
           budgets={budgets}
           debts={debts}
           goals={goals}
-          onAddRecurring={(item) => setRecurring((prev) => [item, ...prev])}
+          onAddRecurring={(item) => {
+            setRecurring((prev) => [item, ...prev]);
+            if (supabaseClient && authUser) {
+              void insertSupabaseRecurring(supabaseClient, authUser.id, item);
+            }
+          }}
           onPayRecurring={(item) => {
-            setWallets((prev) =>
-              prev.map((w) =>
-                w.id === 'cash'
-                  ? { ...w, balance: Math.round((w.balance - item.amount) * 100) / 100 }
-                  : w
-              )
-            );
+            const target = wallets.find((w) => w.currency === 'USD') ?? wallets[0];
+            if (target) {
+              const nextBal = Math.round((target.balance - item.amount) * 100) / 100;
+              setWallets((prev) =>
+                prev.map((w) => (w.id === target.id ? { ...w, balance: nextBal } : w))
+              );
+              if (supabaseClient && authUser) {
+                void syncWalletBalance(supabaseClient, target.id, nextBal);
+                void recordSupabaseTransaction(supabaseClient, authUser.id, {
+                  accountId: target.id,
+                  amount: item.amount,
+                  currency: target.currency,
+                  exchangeRate: 1,
+                  amountInBaseUsd: item.amount,
+                  type: 'expense',
+                  note: `Pago fijo · ${item.title}`,
+                });
+              }
+            }
             setMonthlyExpense((v) => v + item.amount);
           }}
-          onDeleteRecurring={(id) =>
-            setRecurring((prev) => prev.filter((r) => r.id !== id))
-          }
-          onAddBudget={(item) => setBudgets((prev) => [item, ...prev])}
-          onAddDebt={(item) => setDebts((prev) => [item, ...prev])}
+          onDeleteRecurring={(id) => {
+            setRecurring((prev) => prev.filter((r) => r.id !== id));
+            if (supabaseClient && authUser) {
+              void deleteSupabaseRecurring(supabaseClient, id);
+            }
+          }}
+          onAddBudget={(item) => {
+            setBudgets((prev) => [item, ...prev]);
+            if (supabaseClient && authUser) {
+              void insertSupabaseBudget(supabaseClient, authUser.id, item);
+            }
+          }}
+          onAddDebt={(item) => {
+            setDebts((prev) => [item, ...prev]);
+            if (supabaseClient && authUser) {
+              void insertSupabaseDebt(supabaseClient, authUser.id, item);
+            }
+          }}
           onSettleDebt={(d) => {
             const delta = d.direction === 'owed_to_me' ? d.remainingUsd : -d.remainingUsd;
-            setWallets((prev) =>
-              prev.map((w) =>
-                w.id === 'cash'
-                  ? { ...w, balance: Math.round((w.balance + delta) * 100) / 100 }
-                  : w
-              )
-            );
+            const target = wallets.find((w) => w.currency === 'USD') ?? wallets[0];
+            if (target) {
+              const nextBal = Math.round((target.balance + delta) * 100) / 100;
+              setWallets((prev) =>
+                prev.map((w) => (w.id === target.id ? { ...w, balance: nextBal } : w))
+              );
+              if (supabaseClient && authUser) {
+                void syncWalletBalance(supabaseClient, target.id, nextBal);
+              }
+            }
             setDebts((prev) => prev.filter((x) => x.id !== d.id));
+            if (supabaseClient && authUser) {
+              void deleteSupabaseDebt(supabaseClient, d.id);
+            }
           }}
-          onAddGoal={(item) => setGoals((prev) => [item, ...prev])}
+          onAddGoal={(item) => {
+            setGoals((prev) => [item, ...prev]);
+            if (supabaseClient && authUser) {
+              void insertSupabaseGoal(supabaseClient, authUser.id, item);
+            }
+          }}
           onContributeGoal={(id, amt) => {
             setGoals((prev) =>
-              prev.map((g) =>
-                g.id === id ? { ...g, savedUsd: g.savedUsd + amt } : g
-              )
+              prev.map((g) => {
+                if (g.id !== id) return g;
+                const nextSaved = g.savedUsd + amt;
+                if (supabaseClient && authUser) {
+                  void updateSupabaseGoal(supabaseClient, id, nextSaved);
+                }
+                return { ...g, savedUsd: nextSaved };
+              })
             );
           }}
         />
@@ -918,16 +1181,17 @@ export default function App() {
                 onClick={() => {
                   const p = Number(newProdPrice.replace(',', '.'));
                   if (!newProdName.trim() || !p) return;
-                  setItems((prev) => [
-                    ...prev,
-                    {
-                      id: `p_${Date.now()}`,
-                      name: newProdName.trim(),
-                      priceUsd: p,
-                      stock: 10,
-                      type: 'product',
-                    },
-                  ]);
+                  const newItem = {
+                    id: `p_${Date.now()}`,
+                    name: newProdName.trim(),
+                    priceUsd: p,
+                    stock: 10,
+                    type: 'product' as const,
+                  };
+                  setItems((prev) => [...prev, newItem]);
+                  if (supabaseClient && authUser) {
+                    void insertSupabasePosItem(supabaseClient, authUser.id, newItem);
+                  }
                   setNewProdName('');
                   setNewProdPrice('');
                 }}
