@@ -8,6 +8,11 @@ import { createClient, type User } from '@supabase/supabase-js';
 import { AnalyticsCard } from './components/AnalyticsCard';
 import { AuthScreen } from './components/AuthScreen';
 import {
+  BusinessPosPanel,
+  type PosCustomer,
+  type PosSupplier,
+} from './components/BusinessPosPanel';
+import {
   PersonalFinancePlan,
   type CategoryBudget,
   type DebtItem,
@@ -130,11 +135,10 @@ export default function App() {
   const [monthlyIncome, setMonthlyIncome] = useState(0);
   const [monthlyExpense, setMonthlyExpense] = useState(0);
 
-  // POS Cart
-  const [cart, setCart] = useState<Record<string, number>>({});
+  // POS state (Customers & Suppliers)
   const [todaySalesUsd, setTodaySalesUsd] = useState(0);
-  const [newProdName, setNewProdName] = useState('');
-  const [newProdPrice, setNewProdPrice] = useState('');
+  const [posCustomers, setPosCustomers] = useState<PosCustomer[]>([]);
+  const [posSuppliers, setPosSuppliers] = useState<PosSupplier[]>([]);
 
   // Personal Finance Pro (Subscriptions, Fixed Bills, Budgets, Debts, Goals)
   const [recurring, setRecurring] = useState<RecurringPayment[]>([
@@ -221,6 +225,8 @@ export default function App() {
       if (Array.isArray(saved.debts)) setDebts(saved.debts);
       if (Array.isArray(saved.goals)) setGoals(saved.goals);
       if (Array.isArray(saved.recentTxs)) setRecentTxs(saved.recentTxs);
+      if (Array.isArray(saved.posCustomers)) setPosCustomers(saved.posCustomers);
+      if (Array.isArray(saved.posSuppliers)) setPosSuppliers(saved.posSuppliers);
       if (typeof saved.bcvRate === 'number') setBcvRate(saved.bcvRate);
       if (typeof saved.customRate === 'number') setCustomRate(saved.customRate);
       if (typeof saved.geminiKey === 'string' && saved.geminiKey)
@@ -246,6 +252,8 @@ export default function App() {
           debts,
           goals,
           recentTxs,
+          posCustomers,
+          posSuppliers,
           bcvRate,
           customRate,
           geminiKey,
@@ -264,6 +272,8 @@ export default function App() {
     debts,
     goals,
     recentTxs,
+    posCustomers,
+    posSuppliers,
     bcvRate,
     customRate,
     geminiKey,
@@ -507,13 +517,6 @@ export default function App() {
     }
   };
 
-  const cartTotalUsd = useMemo(() => {
-    return Object.entries(cart).reduce((sum, [id, qty]) => {
-      const it = items.find((i) => i.id === id);
-      return sum + (it ? it.priceUsd * qty : 0);
-    }, 0);
-  }, [cart, items]);
-
   const currencyTotals = useMemo(() => {
     let usd = 0;
     let vesInUsd = 0;
@@ -598,38 +601,58 @@ export default function App() {
     setWalletAction('none');
   };
 
-  const handlePosCheckout = () => {
-    if (cartTotalUsd <= 0) return;
-    const usdWallet =
-      wallets.find((w) => w.currency === 'USD') ?? wallets[0];
-    if (usdWallet) {
-      const nextBal = Math.round((usdWallet.balance + cartTotalUsd) * 100) / 100;
+  const handlePosCheckout = (params: {
+    cart: Record<string, number>;
+    totalUsd: number;
+    walletId: string;
+    customerId: string | null;
+    isCredit: boolean;
+  }) => {
+    const { cart: saleCart, totalUsd: saleTotalUsd, walletId, customerId, isCredit } = params;
+    if (saleTotalUsd <= 0) return;
+
+    const targetWallet = wallets.find((w) => w.id === walletId) ?? wallets[0];
+
+    if (!isCredit && targetWallet) {
+      const creditAmount =
+        targetWallet.currency === 'VES'
+          ? Math.round(saleTotalUsd * activeRate * 100) / 100
+          : Math.round(saleTotalUsd * 100) / 100;
+      const nextBal = Math.round((targetWallet.balance + creditAmount) * 100) / 100;
       setWallets((prev) =>
-        prev.map((w) => (w.id === usdWallet.id ? { ...w, balance: nextBal } : w))
+        prev.map((w) => (w.id === targetWallet.id ? { ...w, balance: nextBal } : w))
       );
       if (supabaseClient && authUser) {
-        void syncWalletBalance(supabaseClient, usdWallet.id, nextBal);
+        void syncWalletBalance(supabaseClient, targetWallet.id, nextBal);
         void recordSupabaseTransaction(supabaseClient, authUser.id, {
-          accountId: usdWallet.id,
-          amount: cartTotalUsd,
-          currency: usdWallet.currency,
-          exchangeRate: 1,
-          amountInBaseUsd: cartTotalUsd,
+          accountId: targetWallet.id,
+          amount: creditAmount,
+          currency: targetWallet.currency,
+          exchangeRate: targetWallet.currency === 'VES' ? activeRate : 1,
+          amountInBaseUsd: saleTotalUsd,
           type: 'income',
           note: 'Venta POS Amelia',
         });
       }
+      setMonthlyIncome((v) => v + saleTotalUsd);
+    } else if (isCredit && customerId) {
+      setPosCustomers((prev) =>
+        prev.map((c) =>
+          c.id === customerId
+            ? { ...c, balanceDueUsd: Math.round((c.balanceDueUsd + saleTotalUsd) * 100) / 100 }
+            : c
+        )
+      );
     }
+
     setItems((prev) =>
       prev.map((it) =>
-        it.type === 'product' && cart[it.id]
-          ? { ...it, stock: Math.max(0, it.stock - (cart[it.id] ?? 0)) }
+        it.type === 'product' && saleCart[it.id]
+          ? { ...it, stock: Math.max(0, it.stock - (saleCart[it.id] ?? 0)) }
           : it
       )
     );
-    setTodaySalesUsd((v) => v + cartTotalUsd);
-    setMonthlyIncome((v) => v + cartTotalUsd);
-    setCart({});
+    setTodaySalesUsd((v) => v + saleTotalUsd);
   };
 
   const executeAgentAction = (
@@ -1369,102 +1392,57 @@ export default function App() {
       )}
 
       {tab === 'pos' && (
-        <div className="card-pad">
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ fontWeight: 700 }}>Punto de Venta (POS)</span>
-            <span className="tabular" style={{ color: 'var(--up)', fontWeight: 700 }}>
-              Hoy: {fmt(todaySalesUsd, 'USD')}
-            </span>
-          </div>
-
-          <div className="pos-grid">
-            {items.map((it) => {
-              const qty = cart[it.id] ?? 0;
-              return (
-                <button
-                  key={it.id}
-                  className={`pos-tile ${qty > 0 ? 'selected' : ''}`}
-                  onClick={() =>
-                    setCart((prev) => ({ ...prev, [it.id]: (prev[it.id] ?? 0) + 1 }))
-                  }
-                >
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{it.name}</div>
-                  <div className="tabular" style={{ fontWeight: 700, marginTop: 4 }}>
-                    {fmt(it.priceUsd, 'USD')}
-                  </div>
-                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>
-                    {it.type === 'service' ? 'Servicio' : `Stock: ${it.stock}`}
-                    {qty > 0 ? ` · x${qty}` : ''}
-                  </div>
-                </button>
+        <BusinessPosPanel
+          wallets={wallets}
+          activeRate={activeRate}
+          items={items}
+          customers={posCustomers}
+          suppliers={posSuppliers}
+          todaySalesUsd={todaySalesUsd}
+          onAddProduct={(newItem) => {
+            setItems((prev) => [...prev, newItem]);
+            if (supabaseClient && authUser) {
+              void insertSupabasePosItem(supabaseClient, authUser.id, newItem);
+            }
+          }}
+          onDeleteProduct={(id) =>
+            setItems((prev) => prev.filter((i) => i.id !== id))
+          }
+          onCheckout={handlePosCheckout}
+          onAddCustomer={(c) => setPosCustomers((prev) => [c, ...prev])}
+          onSettleCustomer={(c, walletId) => {
+            const target = wallets.find((w) => w.id === walletId) ?? wallets[0];
+            if (target) {
+              const creditAmt =
+                target.currency === 'VES'
+                  ? Math.round(c.balanceDueUsd * activeRate * 100) / 100
+                  : c.balanceDueUsd;
+              const nextBal = Math.round((target.balance + creditAmt) * 100) / 100;
+              setWallets((prev) =>
+                prev.map((w) => (w.id === target.id ? { ...w, balance: nextBal } : w))
               );
-            })}
-          </div>
-
-          {cartTotalUsd > 0 && (
-            <div
-              style={{
-                border: '1px solid var(--border)',
-                borderRadius: 8,
-                padding: 12,
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: 12, color: 'var(--muted)' }}>Total venta</div>
-                <div className="tabular" style={{ fontSize: 18, fontWeight: 700 }}>
-                  {fmt(cartTotalUsd, 'USD')}
-                </div>
-              </div>
-              <button className="btn-primary" onClick={handlePosCheckout}>
-                Cobrar ahora
-              </button>
-            </div>
-          )}
-
-          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontSize: 13, fontWeight: 700 }}>Agregar producto rápido</div>
-            <input
-              className="input"
-              placeholder="Ej. Gorra Azul"
-              value={newProdName}
-              onChange={(e) => setNewProdName(e.target.value)}
-            />
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input
-                className="input tabular"
-                placeholder="Precio USD"
-                inputMode="decimal"
-                value={newProdPrice}
-                onChange={(e) => setNewProdPrice(e.target.value)}
-              />
-              <button
-                className="btn-primary"
-                onClick={() => {
-                  const p = Number(newProdPrice.replace(',', '.'));
-                  if (!newProdName.trim() || !p) return;
-                  const newItem = {
-                    id: `p_${Date.now()}`,
-                    name: newProdName.trim(),
-                    priceUsd: p,
-                    stock: 10,
-                    type: 'product' as const,
-                  };
-                  setItems((prev) => [...prev, newItem]);
-                  if (supabaseClient && authUser) {
-                    void insertSupabasePosItem(supabaseClient, authUser.id, newItem);
-                  }
-                  setNewProdName('');
-                  setNewProdPrice('');
-                }}
-              >
-                Añadir
-              </button>
-            </div>
-          </div>
-        </div>
+              if (supabaseClient && authUser) {
+                void syncWalletBalance(supabaseClient, target.id, nextBal);
+                void recordSupabaseTransaction(supabaseClient, authUser.id, {
+                  accountId: target.id,
+                  amount: creditAmt,
+                  currency: target.currency,
+                  exchangeRate: target.currency === 'VES' ? activeRate : 1,
+                  amountInBaseUsd: c.balanceDueUsd,
+                  type: 'income',
+                  note: `Abono cliente · ${c.name}`,
+                });
+              }
+            }
+            setPosCustomers((prev) =>
+              prev.map((x) => (x.id === c.id ? { ...x, balanceDueUsd: 0 } : x))
+            );
+          }}
+          onAddSupplier={(s) => setPosSuppliers((prev) => [s, ...prev])}
+          onDeleteSupplier={(id) =>
+            setPosSuppliers((prev) => prev.filter((s) => s.id !== id))
+          }
+        />
       )}
 
       {tab === 'ai' && (
