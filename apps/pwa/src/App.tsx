@@ -198,7 +198,15 @@ export default function App() {
     title: string;
     subtitle?: string;
   } | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [syncingBcv, setSyncingBcv] = useState(false);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 2200);
+  };
 
   // Supabase Auth & Cloud Sync state
   const [authUser, setAuthUser] = useState<User | null>(null);
@@ -517,6 +525,9 @@ export default function App() {
 
     setTxAmount('');
     setTxNote('');
+    showToast(
+      `✓ ${txType === 'income' ? 'Ingreso' : 'Gasto'} guardado en ${target.name}`
+    );
 
     if (supabaseClient && authUser) {
       void syncWalletBalance(supabaseClient, target.id, nextBalance);
@@ -572,6 +583,7 @@ export default function App() {
     setNewWalletName('');
     setNewWalletBalance('');
     setWalletAction('none');
+    showToast(`✓ Billetera "${name}" creada`);
   };
 
   const handleTransfer = () => {
@@ -614,6 +626,7 @@ export default function App() {
 
     setTransferAmount('');
     setWalletAction('none');
+    showToast(`✓ Transferido a ${to.name}`);
   };
 
   const handlePosCheckout = (params: {
@@ -921,7 +934,7 @@ export default function App() {
       </header>
 
       {tab === 'home' && (
-        <>
+        <div key="tab-home" className="tab-view">
           <section className="hero">
             <div className="hero-row">
               <div>
@@ -1290,10 +1303,11 @@ export default function App() {
               </div>
             )}
           </div>
-        </>
+        </div>
       )}
 
       {tab === 'plan' && (
+        <div key="tab-plan" className="tab-view">
         <PersonalFinancePlan
           wallets={wallets}
           activeRate={activeRate}
@@ -1306,6 +1320,7 @@ export default function App() {
             if (supabaseClient && authUser) {
               void insertSupabaseRecurring(supabaseClient, authUser.id, item);
             }
+            showToast(`✓ "${item.title}" agregado a Fijos`);
           }}
           onPayRecurring={(item) => {
             const target = wallets.find((w) => w.currency === 'USD') ?? wallets[0];
@@ -1360,6 +1375,7 @@ export default function App() {
             if (supabaseClient && authUser) {
               void insertSupabaseDebt(supabaseClient, authUser.id, item);
             }
+            showToast(`✓ Deuda con ${item.person} registrada`);
           }}
           onDeleteDebt={(id) => {
             setDebts((prev) => prev.filter((d) => d.id !== id));
@@ -1443,11 +1459,14 @@ export default function App() {
             if (supabaseClient && authUser) {
               void deleteSupabaseGoal(supabaseClient, id);
             }
+            showToast('✓ Meta eliminada');
           }}
         />
+        </div>
       )}
 
       {tab === 'pos' && (
+        <div key="tab-pos" className="tab-view">
         <BusinessPosPanel
           wallets={wallets}
           activeRate={activeRate}
@@ -1499,10 +1518,11 @@ export default function App() {
             setPosSuppliers((prev) => prev.filter((s) => s.id !== id))
           }
         />
+        </div>
       )}
 
       {tab === 'ai' && (
-        <div className="chat-box">
+        <div key="tab-ai" className="chat-box tab-view">
           {/* Minimal top bar for AI tab */}
           <div
             style={{
@@ -1620,7 +1640,7 @@ export default function App() {
           </div>
 
           {/* Floating Gemini Pill Composer */}
-          <div className="gemini-composer">
+          <div className={`gemini-composer ${isListening ? 'composer-listening' : ''}`}>
             <button
               type="button"
               className="gemini-icon-btn"
@@ -1644,13 +1664,10 @@ export default function App() {
             />
             <button
               type="button"
-              className="gemini-icon-btn"
+              className={`gemini-icon-btn ${isListening ? 'mic-listening' : ''}`}
               disabled={aiLoading}
               onClick={handleVoiceCommand}
               title="Comando de voz"
-              style={{
-                color: isListening ? 'var(--down)' : 'var(--muted)',
-              }}
             >
               {isListening ? '⏹' : '🎤'}
             </button>
@@ -1793,6 +1810,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {toast && <div className="amelia-toast">{toast}</div>}
 
       <CelebrationOverlay
         visible={celebration !== null}
