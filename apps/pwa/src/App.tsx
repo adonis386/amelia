@@ -132,6 +132,7 @@ export default function App() {
   const [txType, setTxType] = useState<'expense' | 'income'>('income');
   const [txCategory, setTxCategory] = useState<string>('Sueldo');
   const [txNote, setTxNote] = useState('');
+  const [txAlreadyInBalance, setTxAlreadyInBalance] = useState(false);
   const [recentTxs, setRecentTxs] = useState<RecentTx[]>([]);
   const [monthlyIncome, setMonthlyIncome] = useState(0);
   const [monthlyExpense, setMonthlyExpense] = useState(0);
@@ -478,12 +479,18 @@ export default function App() {
     if (!target) return;
 
     const delta = txType === 'income' ? val : -val;
-    const nextBalance = Math.round((target.balance + delta) * 100) / 100;
-    setWallets((prev) =>
-      prev.map((w) =>
-        w.id === target.id ? { ...w, balance: nextBalance } : w
-      )
-    );
+    const shouldAdjustWallet = !(txType === 'income' && txAlreadyInBalance);
+    const nextBalance = shouldAdjustWallet
+      ? Math.round((target.balance + delta) * 100) / 100
+      : target.balance;
+
+    if (shouldAdjustWallet) {
+      setWallets((prev) =>
+        prev.map((w) =>
+          w.id === target.id ? { ...w, balance: nextBalance } : w
+        )
+      );
+    }
 
     const inUsd =
       target.currency === 'VES' ? val / Math.max(activeRate, 1) : val;
@@ -530,7 +537,9 @@ export default function App() {
     );
 
     if (supabaseClient && authUser) {
-      void syncWalletBalance(supabaseClient, target.id, nextBalance);
+      if (shouldAdjustWallet) {
+        void syncWalletBalance(supabaseClient, target.id, nextBalance);
+      }
       void recordSupabaseTransaction(supabaseClient, authUser.id, {
         accountId: target.id,
         amount: val,
@@ -1245,6 +1254,27 @@ export default function App() {
               value={txNote}
               onChange={(e) => setTxNote(e.target.value)}
             />
+            {txType === 'income' && (
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  fontSize: 12,
+                  color: 'var(--muted)',
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={txAlreadyInBalance}
+                  onChange={(e) => setTxAlreadyInBalance(e.target.checked)}
+                />
+                <span>
+                  Ya está incluido en mi saldo (solo sumar a ingresos del mes)
+                </span>
+              </label>
+            )}
             <div style={{ display: 'flex', gap: 8 }}>
               <input
                 className="input tabular"
