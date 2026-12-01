@@ -12,6 +12,7 @@ import {
   upsertExchangeRates,
 } from '../db/database';
 import { DEFAULT_EXCHANGE_RATE_ID } from '../db/seed';
+import { fetchBcvRates } from '../services/bcvScraper';
 import type {
   Account,
   BaseCurrency,
@@ -180,6 +181,16 @@ export const useAmeliaStore = create<AmeliaState>()(
         await initializeDatabase();
         await get().refreshAll();
         set({ isHydrated: true, isLoading: false });
+
+        // Silent non-blocking BCV sync when online (keeps app 100% offline-first)
+        void fetchBcvRates()
+          .then(async (rates) => {
+            const currentCustom = get().exchangeRates.custom_rate;
+            await get().updateExchangeRates(rates.usd, currentCustom);
+          })
+          .catch(() => {
+            // Offline or unreachable: keep local SQLite rate silently
+          });
       } catch (err) {
         set({
           isLoading: false,

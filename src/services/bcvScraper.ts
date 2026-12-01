@@ -1,7 +1,7 @@
 export interface BcvScrapedRates {
   usd: number;
   eur: number | null;
-  source: 'bcv_direct' | 'dolarapi_fallback';
+  source: 'dolarapi_bcv' | 'bcv_direct';
   fetchedAt: string;
 }
 
@@ -14,14 +14,14 @@ function roundRate(value: number): number {
 }
 
 function parseVenezuelanDecimal(raw: string): number | null {
-  const cleaned = raw.trim().replace(/\s+/g, '').replace(',', '.');
+  const cleaned = raw.trim().replace(/\s+/g, '').replace(/\./g, '').replace(',', '.');
   const parsed = Number.parseFloat(cleaned);
   return Number.isFinite(parsed) && parsed > 0 ? roundRate(parsed) : null;
 }
 
 /**
- * Replicates the standard GitHub BCV HTML scraper logic:
- * extracts the first `<strong>` numeric value inside `<div id="dolar">` and `<div id="euro">`.
+ * Extracts the first `<strong>` numeric value inside `<div id="dolar">` and `<div id="euro">`
+ * from `bcv.org.ve` HTML.
  */
 export function parseBcvHtml(html: string): {
   usd: number | null;
@@ -53,9 +53,7 @@ async function fetchWithTimeout(
     return await fetch(url, {
       signal: controller.signal,
       headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36',
-        Accept: 'text/html,application/json',
+        Accept: 'application/json, text/html',
       },
     });
   } finally {
@@ -64,67 +62,72 @@ async function fetchWithTimeout(
 }
 
 /**
- * Scrapes official USD and EUR rates directly from `bcv.org.ve` (`#dolar` / `#euro`).
- * Automatically falls back to `ve.dolarapi.com` if BCV's TLS certificate or CORS blocks direct fetch.
+ * Fetches official BCV USD & EUR rates.
+ * Uses `ve.dolarapi.com` (official BCV mirror with valid TLS + CORS) first
+ * because `bcv.org.ve` frequently fails TLS verification (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`)
+ * and blocks browser CORS, with direct `bcv.org.ve` HTML scraping as fallback.
  */
 export async function fetchBcvRates(): Promise<BcvScrapedRates> {
-  // 1. Primary: Direct BCV HTML scraping
+  // 1. Primary: Official BCV mirror via ve.dolarapi.com (valid TLS + CORS)
   try {
-    const response = await fetchWithTimeout(BCV_URL, 7000);
-    if (response.ok) {
-      const html = await response.text();
-      const { usd, eur } = parseBcvHtml(html);
+    const [usdRes, eurRes] = await Promise.all([
+      fetchWithTimeout(DOLARAPI_USD_URL, 7000),
+      fetchWithTimeout(DOLARAPI_EUR_URL, 7000).catch(() => null),
+    ]);
+
+    if (usdRes.ok) {
+      const usdJson = (await usdRes.json()) as {
+        promedio?: number;
+        fechaActualizacion?: string;
+      };
+      const usd =
+        typeof usdJson.promedio === 'number' && usdJson.promedio > 0
+          ? roundRate(usdJson.promedio)
+          : null;
+
       if (usd !== null) {
+        let eur: number | null = null;
+        if (eurRes && eurRes.ok) {
+          try {
+            const eurJson = (await eurRes.json()) as { promedio?: number };
+            if (typeof eurJson.promedio === 'number' && eurJson.promedio > 0) {
+              eur = roundRate(eurJson.promedio);
+            }
+          } catch {
+            eur = null;
+          }
+        }
+
         return {
           usd,
           eur,
-          source: 'bcv_direct',
-          fetchedAt: new Date().toISOString(),
+          source: 'dolarapi_bcv',
+          fetchedAt: usdJson.fechaActualizacion ?? new Date().toISOString(),
         };
       }
     }
   } catch {
-    // Proceed to resilient public fallback
+    // Fall through to direct BCV HTML scraping
   }
 
-  // 2. Fallback: ve.dolarapi.com (official BCV USD & EUR mirror)
-  const [usdRes, eurRes] = await Promise.all([
-    fetchWithTimeout(DOLARAPI_USD_URL, 8000),
-    fetchWithTimeout(DOLARAPI_EUR_URL, 8000).catch(() => null),
-  ]);
-
-  if (!usdRes.ok) {
+  // 2. Fallback: Direct BCV HTML scraping
+  const response = await fetchWithTimeout(BCV_URL, 8000);
+  if (!response.ok) {
     throw new Error(
       'No se pudo obtener la tasa BCV. Verifica tu conexión o ingrésala manualmente.'
     );
   }
 
-  const usdJson = (await usdRes.json()) as { promedio?: number };
-  const usd =
-    typeof usdJson.promedio === 'number' && usdJson.promedio > 0
-      ? roundRate(usdJson.promedio)
-      : null;
-
+  const html = await response.text();
+  const { usd, eur } = parseBcvHtml(html);
   if (usd === null) {
-    throw new Error('Respuesta inválida al consultar la tasa oficial BCV.');
-  }
-
-  let eur: number | null = null;
-  if (eurRes && eurRes.ok) {
-    try {
-      const eurJson = (await eurRes.json()) as { promedio?: number };
-      if (typeof eurJson.promedio === 'number' && eurJson.promedio > 0) {
-        eur = roundRate(eurJson.promedio);
-      }
-    } catch {
-      eur = null;
-    }
+    throw new Error('No se encontraron los selectores #dolar/#euro en bcv.org.ve.');
   }
 
   return {
     usd,
     eur,
-    source: 'dolarapi_fallback',
+    source: 'bcv_direct',
     fetchedAt: new Date().toISOString(),
   };
 }

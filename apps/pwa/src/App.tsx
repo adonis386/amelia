@@ -135,6 +135,12 @@ export default function App() {
     }
   }, [wallets, items, bcvRate, customRate, geminiKey, supabaseUrl, supabaseKey]);
 
+  // Auto-sync live BCV USD & EUR rates on startup
+  useEffect(() => {
+    void handleSyncBcv();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const activeRate = rateSource === 'bcv' ? bcvRate : customRate;
 
   const totalUsd = useMemo(() => {
