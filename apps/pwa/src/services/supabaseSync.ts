@@ -73,6 +73,8 @@ export async function hydrateOrSeedFromSupabase(
   posItems: SyncedPosItem[];
   recentTxs: SyncedRecentTx[];
   aiMessages: { role: 'user' | 'assistant'; text: string }[];
+  monthlyIncomeUsd: number;
+  monthlyExpenseUsd: number;
 }> {
   let { data: accRows, error: accErr } = await supabase
     .from('accounts')
@@ -129,10 +131,10 @@ export async function hydrateOrSeedFromSupabase(
       .eq('active', true),
     supabase
       .from('transactions')
-      .select('id, account_id, amount, currency, type, note, date')
+      .select('id, account_id, amount, currency, amount_in_base_currency, type, note, date')
       .eq('user_id', userId)
       .order('date', { ascending: false })
-      .limit(15),
+      .limit(100),
     supabase
       .from('ai_messages')
       .select('role, content')
@@ -182,7 +184,23 @@ export async function hydrateOrSeedFromSupabase(
     type: i.item_type as SyncedPosItem['type'],
   }));
 
+  const now = new Date();
+  const curYear = now.getFullYear();
+  const curMonth = now.getMonth();
+  let monthlyIncomeUsd = 0;
+  let monthlyExpenseUsd = 0;
+
+  for (const t of txRes.data ?? []) {
+    const d = new Date(String(t.date));
+    if (d.getFullYear() === curYear && d.getMonth() === curMonth) {
+      const baseAmt = Number(t.amount_in_base_currency) || 0;
+      if (t.type === 'income') monthlyIncomeUsd += baseAmt;
+      if (t.type === 'expense') monthlyExpenseUsd += baseAmt;
+    }
+  }
+
   const recentTxs: SyncedRecentTx[] = (txRes.data ?? [])
+    .slice(0, 15)
     .filter((t) => t.type === 'income' || t.type === 'expense')
     .map((t) => {
       const rawNote = String(t.note ?? '');
@@ -207,7 +225,18 @@ export async function hydrateOrSeedFromSupabase(
     text: String(m.content),
   }));
 
-  return { wallets, goals, recurring, budgets, debts, posItems, recentTxs, aiMessages };
+  return {
+    wallets,
+    goals,
+    recurring,
+    budgets,
+    debts,
+    posItems,
+    recentTxs,
+    aiMessages,
+    monthlyIncomeUsd: Math.round(monthlyIncomeUsd * 100) / 100,
+    monthlyExpenseUsd: Math.round(monthlyExpenseUsd * 100) / 100,
+  };
 }
 
 export async function createSupabaseWallet(

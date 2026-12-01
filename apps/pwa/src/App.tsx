@@ -234,6 +234,8 @@ export default function App() {
       if (Array.isArray(saved.recentTxs)) setRecentTxs(saved.recentTxs);
       if (Array.isArray(saved.posCustomers)) setPosCustomers(saved.posCustomers);
       if (Array.isArray(saved.posSuppliers)) setPosSuppliers(saved.posSuppliers);
+      if (typeof saved.monthlyIncome === 'number') setMonthlyIncome(saved.monthlyIncome);
+      if (typeof saved.monthlyExpense === 'number') setMonthlyExpense(saved.monthlyExpense);
       if (typeof saved.bcvRate === 'number') setBcvRate(saved.bcvRate);
       if (typeof saved.customRate === 'number') setCustomRate(saved.customRate);
       if (typeof saved.geminiKey === 'string' && saved.geminiKey)
@@ -261,6 +263,8 @@ export default function App() {
           recentTxs,
           posCustomers,
           posSuppliers,
+          monthlyIncome,
+          monthlyExpense,
           bcvRate,
           customRate,
           geminiKey,
@@ -281,6 +285,8 @@ export default function App() {
     recentTxs,
     posCustomers,
     posSuppliers,
+    monthlyIncome,
+    monthlyExpense,
     bcvRate,
     customRate,
     geminiKey,
@@ -341,6 +347,8 @@ export default function App() {
         if (cloud.posItems.length > 0) setItems(cloud.posItems);
         if (cloud.recentTxs.length > 0) setRecentTxs(cloud.recentTxs);
         if (cloud.aiMessages.length > 0) setMessages(cloud.aiMessages);
+        setMonthlyIncome(cloud.monthlyIncomeUsd);
+        setMonthlyExpense(cloud.monthlyExpenseUsd);
         setCloudSynced(true);
         setAuthMsg('Sincronizado con Supabase ✓');
       } catch (err) {
