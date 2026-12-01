@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Reference Research"
+  short_description: "Find and compare native mobile references"
+  default_prompt: "Use $mobile-reference-research to find, compare, and shortlist native mobile references for this product."

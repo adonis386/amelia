@@ -1,0 +1,2 @@
+# Required for the deep Skill Creator frontmatter validator.
+PyYAML>=6.0

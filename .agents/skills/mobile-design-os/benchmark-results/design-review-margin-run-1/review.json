@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {"productName": "Margin", "reviewMode": "package", "platform": "ios", "generatedAt": "2026-08-05"},
+  "sources": [
+    {"id": "SRC1", "source": "benchmark-results/product-brief-margin-run-1/product-brief.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "Product decisions and hypotheses only; no external user research or beta evidence."},
+    {"id": "SRC2", "source": "benchmark-results/finch-run-1/design-dna.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "Reference evidence includes marketing screenshots and first-party documents; target tokens are specifications, not Finch measurements."},
+    {"id": "SRC3", "source": "benchmark-results/ux-architect-margin-run-1/ux-architecture.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "Architecture contract; persistence, permission, lifecycle, and assistive behavior have not run on a device."},
+    {"id": "SRC4", "source": "benchmark-results/ui-design-margin-run-1/ui-design.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "Specification only; no rendered frames, prototype, Figma file, implementation, measured contrast, or usability session."}
+  ],
+  "validationRuns": [
+    {"artifact": "SRC2", "command": "python3 skills/analyze-mobile-ui/scripts/validate_design_dna.py benchmark-results/finch-run-1/design-dna.json", "result": "pass", "details": "0 errors, 0 warnings"},
+    {"artifact": "SRC1", "command": "python3 skills/mobile-product-brief/scripts/validate_product_brief.py benchmark-results/product-brief-margin-run-1/product-brief.json", "result": "pass", "details": "0 errors, 0 warnings"},
+    {"artifact": "SRC3", "command": "python3 skills/mobile-ux-architect/scripts/validate_ux_architecture.py benchmark-results/ux-architect-margin-run-1/ux-architecture.json", "result": "pass", "details": "0 errors, 0 warnings; all 10 Must requirements traced"},
+    {"artifact": "SRC4", "command": "python3 skills/mobile-ui-design/scripts/validate_ui_design.py benchmark-results/ui-design-margin-run-1/ui-design.json", "result": "pass", "details": "0 errors, 0 warnings; 5/5 screens and all assigned state instances covered"}
+  ],
+  "decision": {
+    "result": "conditional-pass",
+    "nextStage": "visual prototype and implementation spike",
+    "conditions": [
+      "Resolve the beta durability boundary: local-only with explicit accepted risk, or add iCloud backup/conflict/restoration states before implementation commitment.",
+      "Prove draft/page persistence, idempotent Save, index rebuilding, lifecycle restoration, and failure recovery with fault-injected implementation tests.",
+      "Render the five screens and required state variants, then measure contrast, target sizes, text reflow, keyboard occlusion, VoiceOver order/announcements, and Reduce Motion behavior on supported iPhones.",
+      "Validate timer and weekly-rhythm variants with target users, including a simulated lapse, before treating the current calm expression as safe or effective."
+    ],
+    "rationale": "The package is structurally complete, traceable, distinct from Finch, and strong enough for visual prototyping. It is not release-ready because durability is unresolved and the highest-risk persistence, privacy, accessibility, device, and lapse-response behavior exists only as specification."
+  },
+  "score": {
+    "dimensions": [
+      {"id": "product-task", "maximum": 20, "awarded": 19, "deductionFindingIds": ["I1"]},
+      {"id": "information-architecture-ux", "maximum": 20, "awarded": 19, "deductionFindingIds": ["I2"]},
+      {"id": "visual-hierarchy-consistency", "maximum": 20, "awarded": 18, "deductionFindingIds": ["I3"]},
+      {"id": "platform-native", "maximum": 15, "awarded": 12, "deductionFindingIds": ["I2", "I4"]},
+      {"id": "state-completeness", "maximum": 10, "awarded": 10, "deductionFindingIds": []},
+      {"id": "accessibility-privacy-ethics", "maximum": 10, "awarded": 7, "deductionFindingIds": ["I4", "I5"]},
+      {"id": "brand-differentiation", "maximum": 5, "awarded": 5, "deductionFindingIds": []}
+    ],
+    "total": 90,
+    "maximum": 100
+  },
+  "findings": [
+    {
+      "id": "I1", "severity": "P1", "blocker": false, "dimension": "product-task", "title": "Beta durability boundary is still a product decision, not an accepted contract",
+      "locations": ["SRC1 $.risksAndHypotheses[3]", "SRC1 $.uxHandoff.blockingQuestions[1]", "SRC3 $.assumptions[0]", "SRC4 D2"],
+      "evidenceType": "risk", "evidence": "The package consistently labels content as local to one iPhone and explicitly lists iCloud backup as unresolved. That is honest, but target users may expect device-loss recovery for personally valuable writing.",
+      "affectedUsers": "Writers who lose, replace, reset, or damage the device.", "impact": "A beta can meet every UI contract and still cause unrecoverable writing loss that users did not accept as a product boundary.",
+      "fix": "Before implementation commitment, choose either (a) local-only beta with prominent onboarding/settings/export language and explicit product acceptance of device-loss risk, or (b) iCloud backup with backup-pending, failed, conflict, restore, account-change, and deletion semantics added upstream.",
+      "verification": "Run comprehension interviews using the exact storage copy; obtain a recorded Product/Engineering decision; if backup enters scope, rerun UX/UI validators and package review with the new states.",
+      "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I2", "severity": "P1", "blocker": false, "dimension": "information-architecture-ux", "title": "Persistence and idempotency behavior is specified but not proven under interruption and fault injection",
+      "locations": ["SRC3 O1", "SRC3 F1", "SRC3 F3", "SRC3 ST6-ST16", "SRC4 S2", "SRC4 S3"],
+      "evidenceType": "not-tested", "evidence": "Stable draft/page IDs, atomic writes, one-page Save, index rebuild, restored selection, and retained-text export are prose/JSON contracts only; no runtime or storage implementation was supplied.",
+      "affectedUsers": "Every writer during autosave, relaunch, low-storage, database/index failure, repeated Save, or external share interruption.", "impact": "Duplicate pages, stale status, lost recent text, or a false index result would break the core value and trust model.",
+      "fix": "Build a narrow persistence spike with stable IDs and fault controls for write, page creation, index update, app termination, and repeated Save; keep the UI bound to authoritative operation state.",
+      "verification": "Automate tests for terminate/relaunch, concurrent/repeated Save, low-storage/write failure, index corruption/rebuild, share cancellation, and retry; prove no silent loss and exactly one page per save operation.",
+      "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I3", "severity": "P2", "blocker": false, "dimension": "visual-hierarchy-consistency", "title": "Rendered hierarchy, contrast, and token behavior have not been measured",
+      "locations": ["SRC4 $.tokens", "SRC4 $.foundations", "SRC4 $.screens"],
+      "evidenceType": "not-tested", "evidence": "Semantic roles, provenance, and responsive intent are complete, but the package supplies no rendered screen or measured foreground/background pair. Several secondary/status token notes explicitly defer contrast validation.",
+      "affectedUsers": "Users in varied display settings, low vision users, and anyone encountering dense Volume or warning states.", "impact": "The intended quiet hierarchy may become low contrast, overly muted, or action-ambiguous in actual rendering.",
+      "fix": "Render all five screens plus representative prompt, editor failure, Volume reindex failure, lapse, permission-denied, and destructive states; tune tokens at the semantic layer.",
+      "verification": "Measure actual text/action pairings, inspect light and every supported appearance, and compare primary/secondary hierarchy across the full screen set at normal and large text.",
+      "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I4", "severity": "P1", "blocker": false, "dimension": "platform-native", "title": "iOS accessibility, keyboard, lifecycle, notification, and privacy behavior has not run on devices",
+      "locations": ["SRC3 R9-R10", "SRC3 $.platformDifferences", "SRC4 $.systemSurfaces", "SRC4 $.screens[*].accessibility"],
+      "evidenceType": "not-tested", "evidence": "The package states target sizes, Dynamic Type, VoiceOver order, status announcements, Reduce Motion, keyboard avoidance, Settings return, scene restoration, and app-switcher privacy, but provides no prototype or implementation evidence.",
+      "affectedUsers": "VoiceOver and large-text users, keyboard users, people switching apps/settings, and writers whose prose may appear in system surfaces.",
+      "impact": "Core controls may clip or hide, announcements may interrupt writing, focus may be lost, restoration may fail, or private prose may be exposed despite correct specifications.",
+      "fix": "Create a state-complete iOS prototype/implementation and a device matrix for supported iPhone sizes, Dynamic Type, VoiceOver, Reduce Motion, keyboard, background/termination, notifications, Settings, share sheet, and app-switcher snapshot.",
+      "verification": "Record task-based device runs for first save, failure recovery, page management, and permission denial; measure targets and verify non-color/non-motion equivalents. Do not mark compliant solely from this package.",
+      "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I5", "severity": "P2", "blocker": false, "dimension": "accessibility-privacy-ethics", "title": "No-countdown and neutral-rhythm choices have not been validated after a lapse",
+      "locations": ["SRC1 $.risksAndHypotheses[0]", "SRC1 $.risksAndHypotheses[4]", "SRC3 AS2", "SRC4 D1", "SRC4 D3", "SRC4 C9"],
+      "evidenceType": "risk", "evidence": "The design intentionally avoids punitive patterns, but a seven-day activity display can still be interpreted as missing days, while hiding time may weaken the five-minute promise. No target-user response is supplied.",
+      "affectedUsers": "Writers with inconsistent schedules or sensitivity to performance tracking.", "impact": "The core experience could either recreate guilt indirectly or fail to reduce starting uncertainty.",
+      "fix": "Prototype hidden, elapsed, and optional-countdown editor variants plus count-only and neutral-date rhythm variants. Include lapse-specific copy and no-rhythm control.",
+      "verification": "In moderated sessions, simulate a missed week and ask participants to explain what was lost, owed, or expected; observe stopping/continuing behavior and choose only a variant that preserves voluntary authorship.",
+      "confidence": "medium", "status": "open"
+    },
+    {
+      "id": "I6", "severity": "P2", "blocker": false, "dimension": "platform-native", "title": "Android is a meaningful future outcome contract but not a validated UI architecture",
+      "locations": ["SRC1 $.scope.nonGoals[4]", "SRC3 $.platformDifferences", "SRC4 $.platformVariants"],
+      "evidenceType": "observed", "evidence": "The package correctly avoids claiming implementation parity and documents predictive Back, process recreation, TalkBack, notification channels/settings, insets, and 48 dp targets, but Android is explicitly outside v0.1 implementation.",
+      "affectedUsers": "Future Android users and teams estimating cross-platform scope.", "impact": "Treating the notes as finished Android design could miss platform-specific navigation, system surface, and device variation work.",
+      "fix": "Keep Android out of the v0.1 release claim. Before Android production, rerun UX/UI architecture against supported versions, device classes, permission behavior, and native components.",
+      "verification": "Produce and review an Android-specific state-complete package and device test matrix; do not reuse iOS screenshots as proof.",
+      "confidence": "high", "status": "open"
+    }
+  ],
+  "strengths": [
+    "All structured upstream artifacts pass their validators with zero warnings, and all 10 Must requirements trace through scenarios, flows, screens, relevant states, and acceptance signals.",
+    "The writing loop remains available through prompt failure, offline use, notification denial, interrupted drafts, and volume index failure; no optional system surface is the only route to value.",
+    "Draft, page, volume, prompt, and reminder lifecycles distinguish authoritative data from index/presentation state and avoid generic error semantics.",
+    "The UI covers all five upstream screens and every assigned state instance, including initial loading, background reindexing, retained-data failure, destructive confirmation, and accessibility pressure.",
+    "Token provenance is explicit: target values are inherited target specifications, specified decisions, or estimated values—not measurements falsely attributed to Finch.",
+    "Brand differentiation is strong and mechanically enforced through explicit rejection of the pet, care relationship, reward economy, streak repair, room scene, and Finch-like component/visual bundle.",
+    "Notification and share surfaces use explicit activation, private content, valid/invalid return paths, cancellation behavior, and full in-app fallback."
+  ],
+  "notTested": [
+    "Rendered visual hierarchy, contrast, clipping, safe areas, scroll behavior, dark appearance if supported, and actual action prominence.",
+    "VoiceOver order, labels, live announcements, custom actions, focus return, and editing behavior.",
+    "Dynamic Type range, localization expansion, landscape, software/hardware keyboard, Reduce Motion, and target-size measurement.",
+    "Atomic persistence, low-storage/database failure, page-save idempotency, index rebuild, scene restoration, and share/settings interruption.",
+    "Notification authorization/scheduling/time-zone behavior, privacy-safe preview on real lock screens, and app-switcher snapshot privacy.",
+    "Target-user comprehension of local-only durability, no-countdown timing, optional prompt, and neutral rhythm after a lapse.",
+    "Android visual, runtime, accessibility, permission, and device behavior."
+  ],
+  "nextActions": [
+    {"priority": 1, "owner": "Product + Engineering", "action": "Resolve local-only versus iCloud-backed beta and record the accepted durability/trust boundary.", "exitCondition": "Signed decision plus revised upstream states if backup enters scope."},
+    {"priority": 2, "owner": "iOS Engineering", "action": "Build the persistence/restoration spike with deterministic failure controls.", "exitCondition": "Automated fault suite proves retained text, stable identity, idempotent Save, truthful index recovery, and no silent loss."},
+    {"priority": 3, "owner": "Product Design", "action": "Render all five screens and high-risk state variants from the current tokens/components.", "exitCondition": "Measured contrast/targets and visual review show consistent hierarchy at normal and large text."},
+    {"priority": 4, "owner": "Accessibility QA + iOS Engineering", "action": "Execute the device matrix for VoiceOver, Dynamic Type, Reduce Motion, keyboard, lifecycle, permissions, share, and privacy surfaces.", "exitCondition": "No blocking core-task/accessibility/privacy defects; evidence attached to regression review."},
+    {"priority": 5, "owner": "UX Research", "action": "Test timer and rhythm variants with a simulated lapse and exact durability copy.", "exitCondition": "Users understand voluntary timing, no debt/loss, and storage limits; selected variants are recorded upstream."}
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Margin — five-minute creative-writing practice",
+    "platform": "ios",
+    "researchMode": "compare",
+    "question": "Which mobile product, interaction, and visual principles should transfer into the target without cloning the source?",
+    "accessedAt": "2026-08-05"
+  },
+  "sources": [
+    {
+      "id": "RF1",
+      "name": "App Store marketing: social self-care positioning",
+      "kind": "native-mobile",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/01.jpg",
+      "platform": "ios",
+      "evidenceStatus": "observed",
+      "accessedAt": "2026-08-05",
+      "limitations": "First-party marketing composition, not a complete runtime screen."
+    },
+    {
+      "id": "RF2",
+      "name": "App Store marketing: Goal Buddies",
+      "kind": "native-mobile",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/02.jpg",
+      "platform": "ios",
+      "evidenceStatus": "observed",
+      "accessedAt": "2026-08-05",
+      "limitations": "Promotes shared goals; invitation and failure flows are absent."
+    },
+    {
+      "id": "RF3",
+      "name": "App Store marketing: themed support gesture",
+      "kind": "native-mobile",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/03.jpg",
+      "platform": "ios",
+      "evidenceStatus": "observed",
+      "accessedAt": "2026-08-05",
+      "limitations": "Static promotional state."
+    },
+    {
+      "id": "RF4",
+      "name": "App Store marketing: adventure and daily goals",
+      "kind": "native-mobile",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/04.jpg",
+      "platform": "ios",
+      "evidenceStatus": "observed",
+      "accessedAt": "2026-08-05",
+      "limitations": "Shows energy, timer, goal list, and completion controls in a cropped frame."
+    },
+    {
+      "id": "RF5",
+      "name": "App Store marketing: Goal Buddy celebration",
+      "kind": "native-mobile",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/05.jpg",
+      "platform": "ios",
+      "evidenceStatus": "observed",
+      "accessedAt": "2026-08-05",
+      "limitations": "Does not show dismissal, undo, or failure behavior."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "C1",
+      "sourceIds": [
+        "RF1",
+        "RF2",
+        "RF3"
+      ],
+      "productMechanic": "Make small self-care actions feel supported and emotionally rewarding by linking them to a companion relationship.",
+      "taskPattern": "context: target first launch; action: choose one prompt or blank page; feedback: open editor immediately; recovery: return to both choices; context: target editor; action: save fragment; feedback: local acknowledgement and page-added completion sheet; recovery: retain local draft, retry, or export",
+      "nativeBehavior": "platform: ios; rule: Use semantic navigation, safe areas, system sheets, Dynamic Type, VoiceOver order, and at least 44 × 44 pt default targets.; platform: android; rule: Plan distinct back behavior, insets, adaptive layout, and at least 48 × 48 dp touch targets rather than visual parity.",
+      "visualGrammar": "finding: Finch marketing uses pale blue fields, rounded expressive characters, white contained task surfaces, and saturated dark-blue headlines.; confidence: high; evidence: E1; E2; E4; E6; E8; finding: The target replaces game-like softness with restrained editorial paper, ink, and user-authored content.; confidence: high; evidence: E1; E4; E11",
+      "borrow": "Transfer the task-supporting principle and measurable state truth.",
+      "avoid": "Do not copy branded expression, character, trade dress, or distinctive layout.",
+      "targetDecision": "Set the next UX and visual direction.",
+      "confidence": "medium"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "sourceIds": [
+        "RF4"
+      ],
+      "decision": "Save a titled fragment and show that one page was added to the current volume.",
+      "type": "transfer",
+      "targetApplication": "Core flow and visual direction",
+      "rationale": "Provide concrete closure and durable value after five minutes.",
+      "confidence": "medium"
+    },
+    {
+      "id": "D2",
+      "sourceIds": [
+        "RF4"
+      ],
+      "decision": "Build a private chronological volume of readable, editable, exportable fragments.",
+      "type": "transfer",
+      "targetApplication": "Core flow and visual direction",
+      "rationale": "Make repetition intrinsically useful.",
+      "confidence": "medium"
+    },
+    {
+      "id": "D3",
+      "sourceIds": [
+        "RF4"
+      ],
+      "decision": "Resurface an optional line from a past fragment as a future starting point.",
+      "type": "transform",
+      "targetApplication": "Core flow and visual direction",
+      "rationale": "Preserve curiosity and continuity through the user's own authorship.",
+      "confidence": "medium"
+    },
+    {
+      "id": "D4",
+      "sourceIds": [
+        "RF4"
+      ],
+      "decision": "Offer one optional prompt and a blank page, then open the editor immediately.",
+      "type": "transform",
+      "targetApplication": "Core flow and visual direction",
+      "rationale": "Create first value before configuration.",
+      "confidence": "medium"
+    }
+  ],
+  "coverage": {
+    "nativeMobileShare": 1.0,
+    "hasNativeMobile": true,
+    "hasPlatformSurface": false,
+    "gaps": []
+  },
+  "shortlist": {
+    "uxSourceIds": [
+      "RF1",
+      "RF2"
+    ],
+    "platformSourceIds": [
+      "RF1"
+    ],
+    "visualSourceIds": [
+      "RF1",
+      "RF2"
+    ],
+    "rejectedPatterns": [
+      "source-product trade dress",
+      "unverified behavior presented as fact"
+    ]
+  },
+  "openQuestions": [
+    "Which reference states require runtime confirmation?"
+  ],
+  "confidence": "medium"
+}

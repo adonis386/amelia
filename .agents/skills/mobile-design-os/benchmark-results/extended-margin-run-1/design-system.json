@@ -1,0 +1,948 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Margin",
+    "platform": "ios",
+    "sourcePaths": [
+      "design-dna.json",
+      "ui-design.json"
+    ],
+    "systemMode": "product",
+    "confidence": "medium"
+  },
+  "thesis": "Keep task hierarchy, state truth, and visual identity coherent across screens.",
+  "foundations": {
+    "color": "Soft gray base with lavender, mint, yellow, coral, and ink roles.",
+    "typography": "Confident system sans display with compact readable interface labels.",
+    "spacing": "4 pt base with 16 pt phone side insets, 24-32 pt section separation, and large-text reflow. Safe-area and keyboard insets are system-driven, not fixed coordinates.",
+    "shape": "Feature prompt module, memory tile, compact status row, and bottom action dock.",
+    "elevation": "Tonal polymer-like surfaces with restrained grounding depth.",
+    "iconography": "A small color-coded memory tile that becomes the saved-page marker.",
+    "motion": "Use continuity for editor-to-completion and local status changes; timing remains unspecified until prototype. Reduce Motion uses direct replacement, opacity-free status text, and equivalent announcements.",
+    "content": "Short, specific, non-evaluative copy: 'Write for five minutes', 'Saved on this iPhone', 'Your words are still here', and exact failure names. Never grade prose or mention missed-day debt.",
+    "accessibility": "Logical heading-to-content-to-action reading order; 44 pt targets; VoiceOver names/values/states; live announcements for persistence without repeated chatter; text reflow, non-color meaning, Reduce Motion equivalence, keyboard-safe scrolling, and focus restoration after overlays/system handoffs."
+  },
+  "visualLock": {
+    "status": "locked",
+    "directionId": "VD1",
+    "selectionSource": "user",
+    "styleFamily": "Colorful Content Utility",
+    "referenceIds": [
+      "RF1",
+      "RF2",
+      "RF4"
+    ],
+    "themeVariant": "reference-rich-modular",
+    "fallbackPolicy": "Preserve the selected system and stop for a decision when a required token or asset is missing.",
+    "referenceFingerprint": {
+      "presentationGrammar": "A light multi-device board with complete screens, consistent phone scale, and aligned gutters.",
+      "density": "Several purposeful modules fit in one viewport without relying on tiny text.",
+      "colorHierarchy": "Light base plus lavender, mint, yellow, coral, and cobalt roles that separate content types.",
+      "moduleRhythm": "One large feature surface, compact utility rows, varied card sizes, and a persistent bottom bar.",
+      "assetIntegration": "Photos, illustrations, 3D objects, maps, or authored visual tiles live inside product modules.",
+      "typeHierarchy": "Confident sans display type with compact interface labels and readable body copy.",
+      "navigationTreatment": "Compact native top context with one visible current-state bottom navigation.",
+      "surfaceDepth": "Tonal color blocks, controlled radius, and restrained shadow; no theatrical glass stack.",
+      "deviceTreatment": "Safe-area aware screens shown as complete products on a light presentation field.",
+      "evidenceIds": [
+        "RF1",
+        "RF2",
+        "RF3",
+        "RF4"
+      ]
+    },
+    "themeTokens": {
+      "surface-canvas": "#F2F3F0",
+      "surface-raised": "#FFFFFF",
+      "text-primary": "#17181C",
+      "text-secondary": "#5E6067",
+      "action-primary": "#17181C",
+      "action-on-primary": "#FFFFFF",
+      "border-subtle": "#D8D9D5",
+      "status-success": "#2D8060",
+      "status-warning": "#A76524",
+      "text-writing": "system sans",
+      "text-interface": "system sans",
+      "space-grid": "4px",
+      "radius-contained": "22px",
+      "surface-accent-lavender": "#B8A5FF",
+      "surface-accent-mint": "#B9E7D1",
+      "surface-accent-yellow": "#F5D65A",
+      "surface-accent-coral": "#FF9B7B"
+    },
+    "antiDefault": {
+      "bannedDefaults": [
+        "warm paper plus editorial serif",
+        "one oversized headline over empty space",
+        "generic full-width rounded button",
+        "purple-blue glass dashboard",
+        "anonymous metric-card wall"
+      ],
+      "requiredCarryovers": [
+        "light presentation grammar",
+        "purposeful color modules",
+        "moderate product density",
+        "real bottom navigation",
+        "content-led visual tile"
+      ],
+      "fallbackRule": "If a token or visual asset is missing, preserve the locked system and stop for a decision; never invent a replacement theme."
+    }
+  },
+  "tokens": [
+    {
+      "id": "T1",
+      "role": "surface-canvas",
+      "value": "#F2F3F0",
+      "valueType": "color",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "semantic",
+      "usage": "Light presentation field from the selected reference-rich direction."
+    },
+    {
+      "id": "T2",
+      "role": "surface-raised",
+      "value": "#FFFFFF",
+      "valueType": "color",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "semantic",
+      "usage": "Content surface for readable modules and writing controls."
+    },
+    {
+      "id": "T3",
+      "role": "text-primary",
+      "value": "#17181C",
+      "valueType": "color",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "semantic",
+      "usage": "Primary ink for high-contrast text and navigation."
+    },
+    {
+      "id": "T4",
+      "role": "action-primary",
+      "value": "#17181C",
+      "valueType": "color",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "semantic",
+      "usage": "Ink action with text and shape support; not a default rust accent."
+    },
+    {
+      "id": "T5",
+      "role": "text-secondary",
+      "value": "#5E6067",
+      "valueType": "color",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "semantic",
+      "usage": "Secondary copy; measure contrast at rendered sizes."
+    },
+    {
+      "id": "T6",
+      "role": "border-subtle",
+      "value": "#D8D9D5",
+      "valueType": "color",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "primitive",
+      "usage": "Quiet module boundary; color blocks carry most hierarchy."
+    },
+    {
+      "id": "T7",
+      "role": "status-success",
+      "value": "#2D8060",
+      "valueType": "color",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "semantic",
+      "usage": "Fresh green status role paired with Saved text and check symbol; never color-only."
+    },
+    {
+      "id": "T8",
+      "role": "status-warning",
+      "value": "#A76524",
+      "valueType": "color",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "semantic",
+      "usage": "Warm amber warning role paired with explicit operation and action."
+    },
+    {
+      "id": "T9",
+      "role": "text-writing",
+      "value": "system sans",
+      "valueType": "typography",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "semantic",
+      "usage": "Readable system-compatible sans for writing and excerpts; Dynamic Type remains authoritative."
+    },
+    {
+      "id": "T10",
+      "role": "text-interface",
+      "value": "system sans",
+      "valueType": "typography",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "semantic",
+      "usage": "Compact interface text with strong labels and clear state."
+    },
+    {
+      "id": "T11",
+      "role": "space-grid",
+      "value": "4px",
+      "valueType": "dimension",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "primitive",
+      "usage": "Semantic spacing multiples: 8, 12, 16, 24, 32; validate under large text."
+    },
+    {
+      "id": "T12",
+      "role": "radius-contained",
+      "value": "22px",
+      "valueType": "dimension",
+      "origin": "specified",
+      "sourcePath": "ui-design.json#$.visualExploration.visualLock.themeTokens",
+      "confidence": "high",
+      "notes": "Active value inherited from the user-selected visual lock.",
+      "layer": "primitive",
+      "usage": "Rounded content modules follow the selected colorful reference grammar; do not apply to every control."
+    },
+    {
+      "id": "T13",
+      "role": "target-minimum-ios",
+      "value": "44pt",
+      "valueType": "dimension",
+      "origin": "specified",
+      "sourcePath": "benchmark-results/ux-architect-margin-run-1/ux-architecture.json#R9",
+      "confidence": "high",
+      "notes": "Minimum default interactive target; larger where spacing permits.",
+      "layer": "primitive",
+      "usage": "Minimum default interactive target; larger where spacing permits."
+    },
+    {
+      "id": "T14",
+      "role": "reading-measure",
+      "value": "30-36em equivalent",
+      "valueType": "layout",
+      "origin": "estimated",
+      "sourcePath": "benchmark-results/finch-run-1/design-dna.json#$.visual.spacingAndLayout[1]",
+      "confidence": "medium",
+      "notes": "Prototype and verify on supported phones, landscape, and accessibility sizes; reflow rather than clip.",
+      "layer": "primitive",
+      "usage": "Prototype and verify on supported phones, landscape, and accessibility sizes; reflow rather than clip."
+    }
+  ],
+  "components": [
+    {
+      "id": "C1",
+      "name": "App Navigation",
+      "purpose": "Expose Today and Volume plus contextual back/settings without competing with writing.",
+      "anatomy": [
+        "semantic title",
+        "optional leading back",
+        "optional trailing Settings or overflow",
+        "Today/Volume destinations"
+      ],
+      "variants": [
+        "root tab",
+        "stack detail",
+        "focused editor"
+      ],
+      "states": [
+        "default",
+        "selected",
+        "pressed",
+        "large-text reflow"
+      ],
+      "tokenIds": [
+        "T2",
+        "T3",
+        "T4",
+        "T10",
+        "T11",
+        "T13"
+      ],
+      "contentRules": "Destination labels do not truncate; contextual actions move to an accessible menu if width is constrained.",
+      "accessibility": "Native tab/back/button roles, selected state, logical order, at least 44 pt target, and preserved focus on return.",
+      "platformNotes": "Use native iOS navigation/tab behavior. Future Android uses native top app bar, navigation, and predictive Back rather than an iOS replica.",
+      "platformVariants": "Use native iOS navigation/tab behavior. Future Android uses native top app bar, navigation, and predictive Back rather than an iOS replica."
+    },
+    {
+      "id": "C2",
+      "name": "Prompt Choice",
+      "purpose": "Offer one starting point without blocking or overpowering Blank page.",
+      "anatomy": [
+        "optional eyebrow",
+        "prompt text or loading/unavailable copy",
+        "Use this prompt action",
+        "equally discoverable Blank page action"
+      ],
+      "variants": [
+        "available",
+        "loading",
+        "unavailable"
+      ],
+      "states": [
+        "default",
+        "pressed",
+        "focused",
+        "loading",
+        "unavailable"
+      ],
+      "tokenIds": [
+        "T2",
+        "T3",
+        "T5",
+        "T6",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "contentRules": "Prompt may wrap fully; Blank page stays enabled and visible in every variant. Do not fetch or reveal personalized/private content.",
+      "accessibility": "Prompt is readable text, actions have distinct names, loading does not steal focus, and unavailable state names the fallback.",
+      "platformNotes": "Semantic buttons on both platforms; loading treatment follows platform assistive announcements.",
+      "platformVariants": "Semantic buttons on both platforms; loading treatment follows platform assistive announcements."
+    },
+    {
+      "id": "C3",
+      "name": "Draft Resume Panel",
+      "purpose": "Surface one retained draft and prevent accidental overwrite.",
+      "anatomy": [
+        "Your words are still here heading",
+        "short local excerpt",
+        "last locally saved metadata",
+        "Resume",
+        "Start fresh",
+        "review/discard affordance"
+      ],
+      "variants": [
+        "single retained draft",
+        "retained draft plus lapse return"
+      ],
+      "states": [
+        "default",
+        "pressed",
+        "stale-metadata-refreshing"
+      ],
+      "tokenIds": [
+        "T2",
+        "T3",
+        "T5",
+        "T6",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "contentRules": "Excerpt is private on-screen content and may wrap to three lines; never appears in notifications. Start fresh explicitly says the prior draft stays saved.",
+      "accessibility": "Panel is a group with heading, excerpt, value 'saved on this iPhone', and separate Resume/Start fresh actions.",
+      "platformNotes": "Use native focus order and restoration; no swipe gesture is the only discard path.",
+      "platformVariants": "Use native focus order and restoration; no swipe gesture is the only discard path."
+    },
+    {
+      "id": "C4",
+      "name": "Primary Text Action",
+      "purpose": "Represent the one dominant action in a focused state.",
+      "anatomy": [
+        "text label",
+        "optional nonsemantic leading symbol",
+        "progress replacement when action itself is pending"
+      ],
+      "variants": [
+        "filled rust",
+        "plain ink",
+        "destructive text"
+      ],
+      "states": [
+        "default",
+        "pressed",
+        "focused",
+        "disabled-with-reason",
+        "loading",
+        "success",
+        "failure"
+      ],
+      "tokenIds": [
+        "T2",
+        "T3",
+        "T4",
+        "T7",
+        "T8",
+        "T10",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "contentRules": "Use verb-object labels such as Save page, Start blank page, Open Volume, Retry save. Disabled state has nearby explanation when cause is not obvious.",
+      "accessibility": "Native button semantics, minimum target, explicit state/value, and progress announcement without losing the original action name.",
+      "platformNotes": "Native interaction feedback; do not force identical visual pressed/focus treatment across iOS and Android.",
+      "platformVariants": "Native interaction feedback; do not force identical visual pressed/focus treatment across iOS and Android."
+    },
+    {
+      "id": "C5",
+      "name": "Writing Canvas",
+      "purpose": "Capture authored prose with a stable draft/page identity and keyboard-safe reading measure.",
+      "anatomy": [
+        "optional prompt context",
+        "multiline prose field",
+        "scroll container",
+        "cursor/selection",
+        "optional elapsed-time menu item"
+      ],
+      "variants": [
+        "new draft",
+        "prompted draft",
+        "resume draft",
+        "edit saved page"
+      ],
+      "states": [
+        "empty",
+        "editing",
+        "autosaving",
+        "locally-autosaved",
+        "offline",
+        "save-failed-retained",
+        "large-text",
+        "VoiceOver"
+      ],
+      "tokenIds": [
+        "T1",
+        "T2",
+        "T3",
+        "T5",
+        "T9",
+        "T10",
+        "T11",
+        "T14"
+      ],
+      "contentRules": "No prose truncation. Prompt context can collapse but remains recoverable. Canvas scrolls above keyboard; long words/localization cannot hide Save or Close.",
+      "accessibility": "Multiline text field has a concise label, editing value, rotor-friendly text, predictable focus, and no per-keystroke autosave announcement.",
+      "platformNotes": "iOS uses native text editing and keyboard avoidance. Android later uses native IME/process restoration while preserving draft identity.",
+      "platformVariants": "iOS uses native text editing and keyboard avoidance. Android later uses native IME/process restoration while preserving draft identity."
+    },
+    {
+      "id": "C6",
+      "name": "Persistence Status",
+      "purpose": "State exactly what is saving, saved, failed, or retained and where.",
+      "anatomy": [
+        "status symbol",
+        "scope-specific text",
+        "optional retry action",
+        "optional details"
+      ],
+      "variants": [
+        "saving draft",
+        "saved on this iPhone",
+        "offline local",
+        "draft retained",
+        "page save failed",
+        "index delayed"
+      ],
+      "states": [
+        "pending",
+        "success",
+        "warning",
+        "failure",
+        "revalidating"
+      ],
+      "tokenIds": [
+        "T3",
+        "T5",
+        "T7",
+        "T8",
+        "T10",
+        "T11",
+        "T13"
+      ],
+      "contentRules": "Never say synced, backed up, or safe everywhere. Name Draft, Page, or Volume index rather than generic 'Something went wrong'.",
+      "accessibility": "Text and symbol duplicate color meaning; announce state transitions politely once, keep retry in reading order, and preserve focus.",
+      "platformNotes": "Use platform live-region/status behavior with throttling; no toast-only critical persistence truth.",
+      "platformVariants": "Use platform live-region/status behavior with throttling; no toast-only critical persistence truth."
+    },
+    {
+      "id": "C7",
+      "name": "Saved Page Sheet",
+      "purpose": "Acknowledge durable authored output and offer a clear next destination without reward mechanics.",
+      "anatomy": [
+        "Page added or Changes saved heading",
+        "title/date",
+        "authored excerpt",
+        "word count",
+        "Saved on this iPhone status",
+        "Open Volume",
+        "Done",
+        "optional reminder invitation after first page"
+      ],
+      "variants": [
+        "first page",
+        "new page",
+        "edited page"
+      ],
+      "states": [
+        "presented",
+        "dismissed",
+        "interrupted-after-save"
+      ],
+      "tokenIds": [
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T7",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "contentRules": "No confetti, score, streak, currency, adjective rating, or forced reminder. Excerpt wraps and remains subordinate to the fact of saving.",
+      "accessibility": "Focus begins on heading, reads page identity then durability, actions follow; dismissal returns to a stable destination and Reduce Motion uses direct presentation.",
+      "platformNotes": "iOS uses an accessible sheet. Future Android uses a native modal/bottom sheet with equivalent focus and dismissal.",
+      "platformVariants": "iOS uses an accessible sheet. Future Android uses a native modal/bottom sheet with equivalent focus and dismissal."
+    },
+    {
+      "id": "C8",
+      "name": "Page Row",
+      "purpose": "Identify one local page for browse without resembling a reward card.",
+      "anatomy": [
+        "date or optional title",
+        "authored excerpt",
+        "word count",
+        "local status when exceptional"
+      ],
+      "variants": [
+        "standard",
+        "recently updated",
+        "cached-during-reindex",
+        "availability problem"
+      ],
+      "states": [
+        "default",
+        "pressed",
+        "focused",
+        "revalidating",
+        "unavailable"
+      ],
+      "tokenIds": [
+        "T1",
+        "T2",
+        "T3",
+        "T5",
+        "T6",
+        "T9",
+        "T10",
+        "T11",
+        "T13"
+      ],
+      "contentRules": "Excerpt wraps up to a useful preview and never exposes prose outside authenticated device context. Missing title falls back to localized date.",
+      "accessibility": "One grouped link announces title/date, excerpt summary option, word count, and exceptional status; decorative separators are hidden.",
+      "platformNotes": "Native list interaction and focus; platform-specific context menus are supplementary, not the only action path.",
+      "platformVariants": "Native list interaction and focus; platform-specific context menus are supplementary, not the only action path."
+    },
+    {
+      "id": "C9",
+      "name": "Neutral Rhythm",
+      "purpose": "Show accumulated activity without consecutive-day loss or obligation.",
+      "anatomy": [
+        "This week label",
+        "seven date marks",
+        "pages written count",
+        "lifetime pages link/value"
+      ],
+      "variants": [
+        "no pages this week",
+        "some pages",
+        "multiple pages in a day"
+      ],
+      "states": [
+        "default",
+        "lapse-safe",
+        "large-text-list"
+      ],
+      "tokenIds": [
+        "T1",
+        "T3",
+        "T5",
+        "T6",
+        "T10",
+        "T11"
+      ],
+      "contentRules": "No current streak, best streak, missed, broken, repair, perfect week, or red empty date. At large text, replace the visual row with a semantic list/count.",
+      "accessibility": "Each date mark has a date and neutral page count; zero is read as 'no page recorded', not missed. Summary does not rely on fill color.",
+      "platformNotes": "Use semantic date formatting and locale order; no platform-specific gamification.",
+      "platformVariants": "Use semantic date formatting and locale order; no platform-specific gamification."
+    },
+    {
+      "id": "C10",
+      "name": "State Notice",
+      "purpose": "Explain localized loading, empty, unavailable, offline, or failed states while preserving safe content/actions.",
+      "anatomy": [
+        "specific heading",
+        "what remains true",
+        "primary recovery",
+        "secondary safe exit"
+      ],
+      "variants": [
+        "inline prompt",
+        "volume empty",
+        "volume loading",
+        "cached reindex",
+        "index failed",
+        "offline",
+        "invalid page link"
+      ],
+      "states": [
+        "loading",
+        "empty",
+        "warning",
+        "failure",
+        "recovering",
+        "resolved"
+      ],
+      "tokenIds": [
+        "T1",
+        "T2",
+        "T3",
+        "T5",
+        "T6",
+        "T8",
+        "T10",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "contentRules": "Name the object/operation and preserve visible safe data. Avoid full-screen replacement when the user's main question can still be answered.",
+      "accessibility": "Heading summarizes state, recovery is a named button, transition announces once, and focus remains on the user's current content unless action is required.",
+      "platformNotes": "Inline or content-unavailable patterns follow platform semantics; do not use transient toast as the only recovery.",
+      "platformVariants": "Inline or content-unavailable patterns follow platform semantics; do not use transient toast as the only recovery."
+    },
+    {
+      "id": "C11",
+      "name": "Page Action Menu",
+      "purpose": "Expose edit, explicit export, and delete without making destructive action dominant.",
+      "anatomy": [
+        "Edit",
+        "Export",
+        "Delete",
+        "dismiss"
+      ],
+      "variants": [
+        "toolbar menu",
+        "large-text action list"
+      ],
+      "states": [
+        "default",
+        "presented",
+        "system-share-active",
+        "delete-confirmation-active"
+      ],
+      "tokenIds": [
+        "T2",
+        "T3",
+        "T4",
+        "T10",
+        "T11",
+        "T13"
+      ],
+      "contentRules": "Export names what is shared; Delete names the page in confirmation. Destructive action is separated and never default-focused.",
+      "accessibility": "Every action has a clear name; menu focus is trapped appropriately and returns to the invoking control on dismissal.",
+      "platformNotes": "Use iOS menu/share/alert conventions; Android later uses native menu/share/dialog behavior.",
+      "platformVariants": "Use iOS menu/share/alert conventions; Android later uses native menu/share/dialog behavior."
+    },
+    {
+      "id": "C12",
+      "name": "Reminder Control",
+      "purpose": "Explain and manage an optional reminder while reflecting system authorization truth.",
+      "anatomy": [
+        "optional-purpose explanation",
+        "status",
+        "time control when allowed",
+        "Enable/Change/Disable",
+        "Open Settings after denial",
+        "Not now"
+      ],
+      "variants": [
+        "not-requested",
+        "allowed-scheduled",
+        "denied",
+        "disabled"
+      ],
+      "states": [
+        "default",
+        "requesting",
+        "returning-from-settings",
+        "changed",
+        "restricted"
+      ],
+      "tokenIds": [
+        "T1",
+        "T2",
+        "T3",
+        "T5",
+        "T6",
+        "T10",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "contentRules": "Preview sample is privacy-safe and contains no prose/page count/lapse claim. Do not imply the system prompt will appear more than once.",
+      "accessibility": "Status and time have names/values; controls follow explanatory text; settings return announces the actual new status.",
+      "platformNotes": "iOS permission and Settings flow is explicit. Android later maps to runtime permission/channel settings without identical screens.",
+      "platformVariants": "iOS permission and Settings flow is explicit. Android later maps to runtime permission/channel settings without identical screens."
+    },
+    {
+      "id": "C13",
+      "name": "Destructive Confirmation",
+      "purpose": "Name irreversible draft/page removal and keep cancellation safe.",
+      "anatomy": [
+        "specific title",
+        "named consequence",
+        "Cancel",
+        "destructive verb"
+      ],
+      "variants": [
+        "discard draft",
+        "delete page"
+      ],
+      "states": [
+        "presented",
+        "cancelled",
+        "confirming",
+        "failed",
+        "completed"
+      ],
+      "tokenIds": [
+        "T2",
+        "T3",
+        "T8",
+        "T10",
+        "T11",
+        "T13"
+      ],
+      "contentRules": "Never promise Undo. For a page, include title/date and 'cannot be recovered on this iPhone' under current assumption.",
+      "accessibility": "Initial focus is on title or Cancel per platform convention, consequence reads before destructive action, and focus returns to initiator after cancellation/failure.",
+      "platformNotes": "Use native iOS confirmation presentation; Android later follows native destructive dialog/back behavior.",
+      "platformVariants": "Use native iOS confirmation presentation; Android later follows native destructive dialog/back behavior."
+    }
+  ],
+  "themes": [
+    {
+      "id": "TH1",
+      "name": "Light",
+      "mode": "light",
+      "tokenOverrides": {}
+    }
+  ],
+  "platformVariants": [
+    {
+      "id": "PV1",
+      "platform": "ios",
+      "area": "navigation and accessibility",
+      "behavior": "Use native navigation, safe areas, text scaling, and focus semantics.",
+      "verification": "Prototype/device test."
+    }
+  ],
+  "governance": {
+    "naming": "Semantic kebab-case roles with stable IDs.",
+    "deprecation": "Mark a token/component deprecated before removal.",
+    "owner": "Product design and implementation owner.",
+    "reviewCadence": "Review at every screen-system change."
+  },
+  "coverage": [
+    {
+      "screenId": "S1",
+      "tokenIds": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14"
+      ],
+      "componentIds": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C9",
+        "C10",
+        "C12"
+      ],
+      "acceptanceSignals": [
+        "Blank page remains operable during prompt loading/failure.",
+        "A seven-day lapse produces no punitive or lost-content treatment.",
+        "Large text and VoiceOver can reach both entry choices and Settings."
+      ]
+    },
+    {
+      "screenId": "S2",
+      "tokenIds": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14"
+      ],
+      "componentIds": [
+        "C1",
+        "C4",
+        "C5",
+        "C6",
+        "C7",
+        "C10",
+        "C13"
+      ],
+      "acceptanceSignals": [
+        "Force-quit restores latest retained text.",
+        "Injected save failure leaves prose visible and retry/export accessible.",
+        "Repeated Save for one pending operation creates only one page.",
+        "At large text with keyboard visible, Save and Close remain reachable."
+      ]
+    },
+    {
+      "screenId": "S3",
+      "tokenIds": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14"
+      ],
+      "componentIds": [
+        "C1",
+        "C4",
+        "C6",
+        "C8",
+        "C9",
+        "C10"
+      ],
+      "acceptanceSignals": [
+        "Confirmed rows remain usable during reindex.",
+        "Index failure never claims pages were deleted.",
+        "Lapse state contains no broken/repair language.",
+        "Large text preserves every page and recovery action."
+      ]
+    },
+    {
+      "screenId": "S4",
+      "tokenIds": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14"
+      ],
+      "componentIds": [
+        "C1",
+        "C6",
+        "C10",
+        "C11",
+        "C13"
+      ],
+      "acceptanceSignals": [
+        "Edit preserves page identity.",
+        "Export cancellation changes nothing.",
+        "Delete cannot complete without named confirmation and failure leaves the page present."
+      ]
+    },
+    {
+      "screenId": "S5",
+      "tokenIds": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14"
+      ],
+      "componentIds": [
+        "C1",
+        "C4",
+        "C6",
+        "C10",
+        "C12"
+      ],
+      "acceptanceSignals": [
+        "No system prompt appears before explicit Continue.",
+        "Denial leaves writing available.",
+        "Settings return reflects actual permission.",
+        "Notification preview contains no prose, title, count, or lapse claim."
+      ]
+    }
+  ],
+  "openQuestions": [
+    "Measure contrast and target sizes in the executable prototype."
+  ]
+}

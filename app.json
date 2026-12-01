@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Amelia",
+    "slug": "amelia",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "amelia",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.amelia.finanzas"
+    },
+    "android": {
+      "package": "com.amelia.finanzas",
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "amelia-goals"
+        }
+      ],
+      "expo-sharing",
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

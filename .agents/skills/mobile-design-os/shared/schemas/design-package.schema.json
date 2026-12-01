@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mobile-design-os.local/schemas/design-package-0.1.0.json",
+  "title": "Mobile Design OS Design Package",
+  "type": "object",
+  "required": ["schemaVersion", "meta", "artifacts", "dependencyGraph", "index", "qualityGates", "integrity"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": "0.1.0"},
+    "meta": {
+      "type": "object",
+      "required": ["packageId", "productName", "platform", "generatedAt", "packageMode"],
+      "properties": {
+        "packageId": {"type": "string", "minLength": 1},
+        "productName": {"type": "string", "minLength": 1},
+        "platform": {"enum": ["ios", "android", "cross-platform", "unknown"]},
+        "generatedAt": {"type": "string", "minLength": 10},
+        "packageMode": {"const": "embedded"}
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "required": ["productBrief", "designDna", "uxArchitecture", "uiDesign", "review"],
+      "additionalProperties": false,
+      "properties": {
+        "productBrief": {"$ref": "#/$defs/artifact"},
+        "designDna": {"$ref": "#/$defs/artifact"},
+        "uxArchitecture": {"$ref": "#/$defs/artifact"},
+        "uiDesign": {"$ref": "#/$defs/artifact"},
+        "review": {"$ref": "#/$defs/artifact"}
+      }
+    },
+    "dependencyGraph": {"type": "array", "items": {"type": "object", "required": ["from", "to", "purpose"]}},
+    "index": {
+      "type": "object",
+      "required": ["requirementIds", "screenIds", "stateIds", "tokenIds", "componentIds", "findingIds", "counts"]
+    },
+    "qualityGates": {
+      "type": "object",
+      "required": ["artifactValidation", "reviewResult", "reviewScore", "blockerCount", "openP1Count", "nextStage", "conditions"]
+    },
+    "integrity": {"type": "object", "required": ["artifactCount", "aggregateSha256"]}
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "required": ["kind", "schemaVersion", "path", "sourceSha256", "dataSha256", "data"],
+      "properties": {
+        "kind": {"type": "string"},
+        "schemaVersion": {"type": "string"},
+        "path": {"type": "string"},
+        "sourceSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "dataSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "data": {"type": "object"}
+      }
+    }
+  }
+}

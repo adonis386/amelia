@@ -1,0 +1,335 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Margin",
+    "sourceUiPath": "ui-design.json",
+    "sourcePrototypePath": "prototype.json",
+    "evidenceStatus": "structural"
+  },
+  "summary": {
+    "uiScreenCount": 5,
+    "prototypeNodeCount": 35,
+    "prototypeTransitionCount": 72,
+    "missingStateCount": 0,
+    "unmappedInteractionCount": 0,
+    "status": "pass"
+  },
+  "screenCoverage": [
+    {
+      "sourceScreenId": "S1",
+      "requiredStateIds": [
+        "ST1",
+        "ST2",
+        "ST3",
+        "ST4",
+        "ST8",
+        "ST17",
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "coveredStateIds": [
+        "ST1",
+        "ST2",
+        "ST3",
+        "ST4",
+        "ST8",
+        "ST17",
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "missingStateIds": [],
+      "status": "pass"
+    },
+    {
+      "sourceScreenId": "S2",
+      "requiredStateIds": [
+        "ST5",
+        "ST6",
+        "ST7",
+        "ST8",
+        "ST9",
+        "ST10",
+        "ST11",
+        "ST21",
+        "ST23"
+      ],
+      "coveredStateIds": [
+        "ST5",
+        "ST6",
+        "ST7",
+        "ST8",
+        "ST9",
+        "ST10",
+        "ST11",
+        "ST21",
+        "ST23"
+      ],
+      "missingStateIds": [],
+      "status": "pass"
+    },
+    {
+      "sourceScreenId": "S3",
+      "requiredStateIds": [
+        "ST12",
+        "ST13",
+        "ST14",
+        "ST15",
+        "ST16",
+        "ST17",
+        "ST22",
+        "ST23"
+      ],
+      "coveredStateIds": [
+        "ST12",
+        "ST13",
+        "ST14",
+        "ST15",
+        "ST16",
+        "ST17",
+        "ST22",
+        "ST23"
+      ],
+      "missingStateIds": [],
+      "status": "pass"
+    },
+    {
+      "sourceScreenId": "S4",
+      "requiredStateIds": [
+        "ST14",
+        "ST21",
+        "ST22",
+        "ST23"
+      ],
+      "coveredStateIds": [
+        "ST14",
+        "ST21",
+        "ST22",
+        "ST23"
+      ],
+      "missingStateIds": [],
+      "status": "pass"
+    },
+    {
+      "sourceScreenId": "S5",
+      "requiredStateIds": [
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "coveredStateIds": [
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "missingStateIds": [],
+      "status": "pass"
+    }
+  ],
+  "interactionCoverage": [
+    {
+      "id": "S1-I1",
+      "screenId": "S1",
+      "action": "Prompt and Blank page open S2 with distinct draft context.",
+      "targetScreenIds": [
+        "S2"
+      ],
+      "targetStateIds": [
+        "ST4"
+      ],
+      "transitionIds": [
+        "TR060"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S1-I2",
+      "screenId": "S1",
+      "action": "Today and Volume preserve their navigation state.",
+      "targetScreenIds": [],
+      "targetStateIds": [],
+      "transitionIds": [],
+      "status": "rule-only"
+    },
+    {
+      "id": "S1-I3",
+      "screenId": "S1",
+      "action": "Stale reminder deep links land here with neutral inline fallback.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST17"
+      ],
+      "transitionIds": [
+        "TR061"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S2-I1",
+      "screenId": "S2",
+      "action": "Text edits atomically autosave under one stable draft/page ID.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST6"
+      ],
+      "transitionIds": [
+        "TR062"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S2-I2",
+      "screenId": "S2",
+      "action": "Interactive dismissal is blocked or confirmed for non-empty content.",
+      "targetScreenIds": [],
+      "targetStateIds": [],
+      "transitionIds": [],
+      "status": "rule-only"
+    },
+    {
+      "id": "S2-I3",
+      "screenId": "S2",
+      "action": "Save failure recovery can invoke system export without changing local state.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST10"
+      ],
+      "transitionIds": [
+        "TR063"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S2-I4",
+      "screenId": "S2",
+      "action": "Optional elapsed time is secondary and never a score.",
+      "targetScreenIds": [],
+      "targetStateIds": [],
+      "transitionIds": [],
+      "status": "rule-only"
+    },
+    {
+      "id": "S3-I1",
+      "screenId": "S3",
+      "action": "Opening a row pushes S4 and restores Volume scroll on Back.",
+      "targetScreenIds": [
+        "S4"
+      ],
+      "targetStateIds": [],
+      "transitionIds": [
+        "TR064"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S3-I2",
+      "screenId": "S3",
+      "action": "Rebuild derives index from stable local page records.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST15"
+      ],
+      "transitionIds": [
+        "TR065"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S3-I3",
+      "screenId": "S3",
+      "action": "No hidden swipe is required for delete or export.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST22"
+      ],
+      "transitionIds": [
+        "TR066"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S4-I1",
+      "screenId": "S4",
+      "action": "Edit opens S2 with the same page ID.",
+      "targetScreenIds": [
+        "S2"
+      ],
+      "targetStateIds": [],
+      "transitionIds": [
+        "TR067"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S4-I2",
+      "screenId": "S4",
+      "action": "Export invokes the system sheet only after explicit selection.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST14"
+      ],
+      "transitionIds": [
+        "TR068"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S4-I3",
+      "screenId": "S4",
+      "action": "Delete always requires C13; system share cancellation returns here.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST21"
+      ],
+      "transitionIds": [
+        "TR069"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S5-I1",
+      "screenId": "S5",
+      "action": "Continue invokes iOS authorization once.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST18"
+      ],
+      "transitionIds": [
+        "TR070"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S5-I2",
+      "screenId": "S5",
+      "action": "Open Settings performs a system handoff; foreground refreshes permission.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST20"
+      ],
+      "transitionIds": [
+        "TR071"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S5-I3",
+      "screenId": "S5",
+      "action": "Time changes only schedule after authorization; Disable updates actual system schedule.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST19"
+      ],
+      "transitionIds": [
+        "TR072"
+      ],
+      "status": "mapped"
+    }
+  ],
+  "openGaps": []
+}

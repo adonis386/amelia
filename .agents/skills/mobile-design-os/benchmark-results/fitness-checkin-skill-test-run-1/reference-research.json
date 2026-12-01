@@ -1,0 +1,169 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "FORM",
+    "platform": "ios",
+    "researchMode": "discover",
+    "question": "Which current native patterns support fast strength-workout logging, calm progress feedback, and accessible iOS operation without copying a competitor's trade dress?",
+    "accessedAt": "2026-08-07"
+  },
+  "sources": [
+    {
+      "id": "RF1",
+      "name": "Hevy - Workout Tracker Gym Log",
+      "kind": "native-mobile",
+      "source": "https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350",
+      "platform": "iPhone, iPad, Apple Watch",
+      "evidenceStatus": "observed first-party App Store description and marketing screenshots listing set logging, previous workout history, rest timers, offline reconnect save, Live Activity, and progress graphs",
+      "accessedAt": "2026-08-07",
+      "limitations": "Store marketing evidence only; no installed-app or runtime verification, and the displayed screenshots may not represent every current state."
+    },
+    {
+      "id": "RF2",
+      "name": "Gentler Streak Workout Tracker",
+      "kind": "native-mobile",
+      "source": "https://apps.apple.com/us/app/gentler-streak-workout-tracker/id1576857102",
+      "platform": "iPhone, iPad, Apple Watch",
+      "evidenceStatus": "observed first-party App Store material describing adjustable effort, RPE, summaries, trends, rest-aware language, on-device health data, and accessibility support",
+      "accessedAt": "2026-08-07",
+      "limitations": "Store presentation cannot prove algorithms, accessibility quality, privacy implementation, or exact current UI behavior."
+    },
+    {
+      "id": "RF3",
+      "name": "Strava: Run, Bike, Walk",
+      "kind": "native-mobile",
+      "source": "https://apps.apple.com/us/app/strava-run-bike-walk/id426826309",
+      "platform": "iPhone, Apple Watch",
+      "evidenceStatus": "observed first-party App Store material describing a durable training log, strength sets/reps/weights, concise workout stories, and progress insight",
+      "accessedAt": "2026-08-07",
+      "limitations": "The product is social and multi-sport; store claims and screenshots do not prove runtime recovery or suitability for a private strength-first product."
+    },
+    {
+      "id": "RF4",
+      "name": "Apple Human Interface Guidelines — Tab bars",
+      "kind": "platform-surface",
+      "source": "https://developer.apple.com/design/human-interface-guidelines/tab-bars",
+      "platform": "iOS and iPadOS",
+      "evidenceStatus": "observed current guidance that tab bars navigate top-level sections and should not be used as task actions",
+      "accessedAt": "2026-08-07",
+      "limitations": "Platform guidance, not a fitness-task layout or tested implementation."
+    },
+    {
+      "id": "RF5",
+      "name": "Apple Human Interface Guidelines — Charts",
+      "kind": "platform-surface",
+      "source": "https://developer.apple.com/design/human-interface-guidelines/charts",
+      "platform": "Apple platforms",
+      "evidenceStatus": "observed current guidance to use charts to highlight a few meaningful facts that help people monitor progress and decide",
+      "accessedAt": "2026-08-07",
+      "limitations": "Conceptual chart guidance only; does not determine which training metric is valid or useful."
+    },
+    {
+      "id": "RF6",
+      "name": "Apple Human Interface Guidelines — Accessibility",
+      "kind": "platform-surface",
+      "source": "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+      "platform": "iOS and iPadOS",
+      "evidenceStatus": "observed guidance for comfortably sized controls, sufficient spacing, larger text, non-single-mode communication, simple gestures, and reduced motion",
+      "accessedAt": "2026-08-07",
+      "limitations": "Guidance is not evidence that generated images or future implementation pass accessibility tests."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "C1",
+      "sourceIds": ["RF1", "RF2", "RF3"],
+      "productMechanic": "workout entry, in-session capture, completion feedback, durable history",
+      "taskPattern": "Hevy emphasizes explicit set operations; Gentler Streak contextualizes effort and humane pacing; Strava emphasizes the durable activity story.",
+      "nativeBehavior": "All present iPhone-first flows with Watch or system integration claims, while exact state recovery remains unverified.",
+      "visualGrammar": "Operational rows and timers, humane illustrative progress, and compact activity summaries provide three distinct visual inputs.",
+      "borrow": "Fast input, visible saved/rest state, optional RPE, and a concise completion narrative.",
+      "avoid": "Hevy's social/routine trade dress, Gentler Streak's distinctive activity-path identity, and Strava's orange social feed/map identity.",
+      "targetDecision": "Use a private three-screen flow: Today plan, active set log, and factual completion summary.",
+      "confidence": "medium"
+    },
+    {
+      "id": "C2",
+      "sourceIds": ["RF4", "RF5", "RF6"],
+      "productMechanic": "repeated navigation, training-history comprehension, and accessible thumb operation",
+      "taskPattern": "Top-level tabs remain stable; actions stay in the task surface; charts highlight a few decisions; controls remain large and redundant with text/icon feedback.",
+      "nativeBehavior": "Use a stable tab bar outside the active workout and a dedicated in-task toolbar/finish action during logging.",
+      "visualGrammar": "System-like hierarchy, concise charts, readable values, and adequately spaced controls constrain all three directions.",
+      "borrow": "Platform hierarchy, top-level navigation semantics, restrained metrics, and accessibility pressure rules.",
+      "avoid": "Using platform chrome itself as brand identity or treating visual conformance as an accessibility pass.",
+      "targetDecision": "Keep the same safe-area, navigation, action placement, and information density across all three previews.",
+      "confidence": "high"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "sourceIds": ["RF1"],
+      "decision": "Place previous load/reps and the rest timer within the active exercise context.",
+      "type": "transform",
+      "targetApplication": "Workout screen",
+      "rationale": "Supports logging speed while using an original vertical set rail and numeric control treatment.",
+      "confidence": "medium"
+    },
+    {
+      "id": "D2",
+      "sourceIds": ["RF2"],
+      "decision": "Use optional RPE and non-punitive reflection language, with no recovery diagnosis.",
+      "type": "transform",
+      "targetApplication": "Workout and completion screens",
+      "rationale": "Preserves humane pacing without copying the branded Activity Path or making medical claims.",
+      "confidence": "medium"
+    },
+    {
+      "id": "D3",
+      "sourceIds": ["RF3", "RF5"],
+      "decision": "Summarize duration, sets, and volume as a durable result with one restrained weekly comparison.",
+      "type": "transform",
+      "targetApplication": "Completion and history entry",
+      "rationale": "Makes the saved record useful without importing a social feed, map, or arbitrary chart wall.",
+      "confidence": "medium"
+    },
+    {
+      "id": "D4",
+      "sourceIds": ["RF4", "RF6"],
+      "decision": "Keep top-level navigation separate from Start, Complete set, and Finish actions; use visible, generously sized controls.",
+      "type": "transfer",
+      "targetApplication": "All screens",
+      "rationale": "Supports iOS familiarity and repeated thumb use across every visual family.",
+      "confidence": "high"
+    },
+    {
+      "id": "D5",
+      "sourceIds": ["RF1", "RF2", "RF3"],
+      "decision": "Reject social comparison, branded activity paths, signature orange maps, and copied competitor component layouts.",
+      "type": "reject",
+      "targetApplication": "Product scope and visual system",
+      "rationale": "Keeps the concept private and prevents reference borrowing from becoming a clone.",
+      "confidence": "high"
+    }
+  ],
+  "coverage": {
+    "nativeMobileShare": 1.0,
+    "hasNativeMobile": true,
+    "hasPlatformSurface": true,
+    "gaps": [
+      "No installed competitor walkthrough or verified runtime recovery behavior.",
+      "No user-supplied brand board or audience research.",
+      "No physical-device or accessibility test in this visual-concept stage."
+    ]
+  },
+  "shortlist": {
+    "uxSourceIds": ["RF1", "RF2", "RF3"],
+    "platformSourceIds": ["RF4", "RF5", "RF6"],
+    "visualSourceIds": ["RF1", "RF2", "RF3"],
+    "rejectedPatterns": [
+      "Competitor logos, branded copy, signature activity-path graphics, orange feed/map identity, and copied set-row layouts.",
+      "Generic purple glass dashboards, tiny neon metrics, pastel wellness card walls, and poster-like fitness hero screens."
+    ]
+  },
+  "openQuestions": [
+    "Which of the three original visual families should become the locked product direction?",
+    "Should the selected full version remain English-first or be localized to Simplified Chinese?"
+  ],
+  "confidence": "medium"
+}

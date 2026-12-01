@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Design OS"
+  short_description: "Orchestrate the complete mobile product design chain"
+  default_prompt: "Use $mobile-design-os to take this mobile product idea through the right research, UX, UI, prototype, review, and handoff stages."

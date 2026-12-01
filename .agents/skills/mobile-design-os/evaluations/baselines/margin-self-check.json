@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Margin",
+    "baselinePackageId": "margin-run-1",
+    "candidatePackageId": "margin-run-1",
+    "generatedAt": "2026-08-05",
+    "threshold": 85.0
+  },
+  "decision": {
+    "result": "pass",
+    "score": 100.0,
+    "productMatch": true,
+    "platformMatch": true,
+    "interpretation": "Repeat-run stability only; this score does not prove design quality, correctness, or evaluator independence."
+  },
+  "categories": {
+    "artifactContract": {
+      "weight": 15,
+      "score": 100.0
+    },
+    "idStructure": {
+      "weight": 25,
+      "score": 100.0
+    },
+    "countStability": {
+      "weight": 15,
+      "score": 100.0
+    },
+    "semanticStability": {
+      "weight": 30,
+      "score": 100.0
+    },
+    "decisionStability": {
+      "weight": 15,
+      "score": 100.0
+    }
+  },
+  "details": {
+    "idJaccard": {
+      "requirementIds": 100.0,
+      "screenIds": 100.0,
+      "stateIds": 100.0,
+      "tokenIds": 100.0,
+      "componentIds": 100.0
+    },
+    "countSimilarity": {
+      "requirementIds": 100.0,
+      "screenIds": 100.0,
+      "stateIds": 100.0,
+      "tokenIds": 100.0,
+      "componentIds": 100.0
+    },
+    "semanticSimilarity": {
+      "requirements": 100.0,
+      "screens": 100.0,
+      "states": 100.0,
+      "components": 100.0,
+      "adaptation": 100.0
+    },
+    "decisionSimilarity": {
+      "reviewResult": 100.0,
+      "blockerCount": 100.0,
+      "openP1Count": 100.0,
+      "reviewScore": 100.0,
+      "nextStage": 100.0,
+      "designThesis": 100.0
+    },
+    "countDelta": {
+      "requirementIds": 0,
+      "screenIds": 0,
+      "stateIds": 0,
+      "tokenIds": 0,
+      "componentIds": 0
+    },
+    "lowSimilarityPairs": {
+      "requirements": [],
+      "screens": [],
+      "states": [],
+      "components": [],
+      "adaptation": []
+    },
+    "reviewFindingCounts": {
+      "baseline": 6,
+      "candidate": 6
+    }
+  },
+  "validation": {
+    "baseline": "PASS: 0 errors, 0 warning(s)",
+    "candidate": "PASS: 0 errors, 0 warning(s)"
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Design to Code"
+  short_description: "Map design contracts into app implementation"
+  default_prompt: "Use $mobile-design-to-code to turn this validated mobile design package into a runnable Flutter handoff by default, or use the framework I explicitly name."

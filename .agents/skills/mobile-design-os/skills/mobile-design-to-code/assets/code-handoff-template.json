@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "",
+    "platform": "ios",
+    "framework": "Flutter",
+    "frameworkVersion": "project-pinned",
+    "frameworkSelectionSource": "project-default",
+    "sourcePaths": [],
+    "handoffMode": "plan",
+    "confidence": "unknown"
+  },
+  "scope": {
+    "includedScreenIds": [],
+    "includedStateIds": [],
+    "buildEntry": "",
+    "assumptions": []
+  },
+  "tokenBindings": [],
+  "componentBindings": [],
+  "screenBindings": [],
+  "platformMappings": [],
+  "testMatrix": [],
+  "deliverables": [],
+  "openQuestions": []
+}

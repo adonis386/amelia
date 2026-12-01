@@ -1,0 +1,4 @@
+interface:
+  display_name: "Analyze Mobile UI"
+  short_description: "Extract mobile UX patterns and visual Design DNA"
+  default_prompt: "Use $analyze-mobile-ui to analyze these mobile app references and generate an evidence-based design.md."

@@ -1,0 +1,193 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "FORM",
+    "briefMode": "create",
+    "platform": "ios",
+    "generatedAt": "2026-08-07",
+    "confidence": "medium"
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "kind": "user-stated",
+      "source": "User request: generate a fitness record and check-in mobile UI as a real Skill test.",
+      "capturedAt": "2026-08-07",
+      "notes": "Confirms the product category and visual-design outcome; audience, platform, and feature boundaries were not specified."
+    },
+    {
+      "id": "S2",
+      "kind": "research",
+      "source": "reference-research.json",
+      "capturedAt": "2026-08-07",
+      "notes": "Current first-party App Store and Apple HIG evidence; store pages do not prove runtime behavior."
+    }
+  ],
+  "problem": {
+    "statement": "People recording strength workouts during a gym session must capture sets, reps, load, and effort quickly while distracted and physically active; slow or ambiguous logging breaks the workout rhythm and leaves an unreliable history.",
+    "status": "assumption",
+    "sources": [],
+    "confidence": "medium"
+  },
+  "audiences": [
+    {
+      "name": "Primary",
+      "definition": "Recreational strength trainees who carry an iPhone in the gym, repeat routines weekly, and want a private record without a social feed.",
+      "status": "assumption",
+      "sources": [],
+      "confidence": "medium"
+    }
+  ],
+  "jobs": [
+    {
+      "type": "functional",
+      "outcome": "Record a set in a few taps, see the prior value, and finish with a trustworthy workout summary.",
+      "status": "decision",
+      "sources": ["S1", "S2"],
+      "confidence": "medium"
+    },
+    {
+      "type": "emotional",
+      "outcome": "Feel consistent and informed without guilt, public comparison, or exaggerated celebration.",
+      "status": "decision",
+      "sources": ["S2"],
+      "confidence": "medium"
+    }
+  ],
+  "valueProposition": {
+    "statement": "For recreational lifters during a gym session, FORM helps capture a dependable workout record through thumb-ready set logging, previous-value context, and a calm completion summary, unlike paper notes or socially oriented fitness feeds, while keeping the core experience private and non-medical.",
+    "status": "decision",
+    "sources": ["S1", "S2"],
+    "confidence": "medium",
+    "principles": [
+      "Logging speed wins: the active set and completion action remain in thumb reach.",
+      "State stays visible: active, saved, paused, offline, and failed-save states never look identical.",
+      "Progress without pressure: report training facts without streak shame or medical readiness claims.",
+      "Private by default: social sharing and account creation do not block the core loop."
+    ]
+  },
+  "productMechanism": {
+    "entry": "Open Today and choose the planned Upper Body routine or start a blank workout.",
+    "activationMoment": "The first completed set appears with its saved load, reps, effort, and an optional rest timer.",
+    "coreLoop": [
+      "Choose or resume a workout.",
+      "Review the previous set value for the current exercise.",
+      "Enter load, reps, and optional RPE, then mark the set complete.",
+      "Receive saved-state feedback and continue after the rest timer.",
+      "Finish the workout and review duration, sets, volume, and a short reflection.",
+      "Return from Today or History to repeat or inspect the record."
+    ],
+    "accumulatedValue": "A private, comparable workout history that reduces memory work and makes consistency visible over time.",
+    "returnTriggers": [
+      "The next planned training day.",
+      "A desire to repeat a prior routine or compare a lift.",
+      "An unfinished workout saved for recovery."
+    ]
+  },
+  "scope": {
+    "mvpCapabilities": [
+      "Today view with plan, recent consistency, and Start workout.",
+      "Active workout log with exercise, set, weight, reps, RPE, completion, and rest timer.",
+      "Pause/resume and retained unsaved input.",
+      "Completion summary with duration, set count, volume, and optional note.",
+      "Local history and repeat-workout entry.",
+      "Empty, offline, save-failure, and recovery states."
+    ],
+    "nonGoals": [
+      "Social feed, followers, leaderboards, or public profiles.",
+      "Nutrition, calorie prescriptions, body diagnosis, or medical readiness advice.",
+      "Trainer marketplace, coaching chat, AI program generation, or payments.",
+      "Mandatory account, camera, location, contacts, or HealthKit access."
+    ],
+    "laterIdeas": [
+      "Optional HealthKit export/import with explicit consent.",
+      "Apple Watch companion and Live Activity rest timer.",
+      "Custom routines and exercise library expansion."
+    ]
+  },
+  "constraints": [
+    "iOS-first concept using familiar navigation, safe areas, and touch targets; Android outcome parity is not claimed.",
+    "Core logging must work offline and preserve unsaved workout data after interruption.",
+    "Dynamic Type, high contrast, VoiceOver order, reduced motion, and non-color status cues must remain feasible.",
+    "Fitness data is sensitive; the concept exposes no public profile and makes no medical claim.",
+    "This run validates visual direction only; runtime, accessibility, persistence, and device behavior remain untested."
+  ],
+  "risksAndHypotheses": [
+    {
+      "statement": "Showing previous values beside the active set reduces cognitive load without making the screen too dense.",
+      "status": "hypothesis",
+      "whyItMatters": "The core interaction fails if users must remember or hunt for their last load.",
+      "validation": "Test a clickable active-set prototype with five recreational lifters and compare completion time and correction count.",
+      "decisionInformed": "Whether previous values remain inline or move to an exercise detail sheet."
+    },
+    {
+      "statement": "A calm weekly consistency signal motivates return without streak pressure.",
+      "status": "hypothesis",
+      "whyItMatters": "The product should support consistency without guilt or misleading recovery advice.",
+      "validation": "Run short concept interviews comparing factual weekly count versus streak messaging.",
+      "decisionInformed": "Home progress language and notification strategy."
+    },
+    {
+      "statement": "Offline retention and save recovery are mandatory trust behaviors.",
+      "status": "decision",
+      "whyItMatters": "Losing an active workout destroys the accumulated value loop.",
+      "validation": "Prototype interruption, offline completion, app relaunch, and explicit retry scenarios before implementation handoff.",
+      "decisionInformed": "Persistence model and finish-workout behavior."
+    }
+  ],
+  "success": {
+    "userOutcomes": [
+      "A user can start a routine, complete a set, and identify that it was saved without instruction.",
+      "A user can finish and later find the same workout with consistent metrics.",
+      "A user can recover an interrupted or failed save without re-entering completed sets."
+    ],
+    "productSignals": [
+      "Median time from workout open to first saved set: target TBD.",
+      "Share of started workouts that produce a retained record: target TBD.",
+      "Correction or undo rate after set completion: target TBD."
+    ],
+    "guardrails": [
+      "No loss of completed-set data in tested interruption paths.",
+      "No essential status communicated by color alone.",
+      "No guilt, body-shaming, or medical-language escalation in routine feedback.",
+      "No sensitive fitness data shown publicly by default."
+    ]
+  },
+  "uxHandoff": {
+    "primaryScenarios": [
+      "Start the planned Upper Body workout from Today.",
+      "Log bench-press sets with previous-value context and rest feedback.",
+      "Finish, add an optional reflection, and inspect the saved result.",
+      "Resume after interruption or retry after a save failure."
+    ],
+    "objects": [
+      "Routine: draft, planned, active, completed, archived.",
+      "Workout: active, paused, saving, saved, save-failed, recovered.",
+      "Exercise: queued, active, completed, skipped.",
+      "Set: empty, edited, completed, corrected.",
+      "Reflection: absent, draft, saved."
+    ],
+    "requiredStates": [
+      "Today with plan, Today empty, active workout, paused workout, saved set, corrected set, saving, completed, save failure with retained data, offline, resumed, large-text pressure."
+    ],
+    "deviceIntegrations": [
+      "None required for MVP; HealthKit, Apple Watch, widgets, and Live Activity are optional later integrations."
+    ],
+    "platformNotes": [
+      "Use tab bars only for top-level navigation and keep workout actions in a toolbar or task surface.",
+      "Respect iPhone safe areas and provide comfortably sized on-screen alternatives for every gesture.",
+      "Android behavior requires a separate platform pass before claiming parity."
+    ],
+    "acceptanceSignals": [
+      "Today, active log, and completion summary form one continuous data story.",
+      "The primary action is visible and thumb-reachable on every preview screen.",
+      "Saved, saving, and failed states have text or icon equivalents beyond color.",
+      "The workout survives interruption in the future prototype contract."
+    ],
+    "blockingQuestions": []
+  },
+  "openDecisions": [
+    "User must choose one of the three visual directions before the full screen set or implementation specification is generated.",
+    "Workout type breadth and localization language remain to be chosen after the visual test."
+  ]
+}

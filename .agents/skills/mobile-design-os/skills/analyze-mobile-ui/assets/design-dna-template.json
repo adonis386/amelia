@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "referenceProduct": "",
+    "analysisMode": "analyze",
+    "targetProduct": null,
+    "platform": "unknown",
+    "generatedAt": ""
+  },
+  "evidence": [],
+  "productMechanics": {
+    "coreValue": "",
+    "jobToBeDone": "",
+    "activationMoment": "",
+    "coreLoop": [],
+    "returnLoop": [],
+    "emotionalDrivers": [],
+    "growthMechanisms": [],
+    "ethicalRisks": []
+  },
+  "ux": {
+    "navigation": {},
+    "primaryActions": [],
+    "feedbackPatterns": [],
+    "states": [],
+    "deviceIntegrations": [],
+    "platformPatterns": []
+  },
+  "visual": {
+    "characteristics": [],
+    "colorTokens": [],
+    "typography": [],
+    "spacingAndLayout": [],
+    "shapeAndElevation": [],
+    "imageryAndIcons": [],
+    "components": [],
+    "motion": [],
+    "contentVoice": []
+  },
+  "adaptation": [],
+  "confidence": {
+    "overall": "unknown",
+    "coverageGaps": [],
+    "unansweredQuestions": []
+  }
+}

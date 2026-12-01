@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Margin",
+    "platformMode": "cross-platform",
+    "osScope": [
+      "iOS",
+      "Android"
+    ],
+    "checkedAt": "2026-08-07",
+    "confidence": "medium"
+  },
+  "sources": [
+    {
+      "id": "SRC1",
+      "title": "iOS platform patterns",
+      "urlOrPath": "skills/analyze-mobile-ui/references/ios-patterns.md",
+      "platform": "ios",
+      "versionScope": "Recheck official guidance before version-specific claims.",
+      "checkedAt": "2026-08-07",
+      "limitations": "Static contract; runtime behavior not tested."
+    },
+    {
+      "id": "SRC2",
+      "title": "Android platform patterns",
+      "urlOrPath": "skills/analyze-mobile-ui/references/android-patterns.md",
+      "platform": "android",
+      "versionScope": "Recheck official guidance before version-specific claims.",
+      "checkedAt": "2026-08-07",
+      "limitations": "Static contract; runtime behavior not tested."
+    }
+  ],
+  "outcomeParity": [
+    {
+      "id": "OP1",
+      "outcome": "Complete and recover the core task",
+      "iosExpression": "Native iOS navigation, sheets, and permission settings.",
+      "androidExpression": "Native Android navigation, predictive Back, and settings.",
+      "differenceReason": "The system behaviors are platform-specific while the user outcome remains the same.",
+      "acceptanceSignal": "The task and recovery remain understandable on both platforms."
+    }
+  ],
+  "rules": [
+    {
+      "id": "PG1",
+      "platform": "ios",
+      "area": "navigation",
+      "statement": "Use native navigation, safe areas, and dismissal behavior.",
+      "priority": "must",
+      "sourceIds": [
+        "SRC1"
+      ],
+      "verification": "Executable prototype and device test."
+    },
+    {
+      "id": "PG2",
+      "platform": "ios",
+      "area": "accessibility",
+      "statement": "Support semantic text scaling, focus order, and non-color state meaning.",
+      "priority": "must",
+      "sourceIds": [
+        "SRC1"
+      ],
+      "verification": "Dynamic Type and VoiceOver test."
+    },
+    {
+      "id": "PG3",
+      "platform": "android",
+      "area": "back-and-insets",
+      "statement": "Use predictive Back, edge-to-edge insets, and scalable text as native behavior.",
+      "priority": "must",
+      "sourceIds": [
+        "SRC2"
+      ],
+      "verification": "Android device test."
+    }
+  ],
+  "checks": [
+    {
+      "id": "CHK1",
+      "ruleIds": [
+        "PG1"
+      ],
+      "target": "Margin",
+      "status": "not-tested",
+      "evidence": "",
+      "owner": "Platform implementation owner",
+      "fix": "Implement or document the native behavior.",
+      "verification": "Executable prototype and device test."
+    },
+    {
+      "id": "CHK2",
+      "ruleIds": [
+        "PG2"
+      ],
+      "target": "Margin",
+      "status": "not-tested",
+      "evidence": "",
+      "owner": "Platform implementation owner",
+      "fix": "Implement or document the native behavior.",
+      "verification": "Dynamic Type and VoiceOver test."
+    },
+    {
+      "id": "CHK3",
+      "ruleIds": [
+        "PG3"
+      ],
+      "target": "Margin",
+      "status": "not-tested",
+      "evidence": "",
+      "owner": "Platform implementation owner",
+      "fix": "Implement or document the native behavior.",
+      "verification": "Android device test."
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "FB1",
+      "systemSurface": "Permission or notification",
+      "deniedOrUnavailableState": "Denied or unavailable",
+      "inAppFallback": "Keep the core task usable and explain the settings path.",
+      "coreValuePreserved": "true"
+    }
+  ],
+  "deviceTestPlan": [
+    "Back/dismissal",
+    "Insets/keyboard/text scaling",
+    "Permission denial/settings return",
+    "Lifecycle restoration",
+    "VoiceOver/TalkBack and Reduce Motion"
+  ],
+  "decision": {
+    "result": "conditional",
+    "conditions": [
+      "Run an executable prototype on supported iOS and Android devices."
+    ]
+  },
+  "openQuestions": [
+    "Which Android form factors are in scope for the first implementation?"
+  ]
+}

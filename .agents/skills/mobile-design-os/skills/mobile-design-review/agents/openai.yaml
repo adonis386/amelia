@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Design Review"
+  short_description: "Audit mobile designs with severity, evidence, and fixes"
+  default_prompt: "Use $mobile-design-review to audit this mobile design package and return evidence-backed blockers, P0-P3 findings, fixes, verification steps, and a stage decision."

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {"productName": "", "reviewMode": "package", "platform": "unknown", "generatedAt": ""},
+  "sources": [],
+  "validationRuns": [],
+  "decision": {"result": "conditional-pass", "nextStage": "", "conditions": [], "rationale": ""},
+  "score": {
+    "dimensions": [
+      {"id": "product-task", "maximum": 20, "awarded": 0, "deductionFindingIds": []},
+      {"id": "information-architecture-ux", "maximum": 20, "awarded": 0, "deductionFindingIds": []},
+      {"id": "visual-hierarchy-consistency", "maximum": 20, "awarded": 0, "deductionFindingIds": []},
+      {"id": "platform-native", "maximum": 15, "awarded": 0, "deductionFindingIds": []},
+      {"id": "state-completeness", "maximum": 10, "awarded": 0, "deductionFindingIds": []},
+      {"id": "accessibility-privacy-ethics", "maximum": 10, "awarded": 0, "deductionFindingIds": []},
+      {"id": "brand-differentiation", "maximum": 5, "awarded": 0, "deductionFindingIds": []}
+    ],
+    "total": 0,
+    "maximum": 100
+  },
+  "findings": [],
+  "strengths": [],
+  "notTested": [],
+  "nextActions": []
+}

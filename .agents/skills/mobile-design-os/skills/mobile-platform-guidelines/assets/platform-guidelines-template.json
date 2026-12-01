@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "",
+    "platformMode": "cross-platform",
+    "osScope": [],
+    "checkedAt": "",
+    "confidence": "unknown"
+  },
+  "sources": [],
+  "outcomeParity": [],
+  "rules": [],
+  "checks": [],
+  "fallbacks": [],
+  "deviceTestPlan": [],
+  "decision": {
+    "result": "conditional",
+    "conditions": []
+  },
+  "openQuestions": []
+}

@@ -1,0 +1,754 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Margin",
+    "platform": "ios",
+    "framework": "Flutter",
+    "frameworkVersion": "project-pinned",
+    "frameworkSelectionSource": "project-default",
+    "sourcePaths": [
+      "design-package.json",
+      "design-system.json",
+      "prototype.json",
+      "platform-guidelines.json"
+    ],
+    "handoffMode": "plan",
+    "confidence": "medium"
+  },
+  "scope": {
+    "includedScreenIds": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5"
+    ],
+    "includedStateIds": [
+      "ST1",
+      "ST10",
+      "ST11",
+      "ST12",
+      "ST13",
+      "ST14",
+      "ST15",
+      "ST16",
+      "ST17",
+      "ST18",
+      "ST19",
+      "ST2",
+      "ST20",
+      "ST21",
+      "ST22",
+      "ST23",
+      "ST3",
+      "ST4",
+      "ST5",
+      "ST6",
+      "ST7",
+      "ST8",
+      "ST9"
+    ],
+    "buildEntry": "lib/main.dart",
+    "assumptions": [
+      "Flutter is the project default because no alternative framework was requested.",
+      "The generated scaffold keeps persistence and system integrations behind explicit seams."
+    ]
+  },
+  "tokenBindings": [
+    {
+      "designTokenId": "T1",
+      "codeToken": "AppTheme.surface_canvas",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Light presentation field from the selected reference-rich direction."
+    },
+    {
+      "designTokenId": "T2",
+      "codeToken": "AppTheme.surface_raised",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Content surface for readable modules and writing controls."
+    },
+    {
+      "designTokenId": "T3",
+      "codeToken": "AppTheme.text_primary",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Primary ink for high-contrast text and navigation."
+    },
+    {
+      "designTokenId": "T4",
+      "codeToken": "AppTheme.action_primary",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Ink action with text and shape support; not a default rust accent."
+    },
+    {
+      "designTokenId": "T5",
+      "codeToken": "AppTheme.text_secondary",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Secondary copy; measure contrast at rendered sizes."
+    },
+    {
+      "designTokenId": "T6",
+      "codeToken": "AppTheme.border_subtle",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Quiet module boundary; color blocks carry most hierarchy."
+    },
+    {
+      "designTokenId": "T7",
+      "codeToken": "AppTheme.status_success",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Fresh green status role paired with Saved text and check symbol; never color-only."
+    },
+    {
+      "designTokenId": "T8",
+      "codeToken": "AppTheme.status_warning",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Warm amber warning role paired with explicit operation and action."
+    },
+    {
+      "designTokenId": "T9",
+      "codeToken": "AppTheme.text_writing",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Readable system-compatible sans for writing and excerpts; Dynamic Type remains authoritative."
+    },
+    {
+      "designTokenId": "T10",
+      "codeToken": "AppTheme.text_interface",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Compact interface text with strong labels and clear state."
+    },
+    {
+      "designTokenId": "T11",
+      "codeToken": "AppTheme.space_grid",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Semantic spacing multiples: 8, 12, 16, 24, 32; validate under large text."
+    },
+    {
+      "designTokenId": "T12",
+      "codeToken": "AppTheme.radius_contained",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Rounded content modules follow the selected colorful reference grammar; do not apply to every control."
+    },
+    {
+      "designTokenId": "T13",
+      "codeToken": "AppTheme.target_minimum_ios",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Minimum default interactive target; larger where spacing permits."
+    },
+    {
+      "designTokenId": "T14",
+      "codeToken": "AppTheme.reading_measure",
+      "filePath": "lib/theme/app_theme.dart",
+      "status": "planned",
+      "notes": "Prototype and verify on supported phones, landscape, and accessibility sizes; reflow rather than clip."
+    }
+  ],
+  "componentBindings": [
+    {
+      "designComponentId": "C1",
+      "codeComponent": "AppNavigation",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "root tab; stack detail; focused editor; default; selected; pressed; large-text reflow",
+      "accessibility": "Native tab/back/button roles, selected state, logical order, at least 44 pt target, and preserved focus on return.",
+      "platformVariants": "Use native iOS navigation/tab behavior. Future Android uses native top app bar, navigation, and predictive Back rather than an iOS replica.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C2",
+      "codeComponent": "PromptChoice",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "available; loading; unavailable; default; pressed; focused; loading; unavailable",
+      "accessibility": "Prompt is readable text, actions have distinct names, loading does not steal focus, and unavailable state names the fallback.",
+      "platformVariants": "Semantic buttons on both platforms; loading treatment follows platform assistive announcements.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C3",
+      "codeComponent": "DraftResumePanel",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "single retained draft; retained draft plus lapse return; default; pressed; stale-metadata-refreshing",
+      "accessibility": "Panel is a group with heading, excerpt, value 'saved on this iPhone', and separate Resume/Start fresh actions.",
+      "platformVariants": "Use native focus order and restoration; no swipe gesture is the only discard path.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C4",
+      "codeComponent": "PrimaryTextAction",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "filled rust; plain ink; destructive text; default; pressed; focused; disabled-with-reason; loading; success; failure",
+      "accessibility": "Native button semantics, minimum target, explicit state/value, and progress announcement without losing the original action name.",
+      "platformVariants": "Native interaction feedback; do not force identical visual pressed/focus treatment across iOS and Android.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C5",
+      "codeComponent": "WritingCanvas",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "new draft; prompted draft; resume draft; edit saved page; empty; editing; autosaving; locally-autosaved; offline; save-failed-retained; large-text; VoiceOver",
+      "accessibility": "Multiline text field has a concise label, editing value, rotor-friendly text, predictable focus, and no per-keystroke autosave announcement.",
+      "platformVariants": "iOS uses native text editing and keyboard avoidance. Android later uses native IME/process restoration while preserving draft identity.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C6",
+      "codeComponent": "PersistenceStatus",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "saving draft; saved on this iPhone; offline local; draft retained; page save failed; index delayed; pending; success; warning; failure; revalidating",
+      "accessibility": "Text and symbol duplicate color meaning; announce state transitions politely once, keep retry in reading order, and preserve focus.",
+      "platformVariants": "Use platform live-region/status behavior with throttling; no toast-only critical persistence truth.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C7",
+      "codeComponent": "SavedPageSheet",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "first page; new page; edited page; presented; dismissed; interrupted-after-save",
+      "accessibility": "Focus begins on heading, reads page identity then durability, actions follow; dismissal returns to a stable destination and Reduce Motion uses direct presentation.",
+      "platformVariants": "iOS uses an accessible sheet. Future Android uses a native modal/bottom sheet with equivalent focus and dismissal.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C8",
+      "codeComponent": "PageRow",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "standard; recently updated; cached-during-reindex; availability problem; default; pressed; focused; revalidating; unavailable",
+      "accessibility": "One grouped link announces title/date, excerpt summary option, word count, and exceptional status; decorative separators are hidden.",
+      "platformVariants": "Native list interaction and focus; platform-specific context menus are supplementary, not the only action path.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C9",
+      "codeComponent": "NeutralRhythm",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "no pages this week; some pages; multiple pages in a day; default; lapse-safe; large-text-list",
+      "accessibility": "Each date mark has a date and neutral page count; zero is read as 'no page recorded', not missed. Summary does not rely on fill color.",
+      "platformVariants": "Use semantic date formatting and locale order; no platform-specific gamification.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C10",
+      "codeComponent": "StateNotice",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "inline prompt; volume empty; volume loading; cached reindex; index failed; offline; invalid page link; loading; empty; warning; failure; recovering; resolved",
+      "accessibility": "Heading summarizes state, recovery is a named button, transition announces once, and focus remains on the user's current content unless action is required.",
+      "platformVariants": "Inline or content-unavailable patterns follow platform semantics; do not use transient toast as the only recovery.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C11",
+      "codeComponent": "PageActionMenu",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "toolbar menu; large-text action list; default; presented; system-share-active; delete-confirmation-active",
+      "accessibility": "Every action has a clear name; menu focus is trapped appropriately and returns to the invoking control on dismissal.",
+      "platformVariants": "Use iOS menu/share/alert conventions; Android later uses native menu/share/dialog behavior.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C12",
+      "codeComponent": "ReminderControl",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "not-requested; allowed-scheduled; denied; disabled; default; requesting; returning-from-settings; changed; restricted",
+      "accessibility": "Status and time have names/values; controls follow explanatory text; settings return announces the actual new status.",
+      "platformVariants": "iOS permission and Settings flow is explicit. Android later maps to runtime permission/channel settings without identical screens.",
+      "status": "planned"
+    },
+    {
+      "designComponentId": "C13",
+      "codeComponent": "DestructiveConfirmation",
+      "filePath": "lib/widgets/",
+      "propsAndStates": "discard draft; delete page; presented; cancelled; confirming; failed; completed",
+      "accessibility": "Initial focus is on title or Cancel per platform convention, consequence reads before destructive action, and focus returns to initiator after cancellation/failure.",
+      "platformVariants": "Use native iOS confirmation presentation; Android later follows native destructive dialog/back behavior.",
+      "status": "planned"
+    }
+  ],
+  "screenBindings": [
+    {
+      "sourceScreenId": "S1",
+      "routeOrView": "TodayScreen",
+      "stateMappings": [
+        {
+          "stateId": "ST1",
+          "changes": "Show a calm empty-volume heading, C2, and no history/rhythm score.",
+          "actions": [
+            "Use prompt",
+            "Start blank page"
+          ],
+          "feedback": "Opening either choice presents S2 immediately."
+        },
+        {
+          "stateId": "ST2",
+          "changes": "Replace prompt text with bounded inline skeleton/status; keep Blank page fully enabled and stable.",
+          "actions": [
+            "Start blank page"
+          ],
+          "feedback": "No global spinner or focus change."
+        },
+        {
+          "stateId": "ST3",
+          "changes": "C10 says 'Prompt unavailable. A blank page is ready.' inside the prompt region.",
+          "actions": [
+            "Start blank page",
+            "Retry prompt"
+          ],
+          "feedback": "Retry updates only the region and announces resolution once."
+        },
+        {
+          "stateId": "ST4",
+          "changes": "Show one full prompt in serif text and a separate Blank page action of clear secondary-but-equal availability.",
+          "actions": [
+            "Use this prompt",
+            "Start blank page"
+          ],
+          "feedback": "Selected prompt appears as optional context in S2."
+        },
+        {
+          "stateId": "ST8",
+          "changes": "C3 becomes the dominant region with private excerpt and 'Saved on this iPhone'; new-entry choices move below.",
+          "actions": [
+            "Resume",
+            "Start fresh",
+            "Review/discard"
+          ],
+          "feedback": "Resume opens the same draft ID; Start fresh states the old draft remains."
+        },
+        {
+          "stateId": "ST17",
+          "changes": "Use 'Welcome back. Your pages are still here.' and neutral C9; no gap count, broken mark, repair, or urgency.",
+          "actions": [
+            "Start or resume writing",
+            "Open Volume"
+          ],
+          "feedback": "Normal entry opens with all prior content intact."
+        },
+        {
+          "stateId": "ST18",
+          "changes": "No permission banner. An optional settings row may say 'Reminders off' after first value.",
+          "actions": [
+            "Keep writing",
+            "Set a reminder later"
+          ],
+          "feedback": "No automatic system prompt."
+        },
+        {
+          "stateId": "ST19",
+          "changes": "Secondary settings row reads the scheduled local time; it never competes with writing entry.",
+          "actions": [
+            "Open reminder settings"
+          ],
+          "feedback": "Foreground refresh corrects stale permission/time truth."
+        },
+        {
+          "stateId": "ST20",
+          "changes": "If the user enters reminder context, C12 states denial and that writing is unaffected; no persistent warning on Today.",
+          "actions": [
+            "Open Settings",
+            "Continue without reminders"
+          ],
+          "feedback": "Settings return refreshes status."
+        },
+        {
+          "stateId": "ST23",
+          "changes": "Stack prompt actions, expand headings, convert C9 to text list, and preserve scroll/focus under large text and VoiceOver.",
+          "actions": [
+            "Reach every primary/secondary action by scroll and assistive order"
+          ],
+          "feedback": "No clipped prompt, hidden Blank page, or color-only selected state."
+        }
+      ],
+      "actions": [
+        "Prompt and Blank page open S2 with distinct draft context.",
+        "Today and Volume preserve their navigation state.",
+        "Stale reminder deep links land here with neutral inline fallback."
+      ],
+      "dataBoundary": "Declare repository, in-memory draft, persistence, and system-surface ownership.",
+      "recovery": "Preserve object identity and entered content through failure/interruption.",
+      "acceptanceSignals": [
+        "Blank page remains operable during prompt loading/failure.",
+        "A seven-day lapse produces no punitive or lost-content treatment.",
+        "Large text and VoiceOver can reach both entry choices and Settings."
+      ]
+    },
+    {
+      "sourceScreenId": "S2",
+      "routeOrView": "EditorScreen",
+      "stateMappings": [
+        {
+          "stateId": "ST5",
+          "changes": "Empty C5 with insertion focus; Save disabled with accessible reason 'Write something to save'.",
+          "actions": [
+            "Type",
+            "Close"
+          ],
+          "feedback": "Close returns directly because no content exists."
+        },
+        {
+          "stateId": "ST6",
+          "changes": "C6 reads 'Saving draft on this iPhone…' while prose stays editable; no spinner replaces Save.",
+          "actions": [
+            "Continue writing",
+            "Close and keep draft"
+          ],
+          "feedback": "Status changes once to ST7 or ST10 without moving focus."
+        },
+        {
+          "stateId": "ST7",
+          "changes": "C6 shows check plus 'Draft saved on this iPhone'; Save page remains a distinct action.",
+          "actions": [
+            "Continue",
+            "Save page",
+            "Close and keep draft"
+          ],
+          "feedback": "VoiceOver announces the status once, not per keystroke."
+        },
+        {
+          "stateId": "ST8",
+          "changes": "Restore exact prose, selection when safe, and C6 retained-draft label; optional prompt remains associated.",
+          "actions": [
+            "Continue",
+            "Save page",
+            "Review/discard"
+          ],
+          "feedback": "No duplicate draft or overwrite of another draft."
+        },
+        {
+          "stateId": "ST9",
+          "changes": "C6 reads 'Offline. Drafts and pages still save on this iPhone.'; network-only prompt updates stop.",
+          "actions": [
+            "Write",
+            "Save locally",
+            "Close and keep draft"
+          ],
+          "feedback": "Core editing and save behave normally."
+        },
+        {
+          "stateId": "ST10",
+          "changes": "C10/C6 names the exact failed operation, keeps prose visible/editable, and uses warning text/symbol rather than blanking the screen.",
+          "actions": [
+            "Retry",
+            "Continue editing",
+            "Copy or export text",
+            "Open Volume when safe"
+          ],
+          "feedback": "Retry uses stable ID; success creates one page and announces it."
+        },
+        {
+          "stateId": "ST11",
+          "changes": "Present C7 with saved identity, excerpt, word count, and 'Saved on this iPhone'; editor content remains durable beneath.",
+          "actions": [
+            "Open Volume",
+            "Done",
+            "Set reminder later or Not now after first page"
+          ],
+          "feedback": "No score/confetti; interruption still leaves exactly one saved page."
+        },
+        {
+          "stateId": "ST21",
+          "changes": "C13 names the retained draft and irreversible consequence; Cancel is safe and visible before destructive action.",
+          "actions": [
+            "Cancel",
+            "Discard draft"
+          ],
+          "feedback": "Cancel returns focus to Close; failure preserves content and says it remains."
+        },
+        {
+          "stateId": "ST23",
+          "changes": "Prose reflows without truncation, canvas scrolls above keyboard, controls wrap/menu as needed, and motion becomes direct state change.",
+          "actions": [
+            "Edit, save, close, recover, and dismiss keyboard through accessible controls"
+          ],
+          "feedback": "VoiceOver order remains navigation, prompt context, prose, status; status does not interrupt typing."
+        }
+      ],
+      "actions": [
+        "Text edits atomically autosave under one stable draft/page ID.",
+        "Interactive dismissal is blocked or confirmed for non-empty content.",
+        "Save failure recovery can invoke system export without changing local state.",
+        "Optional elapsed time is secondary and never a score."
+      ],
+      "dataBoundary": "Declare repository, in-memory draft, persistence, and system-surface ownership.",
+      "recovery": "Preserve object identity and entered content through failure/interruption.",
+      "acceptanceSignals": [
+        "Force-quit restores latest retained text.",
+        "Injected save failure leaves prose visible and retry/export accessible.",
+        "Repeated Save for one pending operation creates only one page.",
+        "At large text with keyboard visible, Save and Close remain reachable."
+      ]
+    },
+    {
+      "sourceScreenId": "S3",
+      "routeOrView": "VolumeScreen",
+      "stateMappings": [
+        {
+          "stateId": "ST12",
+          "changes": "C10 says 'Your first page will live here' with no broken/archive warning or rhythm score.",
+          "actions": [
+            "Start writing"
+          ],
+          "feedback": "Action opens S2 through the normal blank entry."
+        },
+        {
+          "stateId": "ST13",
+          "changes": "Show bounded list placeholders and 'Opening pages on this iPhone…'; Today remains reachable.",
+          "actions": [
+            "Wait",
+            "Return to Today"
+          ],
+          "feedback": "Timeout becomes ST16 instead of spinning indefinitely."
+        },
+        {
+          "stateId": "ST14",
+          "changes": "Render C8 rows chronologically with full local identity; C9 is neutral and secondary.",
+          "actions": [
+            "Open page",
+            "Return to Today"
+          ],
+          "feedback": "Opening uses stable page ID and preserves list position on return."
+        },
+        {
+          "stateId": "ST15",
+          "changes": "Keep confirmed C8 rows interactive; C6 says 'Updating the list…' without replacing content.",
+          "actions": [
+            "Open visible page",
+            "Continue browsing"
+          ],
+          "feedback": "Success quietly refreshes; failure becomes ST16."
+        },
+        {
+          "stateId": "ST16",
+          "changes": "Keep verified rows when available; C10 says 'The page list may be incomplete. Your saved pages were not reported deleted.'",
+          "actions": [
+            "Retry",
+            "Rebuild index",
+            "Open verified page",
+            "Return to Today"
+          ],
+          "feedback": "Recovery announces list result and never fabricates a deletion."
+        },
+        {
+          "stateId": "ST17",
+          "changes": "C9 shows neutral dates/counts; empty dates share the same treatment and no lapse banner appears.",
+          "actions": [
+            "Open prior page",
+            "Start writing"
+          ],
+          "feedback": "All prior content remains accessible."
+        },
+        {
+          "stateId": "ST22",
+          "changes": "On success remove only the named row and announce 'Page deleted'; on failure keep it and show Retry.",
+          "actions": [
+            "Continue",
+            "Retry failed deletion"
+          ],
+          "feedback": "No false success toast; index follows page-record truth."
+        },
+        {
+          "stateId": "ST23",
+          "changes": "Rows and excerpts expand vertically, summary converts to a list, and page actions remain reachable by explicit detail navigation.",
+          "actions": [
+            "Browse, open, retry, rebuild, or start writing"
+          ],
+          "feedback": "VoiceOver groups each page row and reports exceptional cached/unavailable status."
+        }
+      ],
+      "actions": [
+        "Opening a row pushes S4 and restores Volume scroll on Back.",
+        "Rebuild derives index from stable local page records.",
+        "No hidden swipe is required for delete or export."
+      ],
+      "dataBoundary": "Declare repository, in-memory draft, persistence, and system-surface ownership.",
+      "recovery": "Preserve object identity and entered content through failure/interruption.",
+      "acceptanceSignals": [
+        "Confirmed rows remain usable during reindex.",
+        "Index failure never claims pages were deleted.",
+        "Lapse state contains no broken/repair language.",
+        "Large text preserves every page and recovery action."
+      ]
+    },
+    {
+      "sourceScreenId": "S4",
+      "routeOrView": "PageDetailScreen",
+      "stateMappings": [
+        {
+          "stateId": "ST14",
+          "changes": "Show full prose and local identity; C11 exposes Edit, Export, Delete with Delete visually separated.",
+          "actions": [
+            "Edit",
+            "Export",
+            "Delete",
+            "Back"
+          ],
+          "feedback": "System share cancellation and Back leave page unchanged."
+        },
+        {
+          "stateId": "ST21",
+          "changes": "C13 names the page/date and says it cannot be recovered on this iPhone under the current contract.",
+          "actions": [
+            "Cancel",
+            "Delete page"
+          ],
+          "feedback": "Cancel restores focus to Delete; confirm shows pending then ST22."
+        },
+        {
+          "stateId": "ST22",
+          "changes": "Success returns to S3 with named announcement; failure keeps full page visible and offers Retry.",
+          "actions": [
+            "Continue in Volume",
+            "Retry",
+            "Cancel"
+          ],
+          "feedback": "Page-record truth determines result; no false disappearance."
+        },
+        {
+          "stateId": "ST23",
+          "changes": "Full prose reflows; metadata/actions wrap or move to menu; reading order remains title, status, prose, actions.",
+          "actions": [
+            "Read, edit, export, delete, and Back"
+          ],
+          "feedback": "No prose truncation or gesture-only action."
+        }
+      ],
+      "actions": [
+        "Edit opens S2 with the same page ID.",
+        "Export invokes the system sheet only after explicit selection.",
+        "Delete always requires C13; system share cancellation returns here."
+      ],
+      "dataBoundary": "Declare repository, in-memory draft, persistence, and system-surface ownership.",
+      "recovery": "Preserve object identity and entered content through failure/interruption.",
+      "acceptanceSignals": [
+        "Edit preserves page identity.",
+        "Export cancellation changes nothing.",
+        "Delete cannot complete without named confirmation and failure leaves the page present."
+      ]
+    },
+    {
+      "sourceScreenId": "S5",
+      "routeOrView": "Reminder&SettingsScreen",
+      "stateMappings": [
+        {
+          "stateId": "ST18",
+          "changes": "C12 explains optional purpose, privacy-safe preview, and Not now before any system prompt.",
+          "actions": [
+            "Continue to system request",
+            "Not now",
+            "Close"
+          ],
+          "feedback": "Not now exits and never triggers authorization."
+        },
+        {
+          "stateId": "ST19",
+          "changes": "Show allowed status, scheduled local time, preview sample, Change time, and Disable.",
+          "actions": [
+            "Change time",
+            "Disable",
+            "Close"
+          ],
+          "feedback": "Changed schedule confirmation includes actual time zone/local time."
+        },
+        {
+          "stateId": "ST20",
+          "changes": "State 'Notifications are off in iOS Settings. Writing still works.' with Open Settings and no disabled core controls.",
+          "actions": [
+            "Open Settings",
+            "Continue without reminders",
+            "Close"
+          ],
+          "feedback": "On return, re-read and announce actual authorization; do not assume change."
+        },
+        {
+          "stateId": "ST23",
+          "changes": "Stack controls and explanatory copy, preserve full preview/storage text, and move time picker presentation to a scroll-safe native form.",
+          "actions": [
+            "Understand status and complete every enable/change/disable/settings action"
+          ],
+          "feedback": "VoiceOver reads purpose, status/value, controls, privacy, then storage truth."
+        }
+      ],
+      "actions": [
+        "Continue invokes iOS authorization once.",
+        "Open Settings performs a system handoff; foreground refreshes permission.",
+        "Time changes only schedule after authorization; Disable updates actual system schedule."
+      ],
+      "dataBoundary": "Declare repository, in-memory draft, persistence, and system-surface ownership.",
+      "recovery": "Preserve object identity and entered content through failure/interruption.",
+      "acceptanceSignals": [
+        "No system prompt appears before explicit Continue.",
+        "Denial leaves writing available.",
+        "Settings return reflects actual permission.",
+        "Notification preview contains no prose, title, count, or lapse claim."
+      ]
+    }
+  ],
+  "platformMappings": [
+    {
+      "id": "PM1",
+      "capability": "Navigation and back",
+      "platform": "cross-platform",
+      "implementation": "Flutter Navigator with platform-native back semantics and safe-area handling",
+      "fallback": "Explicit visible back/dismiss action",
+      "verification": "Prototype and device test."
+    },
+    {
+      "id": "PM2",
+      "capability": "Accessibility text and focus",
+      "platform": "cross-platform",
+      "implementation": "Flutter semantics, text scaling, focus, and native platform adapters",
+      "fallback": "Visible labels and non-color meaning",
+      "verification": "VoiceOver/TalkBack and large-text test."
+    }
+  ],
+  "testMatrix": [
+    {
+      "id": "CT1",
+      "category": "core-flow",
+      "case": "Complete the primary flow",
+      "expected": "Durable result and truthful feedback.",
+      "status": "planned",
+      "evidence": ""
+    },
+    {
+      "id": "CT2",
+      "category": "recovery",
+      "case": "Inject persistence or network failure",
+      "expected": "Entered content remains available.",
+      "status": "planned",
+      "evidence": ""
+    },
+    {
+      "id": "CT3",
+      "category": "accessibility",
+      "case": "Large text, assistive technology, and reduced motion",
+      "expected": "Task remains operable.",
+      "status": "planned",
+      "evidence": ""
+    }
+  ],
+  "deliverables": [
+    {
+      "path": "code-handoff.md",
+      "type": "implementation-plan",
+      "status": "planned"
+    },
+    {
+      "path": "flutter-prototype/",
+      "type": "runnable-scaffold",
+      "status": "planned"
+    }
+  ],
+  "openQuestions": [
+    "Pin the Flutter SDK version in the implementation repository.",
+    "Choose persistence, notification, and system-settings adapters before production hardening."
+  ]
+}

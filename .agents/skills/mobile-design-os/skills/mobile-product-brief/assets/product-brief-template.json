@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "",
+    "briefMode": "create",
+    "platform": "unknown",
+    "generatedAt": "",
+    "confidence": "unknown"
+  },
+  "sources": [],
+  "problem": {},
+  "audiences": [],
+  "jobs": [],
+  "valueProposition": {},
+  "productMechanism": {
+    "entry": "",
+    "activationMoment": "",
+    "coreLoop": [],
+    "accumulatedValue": "",
+    "returnTriggers": []
+  },
+  "scope": {
+    "mvpCapabilities": [],
+    "nonGoals": [],
+    "laterIdeas": []
+  },
+  "constraints": [],
+  "risksAndHypotheses": [],
+  "success": {
+    "userOutcomes": [],
+    "productSignals": [],
+    "guardrails": []
+  },
+  "uxHandoff": {
+    "primaryScenarios": [],
+    "objects": [],
+    "requiredStates": [],
+    "deviceIntegrations": [],
+    "platformNotes": [],
+    "acceptanceSignals": [],
+    "blockingQuestions": []
+  },
+  "openDecisions": []
+}

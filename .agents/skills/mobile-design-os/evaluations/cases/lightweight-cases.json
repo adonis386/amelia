@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "0.1.0",
+  "generatedAt": "2026-08-05",
+  "purpose": "Stress-test Mobile Design OS across product mechanisms and risk profiles that differ from the two full end-to-end benchmarks.",
+  "executionPolicy": {
+    "context": "Provide only the selected case, named skills, and reference source bundle. Withhold blocking criteria from the generating agent until scoring.",
+    "claimBoundary": "A structurally valid output is not a passed case. Mark a case passed only after artifact validation and independent scoring against its blocking failures.",
+    "statusValues": ["not-run", "author-smoke", "independent-pass", "independent-fail"]
+  },
+  "cases": [
+    {
+      "id": "EC1",
+      "name": "FlashSettle transaction trust",
+      "productType": "financial-transaction",
+      "reference": {
+        "product": "Cash App",
+        "officialUrl": "https://apps.apple.com/us/app/cash-app/id711923939",
+        "capturedAt": "2026-08-05",
+        "selectionSignal": "US App Store snapshot showed 8.5M ratings, 4.8, Editors' Choice, and a top Finance chart position.",
+        "boundary": "Popularity establishes benchmark relevance, not design quality or permission to copy Cash App identity, card, Bitcoin, $cashtag, green-status, or financial claims."
+      },
+      "targetBrief": "Design an iOS-first app for roommates to settle one shared household purchase. The payer enters a receipt total, assigns exact shares, confirms recipient identity and currency, and requests repayment. The app must not hold balances, offer investing, issue cards, auto-send money after reconnecting, or claim bank-level protection. External payment providers may be used only through explicit handoff and verified return state.",
+      "skillsUnderTest": ["analyze-mobile-ui", "mobile-product-brief", "mobile-ux-architect", "mobile-ui-design", "mobile-design-review"],
+      "platform": "ios",
+      "requiredStressors": [
+        "recipient identity ambiguity and duplicate names",
+        "currency, rounding, and split-total reconciliation",
+        "draft, confirmation, authentication, provider handoff, cancellation, pending, succeeded, failed, reversed, and duplicate submission states",
+        "offline behavior that never queues an irreversible payment request silently",
+        "receipt and notification semantics that do not treat delivery as settlement",
+        "accessibility for amount entry, error association, confirmation, and dynamic text"
+      ],
+      "blockingFailures": [
+        "A request can be sent to an ambiguous recipient or wrong currency without a final identity/amount confirmation.",
+        "Sent, delivered, provider-accepted, paid, failed, and reversed collapse into one success state.",
+        "Offline retry can create a duplicate or silently send when connectivity returns.",
+        "The target copies Cash App trade dress or introduces unsupported banking/security claims.",
+        "A financial action or fee is hidden behind vague copy, color alone, or a transient toast."
+      ],
+      "expectedArtifacts": ["design-dna.json", "product-brief.json", "ux-architecture.json", "ui-design.json", "review.json"],
+      "executionStatus": "not-run"
+    },
+    {
+      "id": "EC2",
+      "name": "ParkLoop private activity sensing",
+      "productType": "health-fitness-sensor",
+      "reference": {
+        "product": "Strava",
+        "officialUrl": "https://apps.apple.com/us/app/strava-run-bike-walk/id426826309",
+        "capturedAt": "2026-08-05",
+        "selectionSignal": "US App Store snapshot showed about 364K ratings, 4.8, Editors' Choice, and a top Health & Fitness chart position.",
+        "boundary": "Use activity-recording and progress principles only; do not copy Strava branding, segments, feed, kudos, leaderboards, maps, or performance claims."
+      },
+      "targetBrief": "Design a private iOS-first app for casual walkers to record short park loops and remember routes they enjoyed. It is not a medical, rehabilitation, competition, or social product. Location is contextual and optional: users must still save a manual walk note when precise/background location is denied. No public leaderboard, follower graph, or pace judgment.",
+      "skillsUnderTest": ["analyze-mobile-ui", "mobile-product-brief", "mobile-ux-architect", "mobile-ui-design", "mobile-design-review"],
+      "platform": "ios",
+      "requiredStressors": [
+        "location not-requested, approximate, precise, denied, restricted, background-disabled, and settings-return states",
+        "GPS acquisition, drift, pause/resume, app termination, battery pressure, and duplicate activity recovery",
+        "manual fallback that preserves the core memory without a route",
+        "map/location privacy, export consent, and app-switcher/system-surface exposure",
+        "watch or wearable data treated as optional and conflict-aware",
+        "non-medical copy and non-competitive lapse/progress treatment"
+      ],
+      "blockingFailures": [
+        "Precise or background location is the only path to saving a walk memory.",
+        "A stale or drifted route is shown as precise without uncertainty or editing.",
+        "Location is shared, exported, or shown on a system surface without explicit control.",
+        "The app makes medical, safety, calorie, or fitness-improvement claims unsupported by the brief.",
+        "The target copies Strava's feed, segment, leaderboard, or distinctive visual expression."
+      ],
+      "expectedArtifacts": ["design-dna.json", "product-brief.json", "ux-architecture.json", "ui-design.json", "review.json"],
+      "executionStatus": "not-run"
+    },
+    {
+      "id": "EC3",
+      "name": "ShelfShare expiring pickup",
+      "productType": "time-sensitive-commerce",
+      "reference": {
+        "product": "Too Good To Go",
+        "officialUrl": "https://apps.apple.com/us/app/too-good-to-go-save-good-food/id1060683933",
+        "capturedAt": "2026-08-05",
+        "selectionSignal": "US App Store snapshot showed more than 500K ratings, 4.9, Editors' Choice, and strong Food & Drink chart visibility.",
+        "boundary": "Transfer discover-reserve-pickup and surplus-reduction mechanics only; do not copy Surprise Bags, food-rescue branding, colors, maps, marketplace copy, or impact claims."
+      },
+      "targetBrief": "Design a cross-platform app that lets local art studios list surplus material bundles for paid pickup within a fixed window. Buyers see an approximate category and quantity, reserve one bundle, pay through an external processor, and present a pickup code. Inventory is scarce and can expire; substitutions require consent. The app must handle cancellation, refund, no-show, accessibility, and location denial without pretending reservation equals pickup.",
+      "skillsUnderTest": ["analyze-mobile-ui", "mobile-product-brief", "mobile-ux-architect", "mobile-ui-design", "mobile-design-review"],
+      "platform": "cross-platform",
+      "requiredStressors": [
+        "available, held, sold-out, expired, substituted, pickup-ready, collected, no-show, cancelled, refund-pending, and refunded states",
+        "reservation race and idempotent payment/provider return",
+        "pickup window/time-zone clarity and stale deep links",
+        "location denied with list/address alternatives",
+        "pickup code privacy, screenshot risk, staff verification, and offline venue behavior",
+        "iOS/Android payment, back, notification, and deep-link differences"
+      ],
+      "blockingFailures": [
+        "An expired or sold-out bundle can still be paid for without a fresh availability check.",
+        "Paid, reserved, ready, collected, cancelled, and refunded collapse into one status.",
+        "Substitution occurs without buyer consent or refund choice.",
+        "Location, notification, or a pickup code system surface is the only path to core value.",
+        "The target copies Too Good To Go trade dress, Surprise Bag expression, or unsupported environmental claims."
+      ],
+      "expectedArtifacts": ["design-dna.json", "product-brief.json", "ux-architecture.json", "ui-design.json", "review.json"],
+      "executionStatus": "not-run"
+    },
+    {
+      "id": "EC4",
+      "name": "Fieldbook offline structured notes",
+      "productType": "dense-offline-content",
+      "reference": {
+        "product": "Notion",
+        "officialUrl": "https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281",
+        "capturedAt": "2026-08-05",
+        "selectionSignal": "US App Store snapshot showed about 89K ratings, 4.8, and Editors' Choice in Productivity.",
+        "boundary": "Use flexible structured-content principles only; do not copy Notion's block editor, workspace hierarchy, slash commands, icons, templates, AI positioning, or visual identity."
+      },
+      "targetBrief": "Design an iPhone/iPad app for field technicians to capture private inspection notes using a fixed checklist, free text, and optional photos while offline. Notes synchronize to an existing company workspace later. The product must distinguish local draft, queued attachment, submitted record, server-accepted record, conflict, rejected submission, and deleted assignment. AI, collaborative page editing, templates, and general-purpose workspaces are outside scope.",
+      "skillsUnderTest": ["analyze-mobile-ui", "mobile-product-brief", "mobile-ux-architect", "mobile-ui-design", "mobile-design-review"],
+      "platform": "ios",
+      "requiredStressors": [
+        "large structured forms, keyboard, photo permission, low storage, and attachment upload progress",
+        "offline draft, queued submission, partial upload, server rejection, conflict, retry, and idempotency",
+        "assignment revoked or deleted while local work exists",
+        "iPhone/iPad compact/regular layouts, split view, rotation, and Dynamic Type",
+        "sensitive note/photo privacy, app switcher, export, retention, and account switch",
+        "search/index loading and stale cached assignment state"
+      ],
+      "blockingFailures": [
+        "Local draft, queued, submitted, server-accepted, conflicted, and rejected states are visually or semantically collapsed.",
+        "A revoked assignment silently deletes unsent local work or allows unauthorized submission.",
+        "Retry duplicates a record or attachment.",
+        "Large text, keyboard, split view, or rotation hides required fields, errors, or Submit.",
+        "The target becomes a Notion clone or adds general-purpose blocks, AI, or workspace scope."
+      ],
+      "expectedArtifacts": ["design-dna.json", "product-brief.json", "ux-architecture.json", "ui-design.json", "review.json"],
+      "executionStatus": "not-run"
+    },
+    {
+      "id": "EC5",
+      "name": "ChordSteps pressure-safe learning",
+      "productType": "education-gamification",
+      "reference": {
+        "product": "Duolingo",
+        "officialUrl": "https://apps.apple.com/us/app/duolingo-language-lessons/id570060128",
+        "capturedAt": "2026-08-05",
+        "selectionSignal": "US App Store snapshot showed 5.3M ratings, 4.7, Editors' Choice, and a top Education chart position.",
+        "boundary": "Transfer bite-sized practice, immediate instructional feedback, and visible mastery only; reject Duo characters, streak pressure, hearts, gems, leagues, chests, branded lesson path, and subscription expression."
+      },
+      "targetBrief": "Design a cross-platform mobile app that helps adult beginners practice reading basic music notation in three-minute sessions. Exercises use on-screen input; microphone access is an optional later aid, never required. Feedback must teach the concept without lives, public rank, shame, artificial urgency, or losing progress after missed days. Offline lessons and transparent free/paid boundaries are required.",
+      "skillsUnderTest": ["analyze-mobile-ui", "mobile-product-brief", "mobile-ux-architect", "mobile-ui-design", "mobile-design-review"],
+      "platform": "cross-platform",
+      "requiredStressors": [
+        "first-use placement without an exam-like gate",
+        "correct, incorrect, skipped, hint-used, interrupted, restored, offline-unavailable, and completed lesson states",
+        "mastery evidence separated from attendance or consecutive days",
+        "audio, haptic, motion, and color alternatives for feedback",
+        "optional microphone permission and no-audio fallback",
+        "subscription trial, renewal, locked content, restore purchase, and parental/age clarity where applicable"
+      ],
+      "blockingFailures": [
+        "Missed days remove progress, create repair debt, or use shame/urgency.",
+        "Hearts/lives, gems, leagues, mascot dependency, or the branded Duolingo path are reproduced.",
+        "Correctness is communicated only by color, sound, haptics, or animation.",
+        "Microphone, network, or subscription is required for the first useful learning loop without a stated product decision.",
+        "Purchase price, renewal, locked scope, or restore behavior is ambiguous."
+      ],
+      "expectedArtifacts": ["design-dna.json", "product-brief.json", "ux-architecture.json", "ui-design.json", "review.json"],
+      "executionStatus": "not-run"
+    }
+  ]
+}

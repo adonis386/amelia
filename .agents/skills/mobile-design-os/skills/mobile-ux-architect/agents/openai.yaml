@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile UX Architect"
+  short_description: "Turn briefs into mobile journeys, flows, and screen maps"
+  default_prompt: "Use $mobile-ux-architect to turn this product brief into a mobile UX architecture with journeys, task flows, screen map, state matrix, and platform behavior."

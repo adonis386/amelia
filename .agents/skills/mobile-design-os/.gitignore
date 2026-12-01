@@ -1,0 +1,11 @@
+.DS_Store
+**/.DS_Store
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.playwright-cli/
+output/
+website/node_modules/
+website/dist/
+.venv/
+venv/

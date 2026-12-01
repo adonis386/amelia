@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {"productName": "Margin", "reviewMode": "visual", "platform": "ios", "generatedAt": "2026-08-05"},
+  "sources": [
+    {"id": "SRC1", "source": "benchmark-results/product-brief-margin-run-1/product-brief.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "Product decisions and hypotheses; no external user research or beta evidence."},
+    {"id": "SRC2", "source": "benchmark-results/finch-run-1/design-dna.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "Reference analysis; target tokens are specifications rather than Finch measurements."},
+    {"id": "SRC3", "source": "benchmark-results/ux-architect-margin-run-1/ux-architecture.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "Architecture contract; runtime behavior is not proven."},
+    {"id": "SRC4", "source": "benchmark-results/ui-design-margin-run-1/ui-design.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "UI contract used as the comparison baseline."},
+    {"id": "SRC5", "source": "benchmark-results/visual-prototype-margin-run-1/manifest.md and V01-V08 PNG files", "version": "run-1", "date": "2026-08-05", "limitation": "Image-generated English/light/portrait concepts at standard text size; not executable UI and not device-test evidence."}
+  ],
+  "validationRuns": [
+    {"artifact": "SRC2", "command": "python3 skills/analyze-mobile-ui/scripts/validate_design_dna.py benchmark-results/finch-run-1/design-dna.json", "result": "pass", "details": "0 errors, 0 warnings"},
+    {"artifact": "SRC1", "command": "python3 skills/mobile-product-brief/scripts/validate_product_brief.py benchmark-results/product-brief-margin-run-1/product-brief.json", "result": "pass", "details": "0 errors, 0 warnings"},
+    {"artifact": "SRC3", "command": "python3 skills/mobile-ux-architect/scripts/validate_ux_architecture.py benchmark-results/ux-architect-margin-run-1/ux-architecture.json", "result": "pass", "details": "0 errors, 0 warnings"},
+    {"artifact": "SRC4", "command": "python3 skills/mobile-ui-design/scripts/validate_ui_design.py benchmark-results/ui-design-margin-run-1/ui-design.json", "result": "pass", "details": "0 errors, 0 warnings"},
+    {"artifact": "SRC5", "command": "file benchmark-results/visual-prototype-margin-run-1/*.png and shasum -a 256 benchmark-results/visual-prototype-margin-run-1/*.png", "result": "pass", "details": "8 readable RGB PNG files inventoried with stable hashes; all views inspected visually"}
+  ],
+  "decision": {
+    "result": "conditional-pass",
+    "nextStage": "interactive iOS prototype",
+    "conditions": [
+      "Clarify the denied reminder-time row so unavailable state and recovery affordance cannot be mistaken for an active control.",
+      "Add visual proofs for empty Volume, initial/reindex loading, offline editor, saved-page sheet, discard-draft confirmation, and accessibility large-text pressure before design handoff.",
+      "Measure and test contrast, touch targets, Dynamic Type, VoiceOver, keyboard/focus, Reduce Motion, permission return, and persistence on a running iOS prototype; do not treat these images as compliance evidence."
+    ],
+    "rationale": "The eight-view concept is coherent, product-specific, native-looking, and materially proves the three highest-risk visual promises: retained prose after save failure, preserved verified pages during index failure, and deliberate destructive confirmation. It is ready to become an interactive prototype, but the denied-setting affordance, remaining state views, and all runtime accessibility/system behavior still require proof."
+  },
+  "score": {
+    "dimensions": [
+      {"id": "product-task", "maximum": 20, "awarded": 20, "deductionFindingIds": []},
+      {"id": "information-architecture-ux", "maximum": 20, "awarded": 19, "deductionFindingIds": ["I2"]},
+      {"id": "visual-hierarchy-consistency", "maximum": 20, "awarded": 18, "deductionFindingIds": ["I2", "I4"]},
+      {"id": "platform-native", "maximum": 15, "awarded": 14, "deductionFindingIds": ["I1"]},
+      {"id": "state-completeness", "maximum": 10, "awarded": 8, "deductionFindingIds": ["I3"]},
+      {"id": "accessibility-privacy-ethics", "maximum": 10, "awarded": 7, "deductionFindingIds": ["I1"]},
+      {"id": "brand-differentiation", "maximum": 5, "awarded": 5, "deductionFindingIds": []}
+    ],
+    "total": 91,
+    "maximum": 100
+  },
+  "findings": [
+    {
+      "id": "I1", "severity": "P1", "blocker": false, "dimension": "accessibility-privacy-ethics", "title": "Static concept images cannot prove the required iOS accessibility and system behavior",
+      "locations": ["SRC5 V01-V08", "SRC4 $.screens[*].accessibility", "SRC4 $.systemSurfaces"],
+      "evidenceType": "not-tested", "evidence": "The images visibly preserve safe areas, keyboard room, non-color copy, and native-looking surfaces, but source scale and runtime semantics are unavailable. No measured contrast/targets, Dynamic Type reflow, VoiceOver order, focus return, Reduce Motion, permission return, or persistence test was performed.",
+      "affectedUsers": "Large-text and VoiceOver users, users operating the keyboard or system Settings, and every writer during lifecycle or persistence events.",
+      "impact": "Controls or prose could clip, focus and announcements could fail, or visual storage claims could diverge from runtime truth even though the concept appears correct.",
+      "fix": "Build the narrow iOS prototype with semantic controls, real text styles, stable persistence state, native permission/share surfaces, and test hooks for save/index failures.",
+      "verification": "Record the core writing and recovery flows on supported iPhones at standard and accessibility text sizes with VoiceOver, Reduce Motion, keyboard, Settings return, background/termination, and failure injection; attach measurements and results to a regression review.",
+      "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I2", "severity": "P2", "blocker": false, "dimension": "information-architecture-ux", "title": "Denied reminder time still looks independently actionable",
+      "locations": ["SRC5 V05 reminder time row"],
+      "evidenceType": "observed", "evidence": "The permission-denied screen shows Reminder time with the same value weight and disclosure chevron as Daily reminder, while the notice says notifications are off. The requested unavailable treatment is not visually clear.",
+      "affectedUsers": "People who denied notification permission and try to understand what can be changed in-app.",
+      "impact": "A tap may appear able to schedule a reminder despite the system denial, weakening the otherwise truthful permission model.",
+      "fix": "Remove the disclosure chevron and mute the time row while denied, or route the entire reminder group to one clearly named Open iOS Settings recovery action with explanatory text.",
+      "verification": "In the revised denied frame, ask reviewers to identify which controls work without prompting; all should correctly describe the time as unavailable until iOS permission changes.",
+      "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I3", "severity": "P2", "blocker": false, "dimension": "state-completeness", "title": "Several specified states still lack rendered visual proof",
+      "locations": ["SRC4 S2 ST1/ST5/ST8/ST11", "SRC4 S3 ST12/ST13", "SRC4 OV1/OV2", "SRC5 V01-V08"],
+      "evidenceType": "derived", "evidence": "The set covers default Today, keyboard editing/autosave, populated Volume, page detail, denied notification, save failure, index failure, and delete confirmation. Empty Volume, loading/reindex, offline editor, saved-page acknowledgement, discard-draft confirmation, and accessibility pressure remain specification-only.",
+      "affectedUsers": "First-time users, offline writers, users returning during reindex, users abandoning a draft, and users with large text.",
+      "impact": "Implementation may improvise these states and break the quiet hierarchy, data-truth language, or reachable-action contract.",
+      "fix": "Render the six missing representative states from the existing component and token contracts, prioritizing large text and content retention over visual density.",
+      "verification": "Map every new frame to its state ID and confirm that safe content remains visible, recovery is named, and no optional surface blocks writing.",
+      "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I4", "severity": "P3", "blocker": false, "dimension": "visual-hierarchy-consistency", "title": "The Today tab glyph is less semantically clear than the Volume glyph",
+      "locations": ["SRC5 V01 Today tab", "SRC5 V03/V07 Today tab"],
+      "evidenceType": "observed", "evidence": "Volume consistently uses a recognizable open-book mark, while Today uses a narrow outlined folio that can read as an empty rectangle or pause-like symbol. The selected and unselected forms also vary slightly across renders.",
+      "affectedUsers": "Users scanning bottom navigation, especially at reduced acuity.",
+      "impact": "The core Today destination is marginally harder to recognize and the icon system feels less resolved than the typography.",
+      "fix": "Define one vector Today mark with stable selected/unselected states and pair it with the existing text label; avoid relying on rust color alone.",
+      "verification": "Compare the exported vector at selected/unselected states and test recognition in a five-second navigation scan without removing labels.",
+      "confidence": "medium", "status": "open"
+    }
+  ],
+  "strengths": [
+    "All five core screens and three high-risk state views share one controlled palette, type hierarchy, phone framing, texture, spacing logic, and action language.",
+    "V06 keeps authored title and prose visible and editable while naming the failed operation and offering Retry save plus Continue editing; it avoids toast-only feedback and generic failure copy.",
+    "V07 preserves all verified page rows beneath a bounded index notice and explicitly states that saved pages were not reported deleted.",
+    "V08 uses a recognizable native iOS destructive confirmation with the affected page named, an explicit on-device consequence, Cancel before Delete page, and no hidden gesture.",
+    "Notification denial in V05 is optional and recoverable, states that writing still works, uses private generic preview copy, and avoids user prose in the system preview.",
+    "The visual identity is materially differentiated from Finch: no pet/care relationship, reward economy, streak repair, room scene, blue wellness palette, or celebratory completion treatment.",
+    "Authored prose is consistently the visual hero; controls remain secondary and the app does not resemble a mobile website or card dashboard."
+  ],
+  "notTested": [
+    "Measured foreground/background contrast, iOS point sizes, minimum touch targets, and physical-device legibility.",
+    "Dynamic Type reflow, localization expansion, landscape, VoiceOver order/labels/announcements, Switch Control, and Reduce Motion.",
+    "Real keyboard avoidance, scroll reachability, focus preservation, cursor/selection behavior, and hardware keyboard operation.",
+    "Persistence, low-storage failure, idempotent save, index rebuilding, process termination/restoration, and app-switcher privacy.",
+    "Actual iOS notification authorization, Settings return, scheduling/time-zone behavior, system share, and deep links.",
+    "Empty/loading/offline/saved-sheet/discard-draft/large-text views, dark appearance if supported, additional phone sizes, and Android.",
+    "Target-user comprehension of local-only storage, no-countdown writing, and neutral weekly rhythm after a lapse."
+  ],
+  "nextActions": [
+    {"priority": 1, "owner": "Product Design", "action": "Revise the denied reminder group and standardize the Today tab vector.", "exitCondition": "Denied controls are unambiguous and the same Today icon asset appears in every selected/unselected frame."},
+    {"priority": 2, "owner": "Product Design", "action": "Render the six remaining representative states and map each to the UI state IDs.", "exitCondition": "Empty, loading/reindex, offline, saved-sheet, discard-draft, and large-text pressure have reviewed frames."},
+    {"priority": 3, "owner": "iOS Engineering", "action": "Build a narrow interactive prototype with authoritative local persistence and injected save/index failures.", "exitCondition": "The eight current flows plus the six added states are executable with stable data identity and truthful feedback."},
+    {"priority": 4, "owner": "Accessibility QA + iOS Engineering", "action": "Run the device/accessibility/system-surface matrix.", "exitCondition": "Measured evidence shows no P0/P1 core-task, privacy, persistence, or accessibility failure and a regression review is complete."}
+  ]
+}

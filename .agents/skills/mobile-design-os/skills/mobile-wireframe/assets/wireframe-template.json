@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "",
+    "platform": "ios",
+    "sourceUxPath": "",
+    "wireframeMode": "low-fidelity",
+    "confidence": "unknown"
+  },
+  "assumptions": [],
+  "navigation": {
+    "destinations": [],
+    "globalOverlays": [],
+    "systemHandoffs": []
+  },
+  "screens": [],
+  "overlays": [],
+  "flowFrames": [],
+  "coverage": [],
+  "openQuestions": []
+}

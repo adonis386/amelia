@@ -1,0 +1,350 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Margin",
+    "mode": "create",
+    "platform": "ios",
+    "generatedAt": "2026-08-05"
+  },
+  "sourceBrief": {
+    "path": "benchmark-results/product-brief-margin-run-1/product-brief.json",
+    "schemaVersion": "0.1.0"
+  },
+  "requirements": [
+    {"id": "R1", "statement": "A first-time or returning user can enter a prompt or blank editor before account, reminder, or preference setup.", "priority": "must", "sourcePath": "$.productMechanism.entry", "kind": "value"},
+    {"id": "R2", "statement": "The editor locally autosaves active text, restores interrupted drafts, and prevents duplicate page creation on retry.", "priority": "must", "sourcePath": "$.scope.mvpCapabilities[1]", "kind": "recovery"},
+    {"id": "R3", "statement": "Saving creates one durable page, communicates the actual local durability state, and makes it discoverable in the chronological volume.", "priority": "must", "sourcePath": "$.productMechanism.activationMoment", "kind": "functional"},
+    {"id": "R4", "statement": "Returning after missed days never shows loss, debt, repair, urgency, or reduced access to prior writing.", "priority": "must", "sourcePath": "$.constraints[3]", "kind": "trust"},
+    {"id": "R5", "statement": "Private prose stays on device unless the user explicitly exports it; autosave, saved page, export, and future backup remain distinct.", "priority": "must", "sourcePath": "$.constraints[1]", "kind": "trust"},
+    {"id": "R6", "statement": "Offline, prompt failure, save failure, and index failure preserve a usable writing or recovery path and never discard retained text silently.", "priority": "must", "sourcePath": "$.constraints[5]", "kind": "recovery"},
+    {"id": "R7", "statement": "Notifications are optional, requested after first value, private in previews, recoverable after denial, and never required for writing.", "priority": "must", "sourcePath": "$.scope.mvpCapabilities[5]", "kind": "platform"},
+    {"id": "R8", "statement": "Users can browse, reopen, edit, explicitly export, and intentionally delete saved pages with clear consequences.", "priority": "must", "sourcePath": "$.scope.mvpCapabilities[3]", "kind": "functional"},
+    {"id": "R9", "statement": "Core entry, writing, status, save, recovery, and archive tasks work with Dynamic Type, VoiceOver, Reduce Motion, keyboard pressure, and non-color feedback.", "priority": "must", "sourcePath": "$.constraints[4]", "kind": "accessibility"},
+    {"id": "R10", "statement": "iOS v0.1 uses native navigation, restoration, settings handoff, safe areas, and targets; future Android preserves outcomes with native back, restoration, TalkBack, and notification behavior.", "priority": "must", "sourcePath": "$.uxHandoff.platformNotes", "kind": "platform"},
+    {"id": "R11", "statement": "The volume may show lifetime pages and a neutral weekly rhythm but cannot imply consecutive-day loss or obligation.", "priority": "should", "sourcePath": "$.scope.mvpCapabilities[4]", "kind": "constraint"}
+  ],
+  "assumptions": [
+    {"id": "AS1", "statement": "The benchmark architecture uses local-only storage; cloud backup is not represented as available.", "source": "$.openDecisions[1]", "validation": "Resolve before beta implementation and revise durability states if iCloud enters scope."},
+    {"id": "AS2", "statement": "The default editor shows no countdown; an optional unobtrusive elapsed indicator is available through an editor menu.", "source": "$.openDecisions[0]", "validation": "Compare timer treatments in prototype research before visual production."},
+    {"id": "AS3", "statement": "Deletion is irreversible in v0.1 after explicit confirmation because reliable undo storage is not yet proven.", "source": "$.openDecisions[2]", "validation": "Engineering spike may replace this with a truthful undo state."},
+    {"id": "AS4", "statement": "Daily prompts may be bundled or cached, but prompt availability is never required for a blank page.", "source": "$.constraints[5]", "validation": "Test first-use comprehension with prompt unavailable."}
+  ],
+  "actors": [
+    {"id": "A1", "name": "Writer", "goal": "Turn a short moment into private writing and return to it without pressure.", "authority": "Creates, reads, edits, exports, and deletes only local writing on this device; explicitly controls reminders and export."},
+    {"id": "A2", "name": "Device services", "goal": "Persist local drafts/pages and mediate notifications, settings, share sheet, keyboard, and lifecycle restoration.", "authority": "May store and present only the minimum local/system state authorized by A1; cannot publish prose or imply cloud backup."}
+  ],
+  "objects": [
+    {
+      "id": "O1", "name": "Draft", "owner": "A1",
+      "lifecycleStates": ["new", "editing", "autosaving", "locally-autosaved", "save-failed-retained", "saved-as-page", "discarded"],
+      "transitions": [
+        {"from": "new", "to": "editing", "trigger": "Writer enters the editor."},
+        {"from": "editing", "to": "autosaving", "trigger": "Text changes."},
+        {"from": "autosaving", "to": "locally-autosaved", "trigger": "Atomic local draft write succeeds."},
+        {"from": "locally-autosaved", "to": "save-failed-retained", "trigger": "Page creation or volume indexing fails."},
+        {"from": "locally-autosaved", "to": "saved-as-page", "trigger": "Atomic page creation succeeds with a stable page ID."},
+        {"from": "new", "to": "discarded", "trigger": "Writer exits an empty draft."},
+        {"from": "locally-autosaved", "to": "discarded", "trigger": "Writer confirms discard."}
+      ]
+    },
+    {
+      "id": "O2", "name": "Page", "owner": "A1",
+      "lifecycleStates": ["saved", "editing", "updated", "exporting", "exported", "deletion-pending", "deleted"],
+      "transitions": [
+        {"from": "saved", "to": "editing", "trigger": "Writer chooses Edit."},
+        {"from": "editing", "to": "updated", "trigger": "Writer saves changes."},
+        {"from": "saved", "to": "exporting", "trigger": "Writer explicitly invokes system share."},
+        {"from": "exporting", "to": "exported", "trigger": "System share completes; cancellation leaves saved state unchanged."},
+        {"from": "saved", "to": "deletion-pending", "trigger": "Writer chooses Delete."},
+        {"from": "deletion-pending", "to": "deleted", "trigger": "Writer confirms irreversible deletion."}
+      ]
+    },
+    {
+      "id": "O3", "name": "Volume", "owner": "A1",
+      "lifecycleStates": ["empty", "loading-index", "populated", "reindexing", "index-failed-with-pages"],
+      "transitions": [
+        {"from": "empty", "to": "populated", "trigger": "First page is saved."},
+        {"from": "populated", "to": "reindexing", "trigger": "A page is created, edited, or deleted."},
+        {"from": "reindexing", "to": "populated", "trigger": "Index update succeeds."},
+        {"from": "reindexing", "to": "index-failed-with-pages", "trigger": "Index update fails while source pages remain local."}
+      ]
+    },
+    {
+      "id": "O4", "name": "Prompt", "owner": "A2",
+      "lifecycleStates": ["loading", "available", "selected", "skipped", "unavailable"],
+      "transitions": [
+        {"from": "loading", "to": "available", "trigger": "Bundled or cached prompt resolves."},
+        {"from": "loading", "to": "unavailable", "trigger": "No prompt can be resolved."},
+        {"from": "available", "to": "selected", "trigger": "Writer chooses the prompt."},
+        {"from": "available", "to": "skipped", "trigger": "Writer chooses Blank page."}
+      ]
+    },
+    {
+      "id": "O5", "name": "Reminder preference", "owner": "A1",
+      "lifecycleStates": ["not-requested", "allowed", "denied", "disabled", "scheduled"],
+      "transitions": [
+        {"from": "not-requested", "to": "allowed", "trigger": "Writer accepts contextual prompt and grants system permission."},
+        {"from": "not-requested", "to": "denied", "trigger": "Writer declines or denies system permission."},
+        {"from": "allowed", "to": "scheduled", "trigger": "Writer chooses a time."},
+        {"from": "scheduled", "to": "disabled", "trigger": "Writer turns reminders off."},
+        {"from": "denied", "to": "allowed", "trigger": "Writer enables notifications in system Settings."}
+      ]
+    }
+  ],
+  "scenarios": [
+    {"id": "SC1", "name": "Save the first page", "actorIds": ["A1", "A2"], "trigger": "First app launch with no saved pages.", "outcome": "One locally durable page exists and can be opened from Volume.", "priority": "critical", "requirementIds": ["R1", "R2", "R3", "R5", "R9", "R10"]},
+    {"id": "SC2", "name": "Resume or start another page", "actorIds": ["A1", "A2"], "trigger": "Writer returns with or without an unfinished local draft.", "outcome": "The writer resumes safely or begins a new draft without duplicate creation.", "priority": "critical", "requirementIds": ["R1", "R2", "R4", "R9"]},
+    {"id": "SC3", "name": "Recover from offline or persistence failure", "actorIds": ["A1", "A2"], "trigger": "Prompt, connectivity, page save, or volume indexing fails.", "outcome": "Writing remains available and retained text can be retried or exported without silent loss.", "priority": "critical", "requirementIds": ["R2", "R3", "R5", "R6", "R9"]},
+    {"id": "SC4", "name": "Use and manage the volume", "actorIds": ["A1", "A2"], "trigger": "Writer opens Volume or a saved-page deep link.", "outcome": "A page can be read, edited, exported, or intentionally deleted with clear state truth.", "priority": "critical", "requirementIds": ["R3", "R5", "R8", "R9", "R10", "R11"]},
+    {"id": "SC5", "name": "Configure an optional reminder", "actorIds": ["A1", "A2"], "trigger": "After first save, the writer chooses reminder setup or later opens Settings.", "outcome": "The preference reflects actual system permission and writing remains usable after denial or disablement.", "priority": "important", "requirementIds": ["R1", "R5", "R7", "R9", "R10"]},
+    {"id": "SC6", "name": "Return after a lapse", "actorIds": ["A1"], "trigger": "Writer launches after one or more missed days.", "outcome": "Today offers a new or restored page while prior writing and neutral history remain intact.", "priority": "critical", "requirementIds": ["R1", "R4", "R11"]}
+  ],
+  "journeys": [
+    {
+      "id": "J1", "scenarioId": "SC1",
+      "stages": [
+        {"stage": "Enter", "intent": "Avoid setup and find a manageable start.", "systemFeedback": "Today offers one prompt and Blank page.", "risk": "Prompt loading appears to block entry.", "recovery": "Blank page remains available."},
+        {"stage": "Write", "intent": "Capture an idea without losing it.", "systemFeedback": "Editor shows local autosave truth without evaluating prose.", "risk": "Keyboard or timer pressure distracts.", "recovery": "Scrollable keyboard-safe canvas; no default countdown."},
+        {"stage": "Complete", "intent": "Know the work is safe and useful.", "systemFeedback": "One page is saved and completion links to Volume.", "risk": "Local save is mistaken for backup.", "recovery": "Copy says Saved on this iPhone; no cloud claim."}
+      ]
+    },
+    {
+      "id": "J2", "scenarioId": "SC3",
+      "stages": [
+        {"stage": "Failure", "intent": "Keep writing despite a problem.", "systemFeedback": "Retained draft and exact failing operation are named.", "risk": "Generic error implies text was lost.", "recovery": "Retry page save, copy/export text, or continue editing."},
+        {"stage": "Resume", "intent": "Return without duplication.", "systemFeedback": "Stable draft ID restores the same content.", "risk": "Repeated Save creates two pages.", "recovery": "Idempotent save uses one page ID and shows the existing result."}
+      ]
+    },
+    {
+      "id": "J3", "scenarioId": "SC6",
+      "stages": [
+        {"stage": "Return", "intent": "Write again without accounting for absence.", "systemFeedback": "Welcome back. Your pages are still here.", "risk": "Weekly marks resemble a broken streak.", "recovery": "Today prioritizes Start writing; Volume uses neutral counts and no missing-day warning."},
+        {"stage": "Continue", "intent": "Add another page.", "systemFeedback": "The same prompt/blank entry is available.", "risk": "A lapse modal creates friction.", "recovery": "No lapse modal or repair step exists."}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "F1", "scenarioId": "SC1", "name": "First page activation", "entryConditions": ["App installed", "No saved pages", "No reminder decision required"],
+      "nodes": [
+        {"id": "F1-N1", "type": "entry", "description": "Open Today in first-use state.", "next": ["F1-N2"], "screenId": "S1"},
+        {"id": "F1-N2", "type": "decision", "description": "Choose the available prompt or Blank page; Blank remains enabled while prompt loads or fails.", "next": ["F1-N3"], "screenId": "S1"},
+        {"id": "F1-N3", "type": "action", "description": "Enter prose in a new draft.", "next": ["F1-N4", "F1-N7"], "screenId": "S2"},
+        {"id": "F1-N4", "type": "system", "description": "Atomically autosave draft changes locally and expose saving/saved truth.", "next": ["F1-N5", "F1-N6"], "screenId": "S2"},
+        {"id": "F1-N5", "type": "action", "description": "Choose Save page; create or reuse one stable page ID.", "next": ["F1-N6", "F1-N8"], "screenId": "S2"},
+        {"id": "F1-N6", "type": "feedback", "description": "Show saved-page completion with excerpt, word count, and Saved on this iPhone status.", "next": ["F1-N9"], "screenId": "S2"},
+        {"id": "F1-N7", "type": "recovery", "description": "On exit with text, keep the autosaved draft or confirm discard; cancellation returns to editing.", "next": ["F1-N3", "F1-N9"], "screenId": "S2"},
+        {"id": "F1-N8", "type": "recovery", "description": "On page-save failure, retain text and offer Retry, Continue editing, and system export/copy.", "next": ["F1-N5", "F1-N3", "F1-N9"], "screenId": "S2"},
+        {"id": "F1-N9", "type": "completion", "description": "Open the saved page in Volume or return to Today with one page present.", "next": [], "screenId": "S3"}
+      ],
+      "completion": "Exactly one local page exists, appears in Volume, and remains readable after relaunch.",
+      "interruption": "Every text change is associated with a stable draft ID; relaunch restores it. Save is idempotent and never creates a second page for the same pending operation.",
+      "requirementIds": ["R1", "R2", "R3", "R5", "R6", "R9", "R10"]
+    },
+    {
+      "id": "F2", "scenarioId": "SC2", "name": "Resume or start writing", "entryConditions": ["App relaunch or Today selected"],
+      "nodes": [
+        {"id": "F2-N1", "type": "entry", "description": "Open Today and inspect for an unfinished draft.", "next": ["F2-N2"], "screenId": "S1"},
+        {"id": "F2-N2", "type": "decision", "description": "If a draft exists, offer Resume and Start fresh; otherwise offer prompt and Blank page.", "next": ["F2-N3", "F2-N4"], "screenId": "S1"},
+        {"id": "F2-N3", "type": "action", "description": "Resume the same retained draft.", "next": ["F2-N5"], "screenId": "S2"},
+        {"id": "F2-N4", "type": "action", "description": "Start fresh; preserve the prior draft until explicit discard or later resolution.", "next": ["F2-N5"], "screenId": "S2"},
+        {"id": "F2-N5", "type": "completion", "description": "Continue through the same autosave and save contract as F1.", "next": [], "screenId": "S2"}
+      ],
+      "completion": "The intended draft is open without overwritten or duplicate content.",
+      "interruption": "Scene restoration returns to the same draft when possible; otherwise Today offers an explicit Resume action.",
+      "requirementIds": ["R1", "R2", "R4", "R9"]
+    },
+    {
+      "id": "F3", "scenarioId": "SC3", "name": "Offline and persistence recovery", "entryConditions": ["Connectivity unavailable or a local persistence/index operation fails"],
+      "nodes": [
+        {"id": "F3-N1", "type": "entry", "description": "Today or Editor detects unavailable prompt/network or failed persistence.", "next": ["F3-N2", "F3-N3"], "screenId": "S1"},
+        {"id": "F3-N2", "type": "action", "description": "Choose Blank page and continue fully local writing.", "next": ["F3-N4"], "screenId": "S2"},
+        {"id": "F3-N3", "type": "feedback", "description": "Name whether draft save, page save, or volume index failed and what remains safe.", "next": ["F3-N4", "F3-N5"], "screenId": "S2"},
+        {"id": "F3-N4", "type": "recovery", "description": "Retry the failed local operation using the same draft/page identity.", "next": ["F3-N6", "F3-N3"], "screenId": "S2"},
+        {"id": "F3-N5", "type": "recovery", "description": "Continue editing or explicitly export/copy retained prose through the system sheet.", "next": ["F3-N4", "F3-N6"], "screenId": "S2"},
+        {"id": "F3-N6", "type": "completion", "description": "Text is retained locally or under explicit user control, and the UI reports the actual page/index state.", "next": [], "screenId": "S2"}
+      ],
+      "completion": "No text is silently discarded and a usable next action remains.",
+      "interruption": "Retained draft state is persisted before any external share handoff; cancellation returns to the same recovery context.",
+      "requirementIds": ["R2", "R3", "R5", "R6", "R9"]
+    },
+    {
+      "id": "F4", "scenarioId": "SC4", "name": "Read, edit, export, or delete a page", "entryConditions": ["At least one local page or a valid page deep link"],
+      "nodes": [
+        {"id": "F4-N1", "type": "entry", "description": "Open Volume; load local index while preserving cached rows when available.", "next": ["F4-N2", "F4-N8"], "screenId": "S3"},
+        {"id": "F4-N2", "type": "action", "description": "Open a page by stable page ID.", "next": ["F4-N3"], "screenId": "S4"},
+        {"id": "F4-N3", "type": "decision", "description": "Choose Edit, Export, Delete, or Back.", "next": ["F4-N4", "F4-N5", "F4-N6", "F4-N9"], "screenId": "S4"},
+        {"id": "F4-N4", "type": "action", "description": "Edit through the editor and save back to the same page ID.", "next": ["F4-N9"], "screenId": "S2"},
+        {"id": "F4-N5", "type": "system", "description": "Open system share/export only after explicit action; cancel returns unchanged.", "next": ["F4-N9"], "screenId": "S4"},
+        {"id": "F4-N6", "type": "decision", "description": "Show irreversible delete consequence and require confirmation.", "next": ["F4-N7", "F4-N3"], "screenId": "S4"},
+        {"id": "F4-N7", "type": "system", "description": "Delete the page, update the volume, and announce completion; failure leaves the page present.", "next": ["F4-N9", "F4-N3"], "screenId": "S3"},
+        {"id": "F4-N8", "type": "recovery", "description": "If indexing fails, show cached/source pages when possible and offer Rebuild index without implying page loss.", "next": ["F4-N1", "F4-N9"], "screenId": "S3"},
+        {"id": "F4-N9", "type": "completion", "description": "Return to Page Detail or Volume with accurate local state.", "next": [], "screenId": "S3"}
+      ],
+      "completion": "The selected management action completes or cancels without unintended content change.",
+      "interruption": "Page identity and unsaved edits restore; external share cancellation and system termination do not change the local page.",
+      "requirementIds": ["R3", "R5", "R8", "R9", "R10", "R11"]
+    },
+    {
+      "id": "F5", "scenarioId": "SC5", "name": "Optional reminder setup and recovery", "entryConditions": ["First page saved or Settings opened"],
+      "nodes": [
+        {"id": "F5-N1", "type": "entry", "description": "Offer reminder setup after completion or show current status in Settings.", "next": ["F5-N2", "F5-N7"], "screenId": "S5"},
+        {"id": "F5-N2", "type": "decision", "description": "Writer chooses Not now or Continue after contextual privacy-safe explanation.", "next": ["F5-N3", "F5-N7"], "screenId": "S5"},
+        {"id": "F5-N3", "type": "system", "description": "Request iOS notification authorization only after Continue.", "next": ["F5-N4", "F5-N5"], "screenId": "S5"},
+        {"id": "F5-N4", "type": "action", "description": "If allowed, choose a reminder time and schedule privacy-safe copy.", "next": ["F5-N7"], "screenId": "S5"},
+        {"id": "F5-N5", "type": "feedback", "description": "If denied, state that writing still works and offer Open Settings.", "next": ["F5-N6", "F5-N7"], "screenId": "S5"},
+        {"id": "F5-N6", "type": "system", "description": "Open system Settings; on return, re-read permission without assuming change.", "next": ["F5-N4", "F5-N5"], "screenId": "S5"},
+        {"id": "F5-N7", "type": "completion", "description": "Return to Today or Settings with actual reminder status; core writing remains available.", "next": [], "screenId": "S1"}
+      ],
+      "completion": "Reminder status and scheduled time match system truth, or the user safely declines.",
+      "interruption": "No permission prompt repeats automatically; settings return refreshes status and preserves the intended time only when authorization allows it.",
+      "requirementIds": ["R1", "R5", "R7", "R9", "R10"]
+    },
+    {
+      "id": "F6", "scenarioId": "SC6", "name": "Lapse-safe return", "entryConditions": ["One or more missed calendar days", "Prior pages may exist"],
+      "nodes": [
+        {"id": "F6-N1", "type": "entry", "description": "Open Today without a lapse gate or repair prompt.", "next": ["F6-N2"], "screenId": "S1"},
+        {"id": "F6-N2", "type": "feedback", "description": "Show Welcome back and preserve prior page count; rhythm uses neutral activity marks only.", "next": ["F6-N3", "F6-N4"], "screenId": "S1"},
+        {"id": "F6-N3", "type": "action", "description": "Start or resume writing through the normal entry.", "next": ["F6-N5"], "screenId": "S2"},
+        {"id": "F6-N4", "type": "action", "description": "Open Volume to reread prior pages without reduced access.", "next": ["F6-N5"], "screenId": "S3"},
+        {"id": "F6-N5", "type": "completion", "description": "Writer resumes authorship without debt, deadline, or lost progress.", "next": [], "screenId": "S1"}
+      ],
+      "completion": "A new or prior page is reachable with no punitive lapse treatment.",
+      "interruption": "Normal draft and navigation restoration rules apply; absence length does not alter content ownership or access.",
+      "requirementIds": ["R1", "R4", "R11"]
+    }
+  ],
+  "informationArchitecture": {
+    "model": "Two persistent destinations—Today and Volume—with hierarchical Page Detail and focused Editor/Reminder tasks. Settings is reached from Today rather than occupying a third tab in the MVP.",
+    "destinations": [
+      {"name": "Today", "screenId": "S1", "goal": "Start or resume a page."},
+      {"name": "Volume", "screenId": "S3", "goal": "Browse accumulated writing and neutral history."}
+    ],
+    "focusedTasks": [
+      {"name": "Write or edit", "screenId": "S2", "cancel": "Empty draft exits directly; non-empty draft offers Keep draft or Discard."},
+      {"name": "Reminder setup", "screenId": "S5", "cancel": "Not now exits without prompting the system."}
+    ],
+    "overlays": ["Saved-page completion sheet", "Discard-draft confirmation", "Delete-page confirmation", "Transient save/index status banner"],
+    "systemHandoffs": ["iOS notification authorization", "iOS Settings", "System share/export sheet", "Software/hardware keyboard"],
+    "deepLinks": [
+      {"source": "Reminder", "valid": "Open S1 Today or the explicitly retained draft if it still exists.", "invalid": "Open S1 with neutral copy; never show an error wall."},
+      {"source": "Internal page link", "valid": "Open S4 by stable page ID.", "invalid": "Open S3 and explain that the page is no longer available."}
+    ],
+    "statePreservation": ["Each tab preserves scroll/navigation state.", "S2 persists a stable draft/page ID and local text before interruption.", "Settings handoff returns to S5 and refreshes permission truth.", "Predictable Back returns from S4 to the prior Volume context and from focused tasks to their entry context."]
+  },
+  "screens": [
+    {
+      "id": "S1", "name": "Today", "responsibility": "Answer what the writer can continue or begin now without setup or lapse debt.",
+      "requirementIds": ["R1", "R2", "R4", "R6", "R7", "R9", "R10", "R11"], "flowIds": ["F1", "F2", "F3", "F5", "F6"],
+      "entryPoints": ["App launch", "Today tab", "Valid or stale reminder deep link", "Return from completion/settings"],
+      "primaryAction": "Resume retained draft, choose the prompt, or choose Blank page according to current state.",
+      "secondaryActions": ["Open Volume", "Open Settings", "Dismiss optional reminder invitation"],
+      "objectIds": ["O1", "O3", "O4", "O5"],
+      "stateIds": ["ST1", "ST2", "ST3", "ST4", "ST8", "ST17", "ST18", "ST19", "ST20", "ST23"],
+      "exits": ["S2 Editor", "S3 Volume", "S5 Reminder & Settings"],
+      "platformNotes": "iOS uses tab/navigation semantics and restores Today state. Future Android uses native destination/back restoration without changing lapse-safe outcomes."
+    },
+    {
+      "id": "S2", "name": "Editor", "responsibility": "Let the writer create or revise one draft/page while understanding local persistence and safe exits.",
+      "requirementIds": ["R1", "R2", "R3", "R5", "R6", "R8", "R9", "R10"], "flowIds": ["F1", "F2", "F3", "F4", "F6"],
+      "entryPoints": ["Prompt or Blank page from S1", "Resume draft from S1", "Edit from S4"],
+      "primaryAction": "Save page or save changes.",
+      "secondaryActions": ["Close", "Keep draft", "Discard after confirmation", "Show optional time guidance", "Export/copy retained text after failure"],
+      "objectIds": ["O1", "O2", "O4"],
+      "stateIds": ["ST5", "ST6", "ST7", "ST8", "ST9", "ST10", "ST11", "ST21", "ST23"],
+      "exits": ["S1 Today", "S3 Volume", "S4 Page Detail", "System share/export sheet"],
+      "platformNotes": "iOS uses a focused full-screen editor, interactive-dismiss protection for non-empty drafts, keyboard-safe scrolling, scene restoration, and VoiceOver announcements. Future Android uses predictive Back confirmation and process-restored drafts."
+    },
+    {
+      "id": "S3", "name": "Volume", "responsibility": "Show which local pages exist and provide a stable path to read them without turning frequency into a streak.",
+      "requirementIds": ["R3", "R4", "R5", "R6", "R8", "R9", "R10", "R11"], "flowIds": ["F1", "F4", "F6"],
+      "entryPoints": ["Volume tab", "Saved-page completion", "Return after edit/delete", "Fallback for an invalid page link"],
+      "primaryAction": "Open a saved page; in empty state, start writing.",
+      "secondaryActions": ["Retry or rebuild index", "Return to Today"],
+      "objectIds": ["O2", "O3"],
+      "stateIds": ["ST12", "ST13", "ST14", "ST15", "ST16", "ST17", "ST22", "ST23"],
+      "exits": ["S4 Page Detail", "S1 Today", "S2 Editor"],
+      "platformNotes": "iOS preserves scroll position in the Volume tab and supports native content-size changes. Android later preserves list position across process recreation and predictive Back."
+    },
+    {
+      "id": "S4", "name": "Page Detail", "responsibility": "Let the writer read one saved page and deliberately choose edit, export, or deletion.",
+      "requirementIds": ["R3", "R5", "R8", "R9", "R10"], "flowIds": ["F4"],
+      "entryPoints": ["Page row from S3", "Valid internal deep link", "Saved-page completion"],
+      "primaryAction": "Read the complete page.",
+      "secondaryActions": ["Edit", "Export", "Delete", "Back to prior Volume context"],
+      "objectIds": ["O2"],
+      "stateIds": ["ST14", "ST21", "ST22", "ST23"],
+      "exits": ["S2 Editor", "S3 Volume", "System share/export sheet"],
+      "platformNotes": "iOS uses navigation-stack detail and a confirmation alert or action sheet for delete. Android later uses native top app bar, predictive Back, and platform share sheet."
+    },
+    {
+      "id": "S5", "name": "Reminder & Settings", "responsibility": "Explain and reflect actual reminder, privacy, storage, accessibility, and export-related preferences without gating writing.",
+      "requirementIds": ["R5", "R7", "R9", "R10"], "flowIds": ["F5"],
+      "entryPoints": ["Optional invitation after first save", "Settings control on S1", "Return from iOS Settings"],
+      "primaryAction": "Enable, schedule, change, or disable the optional reminder according to actual permission state.",
+      "secondaryActions": ["Not now", "Open system Settings", "Read local-storage explanation", "Close"],
+      "objectIds": ["O5"],
+      "stateIds": ["ST18", "ST19", "ST20", "ST23"],
+      "exits": ["S1 Today", "iOS notification prompt", "iOS Settings"],
+      "platformNotes": "iOS requests notification permission contextually and refreshes status on return. Android later maps to runtime permission/channel settings and does not assume the same system screens."
+    }
+  ],
+  "stateMatrix": [
+    {"id": "ST1", "name": "First use and empty volume", "scope": "Today", "trigger": "No page and no retained draft exists.", "meaning": "The writer can start immediately.", "availableActions": ["Choose prompt", "Choose Blank page"], "recovery": "Blank page remains available even if prompt loading fails.", "ownerIds": ["S1"], "requirementIds": ["R1", "R3"]},
+    {"id": "ST2", "name": "Prompt loading", "scope": "Today prompt region", "trigger": "Prompt source has not resolved.", "meaning": "Optional inspiration is loading; writing is ready.", "availableActions": ["Choose Blank page"], "recovery": "Replace only the prompt region when available or failed; do not block Today.", "ownerIds": ["S1"], "requirementIds": ["R1", "R6"]},
+    {"id": "ST3", "name": "Prompt unavailable", "scope": "Today prompt region", "trigger": "Bundled/cached prompt cannot resolve.", "meaning": "Optional inspiration is unavailable, not the editor.", "availableActions": ["Choose Blank page", "Retry prompt"], "recovery": "Retry affects only the prompt region.", "ownerIds": ["S1"], "requirementIds": ["R1", "R6"]},
+    {"id": "ST4", "name": "Prompt available", "scope": "Today", "trigger": "A bundled or cached prompt is ready.", "meaning": "One optional starting point is available.", "availableActions": ["Use prompt", "Choose Blank page"], "recovery": "Selection can be cleared in the editor without losing typed text.", "ownerIds": ["S1"], "requirementIds": ["R1"]},
+    {"id": "ST5", "name": "Empty editor", "scope": "Editor", "trigger": "A new draft opens before text entry.", "meaning": "The page is ready and Save is not yet meaningful.", "availableActions": ["Type", "Close"], "recovery": "Closing an empty draft returns directly to the prior screen.", "ownerIds": ["S2"], "requirementIds": ["R1", "R9"]},
+    {"id": "ST6", "name": "Active draft autosaving", "scope": "Editor", "trigger": "Text changed and local write is pending.", "meaning": "The latest edit is being stored on this device.", "availableActions": ["Continue writing", "Wait", "Close with retained draft"], "recovery": "Failure changes to ST10 without clearing the canvas.", "ownerIds": ["S2"], "requirementIds": ["R2", "R5"]},
+    {"id": "ST7", "name": "Draft locally autosaved", "scope": "Editor", "trigger": "Atomic local draft write succeeds.", "meaning": "Current text is retained on this device but is not yet a saved page or cloud backup.", "availableActions": ["Continue writing", "Save page", "Close and keep draft"], "recovery": "Relaunch restores the same draft ID.", "ownerIds": ["S2"], "requirementIds": ["R2", "R5"]},
+    {"id": "ST8", "name": "Interrupted draft available", "scope": "Today and Editor", "trigger": "A non-empty retained draft exists on launch or task return.", "meaning": "Previous text is still on this device.", "availableActions": ["Resume", "Start fresh while keeping prior draft", "Review then discard"], "recovery": "Never overwrite the retained draft implicitly.", "ownerIds": ["S1", "S2"], "requirementIds": ["R2", "R4"]},
+    {"id": "ST9", "name": "Offline writing", "scope": "Editor", "trigger": "Network is unavailable.", "meaning": "Writing and local save still work; optional network-backed content may not.", "availableActions": ["Write", "Save locally", "Browse local pages"], "recovery": "No connectivity retry is required for the core loop.", "ownerIds": ["S2"], "requirementIds": ["R3", "R6"]},
+    {"id": "ST10", "name": "Save or index failure with retained text", "scope": "Editor", "trigger": "Draft write, page creation, or volume indexing fails.", "meaning": "The exact failed operation is named; visible text remains in the canvas and retained state is reported truthfully.", "availableActions": ["Retry", "Continue editing", "Copy or export text", "Open Volume when safe"], "recovery": "Retry reuses stable IDs; success produces one page and index recovery never fabricates page loss.", "ownerIds": ["S2"], "requirementIds": ["R2", "R3", "R5", "R6"]},
+    {"id": "ST11", "name": "Page saved completion", "scope": "Editor completion sheet", "trigger": "Atomic page save succeeds.", "meaning": "Exactly one page was added or updated locally.", "availableActions": ["Open Volume", "Done", "Optional reminder setup after first page"], "recovery": "If the sheet is interrupted, the saved page remains authoritative and appears in Volume.", "ownerIds": ["S2"], "requirementIds": ["R3", "R5"]},
+    {"id": "ST12", "name": "Empty volume", "scope": "Volume", "trigger": "No saved pages exist.", "meaning": "The archive is empty, not broken.", "availableActions": ["Start writing"], "recovery": "First saved page replaces the empty state.", "ownerIds": ["S3"], "requirementIds": ["R1", "R3"]},
+    {"id": "ST13", "name": "Volume initial loading", "scope": "Volume", "trigger": "Local index is opening and no usable snapshot is ready.", "meaning": "Existing local pages are being read.", "availableActions": ["Wait", "Return to Today"], "recovery": "Timeout becomes ST16 with truthful recovery rather than an indefinite spinner.", "ownerIds": ["S3"], "requirementIds": ["R6", "R9"]},
+    {"id": "ST14", "name": "Volume populated", "scope": "Volume and Page Detail", "trigger": "One or more local pages are readable.", "meaning": "These pages exist on this device.", "availableActions": ["Open page", "Read", "Edit", "Export", "Delete intentionally"], "recovery": "A missing target returns to Volume with an availability explanation.", "ownerIds": ["S3", "S4"], "requirementIds": ["R3", "R5", "R8", "R11"]},
+    {"id": "ST15", "name": "Volume background reindexing", "scope": "Volume", "trigger": "A page mutation requires an index refresh while cached rows exist.", "meaning": "Visible pages remain usable while the local index catches up.", "availableActions": ["Open visible pages", "Continue browsing"], "recovery": "Failure becomes ST16 without blanking confirmed pages.", "ownerIds": ["S3"], "requirementIds": ["R3", "R6"]},
+    {"id": "ST16", "name": "Index failed with source pages retained", "scope": "Volume", "trigger": "Initial load or background indexing fails.", "meaning": "The list may be incomplete, but the app does not claim that source pages were deleted.", "availableActions": ["Retry", "Rebuild index", "Open verified cached page", "Return to Today"], "recovery": "Rebuild derives the list from stable local page records and announces the result.", "ownerIds": ["S3"], "requirementIds": ["R5", "R6", "R8"]},
+    {"id": "ST17", "name": "Lapse-safe return", "scope": "Today and Volume", "trigger": "At least one calendar day passed without a saved page.", "meaning": "Nothing was lost and no repair is owed.", "availableActions": ["Start or resume writing", "Open prior pages"], "recovery": "No lapse modal, countdown, deficit, or disabled content exists.", "ownerIds": ["S1", "S3"], "requirementIds": ["R4", "R11"]},
+    {"id": "ST18", "name": "Notification not requested or disabled", "scope": "Today and Reminder Settings", "trigger": "No authorization request occurred, the writer chose Not now, or reminders are off.", "meaning": "Writing works normally without reminders.", "availableActions": ["Continue writing", "Learn about reminders", "Enable later"], "recovery": "Contextual setup remains user-initiated and never repeats automatically.", "ownerIds": ["S1", "S5"], "requirementIds": ["R1", "R7"]},
+    {"id": "ST19", "name": "Notification allowed and scheduled", "scope": "Today and Reminder Settings", "trigger": "System authorization is allowed and a time is scheduled.", "meaning": "A privacy-safe reminder is active at the displayed local time.", "availableActions": ["Change time", "Disable"], "recovery": "On app foreground, refresh system status and show divergence explicitly.", "ownerIds": ["S1", "S5"], "requirementIds": ["R7", "R10"]},
+    {"id": "ST20", "name": "Notification denied", "scope": "Today and Reminder Settings", "trigger": "System authorization is denied or restricted.", "meaning": "Reminders are unavailable; writing is unaffected.", "availableActions": ["Open Settings", "Continue without reminders"], "recovery": "Return from Settings rechecks actual status and never assumes permission changed.", "ownerIds": ["S1", "S5"], "requirementIds": ["R7", "R10"]},
+    {"id": "ST21", "name": "Discard or delete confirmation", "scope": "Editor and Page Detail", "trigger": "Writer asks to discard a retained draft or delete a page.", "meaning": "The named content will be removed and is not recoverable under AS3.", "availableActions": ["Cancel", "Discard draft", "Delete page"], "recovery": "Cancel returns focus to the initiating control; failure leaves content present and reports it.", "ownerIds": ["S2", "S4"], "requirementIds": ["R2", "R5", "R8", "R9"]},
+    {"id": "ST22", "name": "Page deletion completed or failed", "scope": "Volume and Page Detail", "trigger": "Confirmed delete finishes or fails.", "meaning": "Success removes the exact page; failure states that the page still exists.", "availableActions": ["Continue in Volume", "Retry failed deletion", "Cancel"], "recovery": "Index refresh uses the page record as authority; no false success toast.", "ownerIds": ["S3", "S4"], "requirementIds": ["R5", "R8"]},
+    {"id": "ST23", "name": "Accessibility and keyboard pressure", "scope": "All screens", "trigger": "Large Dynamic Type, VoiceOver, Reduce Motion, localization expansion, or visible keyboard changes available space.", "meaning": "All core meaning and actions remain reachable without relying on color, motion, or clipped text.", "availableActions": ["Scroll", "Use assistive actions", "Dismiss keyboard without losing draft", "Complete primary task"], "recovery": "Reflow content, preserve focus, announce status changes, and keep targets at least 44 pt on iOS.", "ownerIds": ["S1", "S2", "S3", "S4", "S5"], "requirementIds": ["R9", "R10"]}
+  ],
+  "permissions": [
+    {"permission": "notifications", "required": false, "prePrompt": "After first saved page or from Settings, explain that reminders can be private, optional, and changed later.", "systemTrigger": "Only after the writer chooses Continue in S5.", "denial": "Show ST20 and preserve the full writing loop.", "settingsRecovery": "Open iOS Settings, then re-read authorization on return without claiming success prematurely.", "requirementIds": ["R7", "R10"]}
+  ],
+  "deviceSurfaces": [
+    {"surface": "notification", "activation": "Explicit user opt-in and chosen local time after authorization.", "freshness": "Recompute next schedule after time-zone or daylight-saving changes; avoid a misleading persistent badge.", "privacy": "Default preview says 'A page can start with one line' and contains no prose, title, prompt answer, page count, or lapse claim.", "tapDestination": "S1 Today or the same retained draft when its stable ID is still valid.", "fallback": "App icon and Today provide the full writing loop.", "unsupported": "No reminder appears; Settings states actual system status.", "requirementIds": ["R5", "R7", "R10"]},
+    {"surface": "system share/export", "activation": "Explicit Export action from S4 or retained-text recovery in S2.", "freshness": "Export snapshot is generated from the visible selected page or retained draft at invocation.", "privacy": "No recipient or destination is preselected; the system sheet controls disclosure.", "tapDestination": "Return to the same page or recovery context after completion or cancellation.", "fallback": "Local content remains unchanged if sharing is unavailable or canceled.", "unsupported": "Offer Copy text only when the platform safely provides it; otherwise preserve local content.", "requirementIds": ["R5", "R6", "R8", "R10"]}
+  ],
+  "platformDifferences": [
+    {"area": "navigation and back", "ios": "Tab destinations retain NavigationStack state; interactive dismissal is blocked or confirmed for non-empty drafts.", "android": "Future implementation uses native navigation with predictive Back preview and process-restored draft state.", "outcomeParity": "Back never silently discards text and returns to the prior logical context.", "requirementIds": ["R2", "R10"]},
+    {"area": "notifications and settings", "ios": "Use UNUserNotificationCenter authorization and the app-specific Settings URL; refresh status on foreground.", "android": "Future implementation handles runtime notification permission where applicable plus notification-channel/app settings.", "outcomeParity": "Permission remains optional, truthful, private, and recoverable after denial.", "requirementIds": ["R7", "R10"]},
+    {"area": "accessibility and targets", "ios": "Dynamic Type, VoiceOver custom actions/order, Reduce Motion, safe areas, and 44 pt default targets.", "android": "Future implementation uses scalable text, TalkBack traversal/actions, reduced animation, edge-to-edge insets, and 48 dp targets.", "outcomeParity": "All writing, status, recovery, and management actions remain understandable and reachable.", "requirementIds": ["R9", "R10"]},
+    {"area": "restoration and persistence", "ios": "Persist stable draft/page IDs and restore scene/task state after termination or Settings/share handoff.", "android": "Future implementation survives activity/process recreation and avoids relying only on in-memory view state.", "outcomeParity": "The latest confirmed local text and object identity return without duplication.", "requirementIds": ["R2", "R3", "R5", "R10"]}
+  ],
+  "traceability": [
+    {"requirementId": "R1", "scenarioIds": ["SC1", "SC2", "SC5", "SC6"], "flowIds": ["F1", "F2", "F5", "F6"], "screenIds": ["S1", "S2"], "stateIds": ["ST1", "ST2", "ST3", "ST4", "ST5", "ST12", "ST18"], "acceptanceSignals": ["A new user reaches an editable canvas from prompt or Blank page in one decision and no account/reminder setup blocks entry."]},
+    {"requirementId": "R2", "scenarioIds": ["SC1", "SC2", "SC3"], "flowIds": ["F1", "F2", "F3"], "screenIds": ["S1", "S2"], "stateIds": ["ST6", "ST7", "ST8", "ST10", "ST21"], "acceptanceSignals": ["Terminate during editing, relaunch, resume the latest retained text, and retry Save without producing a duplicate page."]},
+    {"requirementId": "R3", "scenarioIds": ["SC1", "SC3", "SC4"], "flowIds": ["F1", "F3", "F4"], "screenIds": ["S2", "S3", "S4"], "stateIds": ["ST9", "ST10", "ST11", "ST12", "ST14", "ST15"], "acceptanceSignals": ["After Save, exactly one page appears in Volume, opens by stable ID, and still exists after relaunch."]},
+    {"requirementId": "R4", "scenarioIds": ["SC2", "SC6"], "flowIds": ["F2", "F6"], "screenIds": ["S1", "S3"], "stateIds": ["ST8", "ST17"], "acceptanceSignals": ["After a simulated seven-day lapse, no loss, deficit, repair, deadline, or reduced archive access appears."]},
+    {"requirementId": "R5", "scenarioIds": ["SC1", "SC3", "SC4", "SC5"], "flowIds": ["F1", "F3", "F4", "F5"], "screenIds": ["S2", "S3", "S4", "S5"], "stateIds": ["ST6", "ST7", "ST10", "ST11", "ST14", "ST16", "ST21", "ST22"], "acceptanceSignals": ["UI distinguishes autosaved draft, locally saved page, explicit export, and unavailable cloud backup; prose appears nowhere without explicit export."]},
+    {"requirementId": "R6", "scenarioIds": ["SC3", "SC4"], "flowIds": ["F3", "F4"], "screenIds": ["S1", "S2", "S3"], "stateIds": ["ST2", "ST3", "ST9", "ST10", "ST13", "ST15", "ST16"], "acceptanceSignals": ["Airplane mode and injected save/index failures leave blank writing, retained text, local browsing, retry, and truthful recovery available."]},
+    {"requirementId": "R7", "scenarioIds": ["SC5"], "flowIds": ["F5"], "screenIds": ["S1", "S5"], "stateIds": ["ST18", "ST19", "ST20"], "acceptanceSignals": ["Choosing Not now or denying notifications never blocks writing; Settings recovery reflects actual system status and previews expose no prose."]},
+    {"requirementId": "R8", "scenarioIds": ["SC4"], "flowIds": ["F4"], "screenIds": ["S2", "S3", "S4"], "stateIds": ["ST14", "ST16", "ST21", "ST22"], "acceptanceSignals": ["A page can be read, edited under the same ID, exported only by explicit action, and deleted only after named confirmation; failed deletion leaves it present."]},
+    {"requirementId": "R9", "scenarioIds": ["SC1", "SC2", "SC3", "SC4", "SC5"], "flowIds": ["F1", "F2", "F3", "F4", "F5"], "screenIds": ["S1", "S2", "S3", "S4", "S5"], "stateIds": ["ST5", "ST6", "ST10", "ST13", "ST20", "ST21", "ST23"], "acceptanceSignals": ["At supported large text sizes and with VoiceOver/Reduce Motion, all core controls, status meaning, confirmations, and recovery actions remain reachable and understandable."]},
+    {"requirementId": "R10", "scenarioIds": ["SC1", "SC4", "SC5"], "flowIds": ["F1", "F4", "F5"], "screenIds": ["S1", "S2", "S3", "S4", "S5"], "stateIds": ["ST19", "ST20", "ST23"], "acceptanceSignals": ["iOS navigation, settings return, share cancellation, safe areas, restoration, targets, and assistive behavior pass device testing; Android behavior remains a documented future contract, not a parity claim."]}
+  ],
+  "openQuestions": [
+    "Does prototype research support no visible countdown as the default, or should optional elapsed time be promoted?",
+    "Does local-only durability block beta after users review the exact 'Saved on this iPhone' language?",
+    "Can engineering implement a reliable delete undo window without retaining content contrary to user expectations?",
+    "Does the neutral weekly rhythm create guilt or streak interpretation after a simulated lapse?",
+    "Which prompt source is reliable and private enough for offline-first use without adding remote-content dependency?"
+  ],
+  "confidence": "medium"
+}

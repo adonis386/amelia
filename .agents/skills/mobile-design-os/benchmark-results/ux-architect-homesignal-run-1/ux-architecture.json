@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "HomeSignal",
+    "mode": "create",
+    "platform": "cross-platform",
+    "generatedAt": "2026-08-05"
+  },
+  "sourceBrief": {
+    "path": "benchmark-results/product-brief-homesignal-run-1/product-brief.json",
+    "schemaVersion": "0.1.0"
+  },
+  "requirements": [
+    {"id": "R1", "statement": "Two mutually consenting adults can invite and accept without mandatory contacts access.", "priority": "must", "sourcePath": "scope.mvpCapabilities[0]", "kind": "trust"},
+    {"id": "R2", "statement": "A participant can send one of three labeled statuses to selected recipients with an explicit expiry.", "priority": "must", "sourcePath": "scope.mvpCapabilities[1]", "kind": "functional"},
+    {"id": "R3", "statement": "Per-recipient sending, delivered, partial, failed, retrying, withdrawn, superseded, and expired truth is recoverable.", "priority": "must", "sourcePath": "scope.mvpCapabilities[2]", "kind": "recovery"},
+    {"id": "R4", "statement": "Home and the in-app inbox remain the canonical complete path when system surfaces are absent or denied.", "priority": "must", "sourcePath": "scope.mvpCapabilities[3]", "kind": "functional"},
+    {"id": "R5", "statement": "Recipients can explicitly acknowledge, call through the system dialer, or send a status back.", "priority": "must", "sourcePath": "scope.mvpCapabilities[4]", "kind": "functional"},
+    {"id": "R6", "statement": "Notifications and widgets are optional and expose current, refresh-pending, stale, expired, denied, and unsupported states.", "priority": "must", "sourcePath": "scope.mvpCapabilities[5]", "kind": "platform"},
+    {"id": "R7", "statement": "Each participant controls visibility, mute, block, remove, leave, and unavailable relationship states.", "priority": "must", "sourcePath": "scope.mvpCapabilities[6]", "kind": "trust"},
+    {"id": "R8", "statement": "Recent history is retention-controlled and supports record, data, and account deletion paths.", "priority": "must", "sourcePath": "scope.mvpCapabilities[7]", "kind": "trust"},
+    {"id": "R9", "statement": "Core tasks support text scaling, screen readers, non-color meaning, reduced motion, one hand, and adequate targets.", "priority": "must", "sourcePath": "scope.mvpCapabilities[8]", "kind": "accessibility"},
+    {"id": "R10", "statement": "The product never implies emergency monitoring, location tracking, guaranteed delivery, or proof of safety.", "priority": "must", "sourcePath": "scope.nonGoals[0]", "kind": "constraint"},
+    {"id": "R11", "statement": "iOS and Android preserve outcome parity while using platform-specific widgets, permissions, navigation, and recovery.", "priority": "must", "sourcePath": "constraints[3]", "kind": "platform"},
+    {"id": "R12", "statement": "Relationship-sensitive status data and optional context are minimized on casually visible system surfaces.", "priority": "must", "sourcePath": "constraints[0]", "kind": "trust"}
+  ],
+  "assumptions": [
+    {"id": "AS1", "statement": "One participant role is sufficient for v0.1; there is no family administrator.", "source": "Derived from mutual-consent principle", "validation": "Test invite, block, leave, and deletion authority with both generations."},
+    {"id": "AS2", "statement": "A link or short code can bind an invitation to an authenticated identity without address-book access.", "source": "Upstream product assumption", "validation": "Identity and abuse-prevention technical spike."},
+    {"id": "AS3", "statement": "The app can expose delivered-to-service and seen/acknowledged as separate technically provable events.", "source": "Upstream open decision", "validation": "Backend delivery-semantics spike before detailed prototype."},
+    {"id": "AS4", "statement": "Default expiry remains undecided; flows require a visible choice or safe product default later.", "source": "Upstream blocking question", "validation": "Comprehension testing of candidate defaults."}
+  ],
+  "actors": [
+    {"id": "A1", "name": "Circle participant", "goal": "Share and understand a recent family status while retaining equal control.", "authority": "Can manage own profile, invitations, recipients, status, acknowledgements, visibility, blocks, membership, and data; cannot configure or monitor another adult."},
+    {"id": "A2", "name": "Operating system", "goal": "Broker permissions, notifications, widgets, deep links, settings, and dialer handoff.", "authority": "May delay, deny, resize, suppress, or terminate system surfaces; cannot be treated as proof of product delivery."},
+    {"id": "A3", "name": "HomeSignal service", "goal": "Maintain consent, status, recipient delivery, acknowledgement, expiry, and deletion truth.", "authority": "Can report only technically confirmed states and cannot infer safety from inactivity."}
+  ],
+  "objects": [
+    {
+      "id": "O1", "name": "Invitation", "owner": "Inviter until accepted; both parties control their participation",
+      "lifecycleStates": ["draft", "sent", "opened", "accepted", "expired", "declined", "canceled", "invalid"],
+      "transitions": [
+        {"from": "draft", "to": "sent", "trigger": "inviter shares link/code"},
+        {"from": "sent", "to": "opened", "trigger": "recipient opens valid invitation"},
+        {"from": "opened", "to": "accepted", "trigger": "recipient confirms identity and consent"},
+        {"from": "sent", "to": "expired", "trigger": "expiry reached"},
+        {"from": "opened", "to": "declined", "trigger": "recipient declines"},
+        {"from": "sent", "to": "canceled", "trigger": "inviter cancels"}
+      ]
+    },
+    {
+      "id": "O2", "name": "Circle membership", "owner": "Each participant owns their participation and per-person controls",
+      "lifecycleStates": ["active", "muted", "blocked", "removed", "left", "account-unavailable"],
+      "transitions": [
+        {"from": "active", "to": "muted", "trigger": "participant mutes peer"},
+        {"from": "active", "to": "blocked", "trigger": "participant confirms block"},
+        {"from": "active", "to": "removed", "trigger": "participant confirms removal"},
+        {"from": "active", "to": "left", "trigger": "participant leaves circle"}
+      ]
+    },
+    {
+      "id": "O3", "name": "Status", "owner": "Sender controls recipients, expiry, withdrawal, and optional context",
+      "lifecycleStates": ["draft", "sending", "current", "partially-delivered", "failed", "withdrawn", "superseded", "expired"],
+      "transitions": [
+        {"from": "draft", "to": "sending", "trigger": "sender confirms"},
+        {"from": "sending", "to": "current", "trigger": "service accepts all recipient deliveries"},
+        {"from": "sending", "to": "partially-delivered", "trigger": "some recipient deliveries fail"},
+        {"from": "sending", "to": "failed", "trigger": "no recipient delivery succeeds"},
+        {"from": "current", "to": "superseded", "trigger": "newer status becomes current"},
+        {"from": "current", "to": "withdrawn", "trigger": "sender withdraws"},
+        {"from": "current", "to": "expired", "trigger": "expiry reached"}
+      ]
+    },
+    {
+      "id": "O4", "name": "Recipient delivery", "owner": "Service records one state per recipient",
+      "lifecycleStates": ["queued", "sending", "accepted-by-service", "failed", "retrying", "seen", "acknowledged"],
+      "transitions": [
+        {"from": "queued", "to": "sending", "trigger": "network attempt begins"},
+        {"from": "sending", "to": "accepted-by-service", "trigger": "service confirms persistence"},
+        {"from": "sending", "to": "failed", "trigger": "terminal attempt failure"},
+        {"from": "failed", "to": "retrying", "trigger": "sender retries"},
+        {"from": "accepted-by-service", "to": "seen", "trigger": "recipient opens status"},
+        {"from": "seen", "to": "acknowledged", "trigger": "recipient sends explicit response"}
+      ]
+    },
+    {
+      "id": "O5", "name": "Acknowledgement", "owner": "Responding participant",
+      "lifecycleStates": ["draft", "sent", "failed", "withdrawn"],
+      "transitions": [
+        {"from": "draft", "to": "sent", "trigger": "recipient confirms explicit response"},
+        {"from": "draft", "to": "failed", "trigger": "send fails"},
+        {"from": "sent", "to": "withdrawn", "trigger": "undo during allowed window"}
+      ]
+    },
+    {
+      "id": "O6", "name": "Widget configuration", "owner": "Participant and operating system",
+      "lifecycleStates": ["absent", "setup-started", "configured", "refresh-pending", "current", "stale", "expired", "unsupported"],
+      "transitions": [
+        {"from": "absent", "to": "setup-started", "trigger": "participant opens guided setup"},
+        {"from": "setup-started", "to": "configured", "trigger": "app detects widget"},
+        {"from": "configured", "to": "refresh-pending", "trigger": "new status is available"},
+        {"from": "refresh-pending", "to": "current", "trigger": "widget renders confirmed status"},
+        {"from": "current", "to": "stale", "trigger": "refresh expectation exceeded"},
+        {"from": "current", "to": "expired", "trigger": "status expiry reached"}
+      ]
+    },
+    {
+      "id": "O7", "name": "History record", "owner": "Visible participants subject to retention policy",
+      "lifecycleStates": ["retained", "scheduled-for-deletion", "deleted"],
+      "transitions": [
+        {"from": "retained", "to": "scheduled-for-deletion", "trigger": "retention or user deletion request"},
+        {"from": "scheduled-for-deletion", "to": "deleted", "trigger": "deletion completes"}
+      ]
+    }
+  ],
+  "scenarios": [
+    {"id": "SC1", "name": "Invite and complete first mutual check-in", "actorIds": ["A1", "A2", "A3"], "trigger": "A participant starts an empty account or opens an invitation", "outcome": "Both participants see and acknowledge one in-app test status", "priority": "critical", "requirementIds": ["R1", "R2", "R4", "R5", "R9", "R10"]},
+    {"id": "SC2", "name": "Send a routine status", "actorIds": ["A1", "A3"], "trigger": "A returning participant wants to check in", "outcome": "Selected recipients have truthful per-person delivery results", "priority": "critical", "requirementIds": ["R2", "R3", "R4", "R9", "R10"]},
+    {"id": "SC3", "name": "Receive and respond", "actorIds": ["A1", "A2", "A3"], "trigger": "A current status is available in app or through a deep link", "outcome": "Recipient understands freshness and acknowledges, calls, or responds", "priority": "critical", "requirementIds": ["R4", "R5", "R6", "R9", "R10", "R12"]},
+    {"id": "SC4", "name": "Recover from offline or partial delivery", "actorIds": ["A1", "A3"], "trigger": "Connectivity fails before or during send", "outcome": "Draft remains safe and the participant retries only failed recipients", "priority": "critical", "requirementIds": ["R3", "R4", "R9", "R10"]},
+    {"id": "SC5", "name": "Configure or recover a system surface", "actorIds": ["A1", "A2", "A3"], "trigger": "Participant opts into notifications or widget after activation", "outcome": "Surface is configured or an equivalent in-app fallback remains clear", "priority": "important", "requirementIds": ["R4", "R6", "R9", "R11", "R12"]},
+    {"id": "SC6", "name": "Control a relationship", "actorIds": ["A1", "A3"], "trigger": "Participant needs to mute, block, remove, or leave", "outcome": "Access changes are confirmed, enforced, and explained", "priority": "critical", "requirementIds": ["R7", "R9", "R10", "R12"]},
+    {"id": "SC7", "name": "Review retention and delete data", "actorIds": ["A1", "A3"], "trigger": "Participant reviews history or privacy settings", "outcome": "Selected history or account data is deleted with explicit scope", "priority": "important", "requirementIds": ["R8", "R9", "R12"]}
+  ],
+  "journeys": [
+    {
+      "id": "J1", "scenarioId": "SC1",
+      "stages": [
+        {"stage": "orient", "intent": "Understand the non-emergency purpose", "systemFeedback": "Plain boundary and privacy summary", "risk": "Assuming monitoring", "recovery": "Explain canonical in-app check-in"},
+        {"stage": "connect", "intent": "Invite or accept without address book", "systemFeedback": "Identity, inviter, expiry, and consent", "risk": "Wrong person or expired link", "recovery": "Decline, report, or request new link"},
+        {"stage": "activate", "intent": "Prove mutual value", "systemFeedback": "Test status, expiry, delivery, and acknowledgement", "risk": "Widget setup distracts from first value", "recovery": "Offer widget only after activation"}
+      ]
+    },
+    {
+      "id": "J2", "scenarioId": "SC2",
+      "stages": [
+        {"stage": "compose", "intent": "Send a clear check-in quickly", "systemFeedback": "Selected label, recipients, expiry", "risk": "Accidental audience", "recovery": "Confirmation and editable recipients"},
+        {"stage": "deliver", "intent": "Know what happened", "systemFeedback": "Per-recipient progress and result", "risk": "Partial success collapsed into success", "recovery": "Retry failed recipients only"},
+        {"stage": "return", "intent": "See acknowledgement without obligation", "systemFeedback": "Seen and explicit response remain distinct", "risk": "No response interpreted as danger", "recovery": "Non-emergency copy and call option"}
+      ]
+    },
+    {
+      "id": "J3", "scenarioId": "SC5",
+      "stages": [
+        {"stage": "opt in", "intent": "Add ambient visibility", "systemFeedback": "Purpose, privacy, and fallback before system action", "risk": "Permission feels mandatory", "recovery": "Skip and retain Home"},
+        {"stage": "verify", "intent": "Know setup worked", "systemFeedback": "Detected configuration and test status", "risk": "Platform refresh delay", "recovery": "Show refresh-pending and open-app path"},
+        {"stage": "age", "intent": "Understand whether content is current", "systemFeedback": "Timestamp, stale, and expired meaning", "risk": "Old okay state appears current", "recovery": "Replace with expired message and Home deep link"}
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "F1", "scenarioId": "SC1", "name": "Invitation and mutual activation",
+      "entryConditions": ["Participant has no active circle member or opens a valid deep link"],
+      "nodes": [
+        {"id": "F1-N1", "type": "entry", "description": "Open Start or invitation deep link", "next": ["F1-N2"], "screenId": "S1"},
+        {"id": "F1-N2", "type": "decision", "description": "Create invitation or inspect incoming invitation", "next": ["F1-N3", "F1-N4"], "screenId": "S2"},
+        {"id": "F1-N3", "type": "action", "description": "Share link/code; contacts remain optional", "next": ["F1-N5"], "screenId": "S2"},
+        {"id": "F1-N4", "type": "decision", "description": "Confirm identity, consent, and valid unexpired invitation", "next": ["F1-N5", "F1-N8"], "screenId": "S2"},
+        {"id": "F1-N5", "type": "feedback", "description": "Show active membership or pending invitation without blocking Home", "next": ["F1-N6"], "screenId": "S3"},
+        {"id": "F1-N6", "type": "action", "description": "Send labeled test status with expiry", "next": ["F1-N7"], "screenId": "S4"},
+        {"id": "F1-N7", "type": "completion", "description": "Recipient opens in app and sends explicit acknowledgement", "next": [], "screenId": "S6"},
+        {"id": "F1-N8", "type": "recovery", "description": "Explain expired, invalid, declined, or canceled invitation and allow safe exit/new link", "next": ["F1-N2"], "screenId": "S2"}
+      ],
+      "completion": "Both participants see the first in-app status and explicit acknowledgement.",
+      "interruption": "Persist pending invitation and status draft; deep link returns to current invitation truth, not the stale prior step.",
+      "requirementIds": ["R1", "R2", "R4", "R5", "R9", "R10"]
+    },
+    {
+      "id": "F2", "scenarioId": "SC2", "name": "Routine status send",
+      "entryConditions": ["At least one active unblocked recipient exists"],
+      "nodes": [
+        {"id": "F2-N1", "type": "entry", "description": "Open Home and choose Send check-in", "next": ["F2-N2"], "screenId": "S3"},
+        {"id": "F2-N2", "type": "action", "description": "Choose label, recipients, and expiry", "next": ["F2-N3"], "screenId": "S4"},
+        {"id": "F2-N3", "type": "decision", "description": "Review exact audience and non-emergency meaning", "next": ["F2-N4", "F2-N7"], "screenId": "S4"},
+        {"id": "F2-N4", "type": "system", "description": "Persist idempotent status and one delivery per recipient", "next": ["F2-N5", "F2-N6"], "screenId": "S5"},
+        {"id": "F2-N5", "type": "completion", "description": "Show current status and truthful per-recipient results", "next": [], "screenId": "S5"},
+        {"id": "F2-N6", "type": "recovery", "description": "Show partial or total failure; retain successful deliveries and retry failed only", "next": ["F2-N4", "F2-N5"], "screenId": "S5"},
+        {"id": "F2-N7", "type": "recovery", "description": "Cancel and preserve or discard draft explicitly", "next": ["F2-N1"], "screenId": "S4"}
+      ],
+      "completion": "Sender sees a current status with per-recipient technically provable delivery states.",
+      "interruption": "Retain draft before confirmation; after confirmation, reopen delivery detail using the idempotency key.",
+      "requirementIds": ["R2", "R3", "R4", "R9", "R10"]
+    },
+    {
+      "id": "F3", "scenarioId": "SC3", "name": "Receive and respond",
+      "entryConditions": ["Participant has an active membership and a status reference"],
+      "nodes": [
+        {"id": "F3-N1", "type": "entry", "description": "Open Home, notification, or widget deep link", "next": ["F3-N2"], "screenId": "S3"},
+        {"id": "F3-N2", "type": "decision", "description": "Resolve object authorization and current, stale, expired, deleted, or blocked truth", "next": ["F3-N3", "F3-N7"], "screenId": "S6"},
+        {"id": "F3-N3", "type": "feedback", "description": "Show sender, label, update time, expiry, and delivery meaning", "next": ["F3-N4"], "screenId": "S6"},
+        {"id": "F3-N4", "type": "decision", "description": "Choose acknowledge, call, send status, or close", "next": ["F3-N5", "F3-N6", "F3-N8"], "screenId": "S6"},
+        {"id": "F3-N5", "type": "completion", "description": "Send explicit acknowledgement and show result", "next": [], "screenId": "S6"},
+        {"id": "F3-N6", "type": "system", "description": "Confirm then hand off to system dialer; return to same status context", "next": ["F3-N5"], "screenId": "S6"},
+        {"id": "F3-N7", "type": "recovery", "description": "Explain expired, deleted, unavailable, or unauthorized target and return to canonical Home", "next": ["F3-N8"], "screenId": "S6"},
+        {"id": "F3-N8", "type": "completion", "description": "Return to Home without implying response or safety", "next": [], "screenId": "S3"}
+      ],
+      "completion": "Recipient understands freshness and either responds explicitly or exits without a false acknowledgement.",
+      "interruption": "Deep link is re-resolved on return; newer or expired state replaces cached content.",
+      "requirementIds": ["R4", "R5", "R6", "R9", "R10", "R12"]
+    },
+    {
+      "id": "F4", "scenarioId": "SC4", "name": "Offline and delivery recovery",
+      "entryConditions": ["A draft exists or a send has incomplete deliveries"],
+      "nodes": [
+        {"id": "F4-N1", "type": "entry", "description": "Connectivity becomes unavailable before or during send", "next": ["F4-N2"], "screenId": "S4"},
+        {"id": "F4-N2", "type": "system", "description": "Persist local draft or confirmed send identity", "next": ["F4-N3"], "screenId": "S5"},
+        {"id": "F4-N3", "type": "feedback", "description": "State what is saved, what was delivered, and what remains pending", "next": ["F4-N4", "F4-N5"], "screenId": "S5"},
+        {"id": "F4-N4", "type": "recovery", "description": "Retry failed recipients when connection returns", "next": ["F4-N6"], "screenId": "S5"},
+        {"id": "F4-N5", "type": "recovery", "description": "Edit, cancel, or withdraw without duplicating successful deliveries", "next": ["F4-N6"], "screenId": "S5"},
+        {"id": "F4-N6", "type": "completion", "description": "Show final per-recipient truth and any unresolved recipients", "next": [], "screenId": "S5"}
+      ],
+      "completion": "No draft or successful delivery is lost or duplicated; unresolved delivery remains visible.",
+      "interruption": "Resume from persisted delivery detail and reconcile with the service before allowing retry.",
+      "requirementIds": ["R3", "R4", "R9", "R10"]
+    },
+    {
+      "id": "F5", "scenarioId": "SC5", "name": "Optional notification and widget setup",
+      "entryConditions": ["First mutual in-app check-in is complete"],
+      "nodes": [
+        {"id": "F5-N1", "type": "entry", "description": "Open Settings or post-activation optional setup", "next": ["F5-N2"], "screenId": "S10"},
+        {"id": "F5-N2", "type": "decision", "description": "Choose notification or widget setup after seeing purpose, privacy, and fallback", "next": ["F5-N3", "F5-N4", "F5-N8"], "screenId": "S11"},
+        {"id": "F5-N3", "type": "system", "description": "Request notification permission contextually", "next": ["F5-N5", "F5-N6"], "screenId": "S11"},
+        {"id": "F5-N4", "type": "system", "description": "Show platform-specific widget instructions and detect configuration", "next": ["F5-N5", "F5-N7"], "screenId": "S11"},
+        {"id": "F5-N5", "type": "feedback", "description": "Confirm enabled surface and render test freshness state", "next": ["F5-N8"], "screenId": "S11"},
+        {"id": "F5-N6", "type": "recovery", "description": "Explain denied or system-muted notifications and settings path", "next": ["F5-N8"], "screenId": "S11"},
+        {"id": "F5-N7", "type": "recovery", "description": "Explain absent, refresh-pending, unsupported, stale, or expired widget and open-app fallback", "next": ["F5-N8"], "screenId": "S11"},
+        {"id": "F5-N8", "type": "completion", "description": "Return to complete in-app Home regardless of setup result", "next": [], "screenId": "S3"}
+      ],
+      "completion": "Chosen surface is configured or the participant understands fallback and recovery.",
+      "interruption": "On return from system settings or launcher, re-detect actual state instead of assuming success.",
+      "requirementIds": ["R4", "R6", "R9", "R11", "R12"]
+    },
+    {
+      "id": "F6", "scenarioId": "SC6", "name": "Mute, block, remove, or leave",
+      "entryConditions": ["Participant opens an active member or circle control"],
+      "nodes": [
+        {"id": "F6-N1", "type": "entry", "description": "Open member detail or circle settings", "next": ["F6-N2"], "screenId": "S8"},
+        {"id": "F6-N2", "type": "decision", "description": "Choose mute, block, remove, or leave", "next": ["F6-N3", "F6-N4"], "screenId": "S8"},
+        {"id": "F6-N3", "type": "action", "description": "Apply reversible mute and show how to undo", "next": ["F6-N6"], "screenId": "S8"},
+        {"id": "F6-N4", "type": "decision", "description": "Explain audience, historical, and future-access consequence before destructive confirmation", "next": ["F6-N5", "F6-N7"], "screenId": "S8"},
+        {"id": "F6-N5", "type": "system", "description": "Enforce block, removal, or exit and invalidate affected deep links", "next": ["F6-N6"], "screenId": "S7"},
+        {"id": "F6-N6", "type": "completion", "description": "Show updated circle and privacy outcome", "next": [], "screenId": "S7"},
+        {"id": "F6-N7", "type": "recovery", "description": "Cancel without changing relationship state", "next": ["F6-N1"], "screenId": "S8"}
+      ],
+      "completion": "Relationship state and resulting visibility are explicit and enforced.",
+      "interruption": "Re-fetch membership before confirmation; do not apply an action to stale identity state.",
+      "requirementIds": ["R7", "R9", "R10", "R12"]
+    },
+    {
+      "id": "F7", "scenarioId": "SC7", "name": "History and data deletion",
+      "entryConditions": ["Participant has history or opens privacy/data controls"],
+      "nodes": [
+        {"id": "F7-N1", "type": "entry", "description": "Open History or Data controls", "next": ["F7-N2"], "screenId": "S9"},
+        {"id": "F7-N2", "type": "decision", "description": "Choose delete record, clear retained history, or delete account", "next": ["F7-N3", "F7-N5"], "screenId": "S12"},
+        {"id": "F7-N3", "type": "decision", "description": "Explain exact scope, other-participant visibility, delay, and irreversibility", "next": ["F7-N4", "F7-N5"], "screenId": "S12"},
+        {"id": "F7-N4", "type": "system", "description": "Submit deletion and show pending or completed result", "next": ["F7-N6"], "screenId": "S12"},
+        {"id": "F7-N5", "type": "recovery", "description": "Cancel without deletion", "next": ["F7-N1"], "screenId": "S12"},
+        {"id": "F7-N6", "type": "completion", "description": "Return to updated History, Start, or signed-out state based on scope", "next": [], "screenId": "S9"}
+      ],
+      "completion": "Deletion scope and resulting retained data are observable.",
+      "interruption": "Deletion request status is server-authoritative and resumes on next launch.",
+      "requirementIds": ["R8", "R9", "R12"]
+    }
+  ],
+  "informationArchitecture": {
+    "model": "Four persistent goal destinations plus focused creation/setup tasks and system handoffs.",
+    "destinations": [
+      {"id": "D1", "name": "Home", "responsibility": "Current family statuses, freshness, and send entry", "rootScreenId": "S3"},
+      {"id": "D2", "name": "Circle", "responsibility": "Invitation, consent, and relationship controls", "rootScreenId": "S7"},
+      {"id": "D3", "name": "History", "responsibility": "Recent retained status and acknowledgement context", "rootScreenId": "S9"},
+      {"id": "D4", "name": "Settings", "responsibility": "Surfaces, accessibility help, privacy, and data controls", "rootScreenId": "S10"}
+    ],
+    "focusedTasks": ["S2 invitation", "S4 status composer", "S11 system-surface setup", "S12 destructive data controls"],
+    "overlays": ["Audience and expiry confirmation", "Relationship consequence confirmation", "Deletion scope confirmation", "Transient delivery acknowledgement"],
+    "systemHandoffs": ["Notification settings", "Widget gallery/launcher", "System dialer", "Share sheet"],
+    "deepLinks": [
+      {"source": "invitation", "target": "S2", "fallback": "Explain invalid/expired/canceled and offer safe exit"},
+      {"source": "notification", "target": "S6", "fallback": "Resolve deleted/blocked/expired then return to S3"},
+      {"source": "widget", "target": "S6", "fallback": "Resolve stale/expired/unavailable then return to S3"}
+    ],
+    "statePreservation": ["Each destination preserves its navigation stack where safe", "Status draft persists before confirmation", "System settings return re-detects actual permission/surface state", "Sensitive detail is re-authorized after process restoration"]
+  },
+  "screens": [
+    {"id": "S1", "name": "Start and purpose", "responsibility": "Answer what HomeSignal does, does not do, and how to start or accept an invite.", "requirementIds": ["R1", "R9", "R10"], "flowIds": ["F1"], "entryPoints": ["first launch", "signed-out launch"], "primaryAction": "Create profile or continue invitation", "secondaryActions": ["Privacy summary", "Accessibility help"], "objectIds": [], "stateIds": ["ST1", "ST17"], "exits": ["S2", "S3"], "platformNotes": ["Use platform-native identity and text scaling; no mandatory notification/contact prompt"]},
+    {"id": "S2", "name": "Invitation task", "responsibility": "Create, inspect, accept, decline, cancel, or recover one invitation with explicit identity and consent.", "requirementIds": ["R1", "R7", "R9", "R12"], "flowIds": ["F1"], "entryPoints": ["S1", "S7", "invitation deep link"], "primaryAction": "Share or accept invitation", "secondaryActions": ["Decline", "Cancel", "Report", "Request new link"], "objectIds": ["O1", "O2"], "stateIds": ["ST1", "ST2", "ST3", "ST18"], "exits": ["S3", "S7", "system share sheet"], "platformNotes": ["Deep-link and share-sheet behavior follows platform conventions"]},
+    {"id": "S3", "name": "Home", "responsibility": "Answer what each selected family member's latest status is and whether it is current.", "requirementIds": ["R2", "R4", "R5", "R6", "R9", "R10", "R12"], "flowIds": ["F1", "F2", "F3", "F5"], "entryPoints": ["app root", "completed setup", "recovered deep link"], "primaryAction": "Send check-in", "secondaryActions": ["Open status", "Acknowledge", "Call", "Invite member"], "objectIds": ["O2", "O3", "O4", "O5"], "stateIds": ["ST1", "ST7", "ST8", "ST9", "ST16", "ST17", "ST18", "ST19", "ST20", "ST21"], "exits": ["S4", "S6", "S7"], "platformNotes": ["Persistent destination; preserve semantic order and one-hand primary action"]},
+    {"id": "S4", "name": "Status composer", "responsibility": "Choose an explicit status, exact recipients, and expiry before one send.", "requirementIds": ["R2", "R3", "R9", "R10", "R12"], "flowIds": ["F1", "F2", "F4"], "entryPoints": ["S3", "reply from S6"], "primaryAction": "Confirm and send", "secondaryActions": ["Edit recipients", "Edit expiry", "Cancel"], "objectIds": ["O2", "O3", "O4"], "stateIds": ["ST4", "ST17", "ST18"], "exits": ["S5", "S3"], "platformNotes": ["Focused task with safe cancellation, keyboard/inset handling, and process restoration"]},
+    {"id": "S5", "name": "Delivery detail", "responsibility": "Answer exactly which recipients have which technically proven delivery result and what can be retried.", "requirementIds": ["R3", "R4", "R9", "R10"], "flowIds": ["F2", "F4"], "entryPoints": ["confirmed send", "current-status delivery summary", "retry resume"], "primaryAction": "Retry failed recipients when applicable", "secondaryActions": ["Withdraw status", "Return Home"], "objectIds": ["O3", "O4"], "stateIds": ["ST4", "ST5", "ST6", "ST7", "ST16", "ST18"], "exits": ["S3", "S4"], "platformNotes": ["Announce progress and result accessibly; never use notification receipt as delivered"]},
+    {"id": "S6", "name": "Status detail", "responsibility": "Explain one authorized status's sender, meaning, freshness, expiry, and available response.", "requirementIds": ["R4", "R5", "R6", "R9", "R10", "R12"], "flowIds": ["F3"], "entryPoints": ["S3", "notification deep link", "widget deep link", "S9"], "primaryAction": "Acknowledge or perform contextually selected response", "secondaryActions": ["Call", "Send status back", "Close"], "objectIds": ["O2", "O3", "O4", "O5"], "stateIds": ["ST7", "ST8", "ST9", "ST14", "ST16", "ST18"], "exits": ["S3", "S4", "system dialer"], "platformNotes": ["Re-authorize and refresh object truth on every deep-link entry"]},
+    {"id": "S7", "name": "Circle", "responsibility": "Show current membership, pending invitations, and entry to mutual relationship controls.", "requirementIds": ["R1", "R7", "R9", "R12"], "flowIds": ["F1", "F6"], "entryPoints": ["persistent destination", "relationship update"], "primaryAction": "Invite family member", "secondaryActions": ["Open member", "Open pending invitation"], "objectIds": ["O1", "O2"], "stateIds": ["ST1", "ST2", "ST3", "ST14", "ST18", "ST19", "ST20", "ST21"], "exits": ["S2", "S8"], "platformNotes": ["Persistent destination with native list and back behavior"]},
+    {"id": "S8", "name": "Member detail", "responsibility": "Explain and change one relationship's visibility, mute, block, removal, or unavailable state.", "requirementIds": ["R7", "R9", "R10", "R12"], "flowIds": ["F6"], "entryPoints": ["S7", "member identity from S6"], "primaryAction": "Change visibility or mute", "secondaryActions": ["Block", "Remove", "Leave when applicable"], "objectIds": ["O2"], "stateIds": ["ST14", "ST15", "ST18"], "exits": ["S7", "S3"], "platformNotes": ["Destructive confirmation uses platform-native presentation and accessible focus"]},
+    {"id": "S9", "name": "History", "responsibility": "Show retained recent statuses and acknowledgements with freshness and deletion context.", "requirementIds": ["R8", "R9", "R12"], "flowIds": ["F7"], "entryPoints": ["persistent destination", "S6"], "primaryAction": "Open retained record", "secondaryActions": ["Open retention controls", "Delete selected record"], "objectIds": ["O3", "O5", "O7"], "stateIds": ["ST1", "ST9", "ST15", "ST17", "ST19", "ST20", "ST21"], "exits": ["S6", "S12"], "platformNotes": ["Do not imply expired history is a current status"]},
+    {"id": "S10", "name": "Settings", "responsibility": "Provide system-surface, accessibility, privacy, data, and product-boundary controls.", "requirementIds": ["R6", "R8", "R9", "R10", "R11", "R12"], "flowIds": ["F5", "F7"], "entryPoints": ["persistent destination"], "primaryAction": "Open selected setting", "secondaryActions": ["Widget help", "Notification settings", "Privacy and data", "Accessibility help"], "objectIds": ["O6", "O7"], "stateIds": ["ST10", "ST11", "ST12", "ST13", "ST17"], "exits": ["S11", "S12", "system settings"], "platformNotes": ["Settings grouping and system destinations are platform-specific"]},
+    {"id": "S11", "name": "Notification and widget setup", "responsibility": "Explain, configure, verify, or recover optional system surfaces without blocking Home.", "requirementIds": ["R4", "R6", "R9", "R11", "R12"], "flowIds": ["F5"], "entryPoints": ["S10", "post-activation optional prompt"], "primaryAction": "Continue selected setup", "secondaryActions": ["Skip", "Open system settings", "Test surface", "Return Home"], "objectIds": ["O6"], "stateIds": ["ST10", "ST11", "ST12", "ST13", "ST8", "ST9", "ST17"], "exits": ["S3", "S10", "system settings", "widget gallery/launcher"], "platformNotes": ["Separate iOS WidgetKit and Android launcher instructions; re-detect state on return"]},
+    {"id": "S12", "name": "Privacy and data controls", "responsibility": "Explain retention and execute record, history, membership, or account deletion with exact scope.", "requirementIds": ["R7", "R8", "R9", "R12"], "flowIds": ["F7"], "entryPoints": ["S10", "S9", "S8"], "primaryAction": "Review or confirm selected data action", "secondaryActions": ["Export when available", "Cancel", "View retention policy"], "objectIds": ["O2", "O3", "O5", "O7"], "stateIds": ["ST15", "ST18"], "exits": ["S1", "S7", "S9", "S10"], "platformNotes": ["Authentication confirmation and destructive presentation follow platform conventions"]}
+  ],
+  "stateMatrix": [
+    {"id": "ST1", "name": "First use or empty collection", "scope": "S1/S3/S7/S9", "trigger": "No active member or no retained records", "meaning": "There is nothing to show yet and no failure occurred", "availableActions": ["Invite", "Accept invite", "Learn how it works"], "recovery": "Complete invitation without mandatory contacts", "ownerIds": ["S1", "S2", "S3", "S7", "S9"], "requirementIds": ["R1", "R4", "R9"]},
+    {"id": "ST2", "name": "Invitation pending", "scope": "O1", "trigger": "Invitation sent but not accepted", "meaning": "Connection is not active", "availableActions": ["Copy", "Resend", "Cancel"], "recovery": "Create a new invitation after cancel/expiry", "ownerIds": ["S2", "S7"], "requirementIds": ["R1", "R7"]},
+    {"id": "ST3", "name": "Invitation invalid, expired, declined, or canceled", "scope": "O1", "trigger": "Invitation cannot activate membership", "meaning": "No relationship access was created", "availableActions": ["Close", "Request new link", "Report"], "recovery": "Return to Start/Circle without leaking identity", "ownerIds": ["S2", "S7"], "requirementIds": ["R1", "R7", "R12"]},
+    {"id": "ST4", "name": "Offline draft or interrupted send", "scope": "O3/O4", "trigger": "Connectivity or process is unavailable", "meaning": "Draft is local or delivery truth is incomplete", "availableActions": ["Keep draft", "Retry after reconnect", "Cancel"], "recovery": "Reconcile with service before repeat send", "ownerIds": ["S4", "S5"], "requirementIds": ["R3", "R4"]},
+    {"id": "ST5", "name": "Sending", "scope": "O3/O4", "trigger": "Confirmed status is being persisted", "meaning": "No final recipient result is claimed", "availableActions": ["Wait", "Leave safely"], "recovery": "Resume delivery detail by idempotency key", "ownerIds": ["S5"], "requirementIds": ["R3", "R10"]},
+    {"id": "ST6", "name": "Partial or failed delivery", "scope": "O3/O4", "trigger": "One or more recipient attempts fail", "meaning": "Successful and failed recipients remain distinct", "availableActions": ["Retry failed", "Withdraw", "Return Home"], "recovery": "Retry failed recipients only", "ownerIds": ["S5"], "requirementIds": ["R3", "R10"]},
+    {"id": "ST7", "name": "Current confirmed status", "scope": "O3", "trigger": "Status is accepted and not expired/superseded", "meaning": "This is the latest confirmed status with visible update time and expiry", "availableActions": ["Open", "Acknowledge", "Call", "Reply"], "recovery": "Refresh object truth on entry", "ownerIds": ["S3", "S5", "S6"], "requirementIds": ["R2", "R4", "R5", "R10"]},
+    {"id": "ST8", "name": "Stale surface", "scope": "O6", "trigger": "Expected surface refresh is late but source status has not necessarily expired", "meaning": "Surface freshness is uncertain", "availableActions": ["Open app", "Refresh guidance"], "recovery": "Canonical Home resolves current truth", "ownerIds": ["S3", "S6", "S11"], "requirementIds": ["R4", "R6", "R10"]},
+    {"id": "ST9", "name": "Expired status", "scope": "O3/O6/O7", "trigger": "Status expiry reached", "meaning": "Prior status is historical and cannot imply current safety", "availableActions": ["Open Home", "Send new status", "View history"], "recovery": "Replace positive current presentation with explicit expired meaning", "ownerIds": ["S3", "S6", "S9", "S11"], "requirementIds": ["R2", "R6", "R8", "R10"]},
+    {"id": "ST10", "name": "Notifications denied or system-muted", "scope": "A2", "trigger": "Permission denied or OS delivery disabled", "meaning": "HomeSignal cannot rely on notification visibility", "availableActions": ["Continue in app", "Open system settings"], "recovery": "In-app inbox remains complete", "ownerIds": ["S10", "S11"], "requirementIds": ["R4", "R6", "R11"]},
+    {"id": "ST11", "name": "Widget absent", "scope": "O6", "trigger": "No widget configuration is detected", "meaning": "Ambient surface is unavailable but product remains active", "availableActions": ["Set up", "Skip", "Open Home"], "recovery": "Use canonical Home", "ownerIds": ["S10", "S11"], "requirementIds": ["R4", "R6", "R11"]},
+    {"id": "ST12", "name": "Widget refresh pending", "scope": "O6", "trigger": "New status is confirmed but OS surface has not rendered it", "meaning": "Widget may still show older data", "availableActions": ["Open Home", "View help"], "recovery": "Never label pending data as current on widget", "ownerIds": ["S10", "S11"], "requirementIds": ["R4", "R6", "R10", "R11"]},
+    {"id": "ST13", "name": "Widget unsupported", "scope": "A2/O6", "trigger": "OS, launcher, family, or configuration is unsupported", "meaning": "This device cannot provide the chosen surface", "availableActions": ["Use Home", "Use notifications if desired"], "recovery": "Offer only supported alternatives", "ownerIds": ["S10", "S11"], "requirementIds": ["R4", "R6", "R11"]},
+    {"id": "ST14", "name": "Muted, blocked, removed, or unavailable member", "scope": "O2", "trigger": "Relationship access changes", "meaning": "Visibility and available actions are restricted according to state", "availableActions": ["Unmute when allowed", "Review consequence", "Return Circle"], "recovery": "Invalidate unauthorized deep links and explain without leaking data", "ownerIds": ["S6", "S7", "S8"], "requirementIds": ["R7", "R12"]},
+    {"id": "ST15", "name": "Destructive confirmation or deletion pending", "scope": "O2/O7", "trigger": "Participant chooses remove, leave, delete record/history/account", "meaning": "Exact scope and reversibility must be understood", "availableActions": ["Confirm", "Cancel"], "recovery": "Cancel without change; show server-authoritative pending result after confirmation", "ownerIds": ["S8", "S9", "S12"], "requirementIds": ["R7", "R8", "R12"]},
+    {"id": "ST16", "name": "Superseded or conflicting status", "scope": "O3", "trigger": "A newer status exists from another action/device", "meaning": "Older content is no longer current", "availableActions": ["Open newer status", "Return Home"], "recovery": "Newer server-authoritative state wins", "ownerIds": ["S3", "S5", "S6"], "requirementIds": ["R3", "R10"]},
+    {"id": "ST17", "name": "Accessibility pressure", "scope": "All core screens", "trigger": "Large text, screen reader, reduced motion, switch/voice input, or one-hand use", "meaning": "Content and actions remain complete without visual-only cues", "availableActions": ["Complete same task", "Access help"], "recovery": "Reflow/scroll, preserve semantics, and announce state changes", "ownerIds": ["S1", "S3", "S4", "S9", "S10", "S11"], "requirementIds": ["R9"]},
+    {"id": "ST18", "name": "Account or service unavailable", "scope": "Identity/service", "trigger": "Account deleted, suspended, signed out, or service unavailable", "meaning": "No current delivery or relationship claim can be made", "availableActions": ["Retry", "Recover account", "Return Start"], "recovery": "Preserve only allowed local draft and avoid exposing cached sensitive data", "ownerIds": ["S2", "S3", "S4", "S5", "S6", "S7", "S8", "S12"], "requirementIds": ["R3", "R4", "R7", "R8", "R12"]},
+    {"id": "ST19", "name": "Initial loading and authorization", "scope": "S3/S7/S9", "trigger": "Cold launch or first entry has no authorized current cache", "meaning": "The app is resolving identity and server truth; empty or current content cannot yet be claimed", "availableActions": ["Wait", "Retry after timeout", "Return to Start when identity fails"], "recovery": "Show structure-level progress without sensitive placeholder data; move to empty, populated, or unavailable only after resolution", "ownerIds": ["S3", "S7", "S9"], "requirementIds": ["R4", "R7", "R8", "R9", "R10", "R12"]},
+    {"id": "ST20", "name": "Background revalidation", "scope": "S3/S7/S9", "trigger": "Authorized cached content is visible while newer server truth is requested", "meaning": "Visible content is last confirmed and is being checked; it is not newly confirmed", "availableActions": ["Read cached content", "Open non-destructive detail", "Retry refresh"], "recovery": "Keep content stable with Updating and last-confirmed metadata; reconcile to newer, removed, expired, or unchanged state without empty flash", "ownerIds": ["S3", "S7", "S9"], "requirementIds": ["R4", "R7", "R8", "R9", "R10", "R12"]},
+    {"id": "ST21", "name": "Slow or offline cached data", "scope": "S3/S7/S9", "trigger": "Revalidation exceeds the response threshold or network becomes unavailable", "meaning": "Displayed content is cached and may not represent current relationship, status, or history truth", "availableActions": ["Retry", "Read explicitly cached content", "Create a local draft where allowed"], "recovery": "Show Offline/Last confirmed time, remove current reassurance when freshness is exceeded, disable server-dependent destructive or delivery actions, and reconcile on reconnect", "ownerIds": ["S3", "S7", "S9"], "requirementIds": ["R3", "R4", "R7", "R8", "R9", "R10", "R12"]}
+  ],
+  "permissions": [
+    {"permission": "contacts", "required": false, "prePrompt": "Explain optional matching scope after user chooses invite", "systemTrigger": "Only after explicit Find in contacts", "denial": "Keep link/code/manual invite", "settingsRecovery": "Available from invitation help", "requirementIds": ["R1", "R4", "R11", "R12"]},
+    {"permission": "notifications", "required": false, "prePrompt": "Explain which family events appear and that in-app Home remains canonical", "systemTrigger": "After first mutual check-in or explicit Settings opt-in", "denial": "Show in-app unread state", "settingsRecovery": "Re-detect actual state on return", "requirementIds": ["R4", "R6", "R11", "R12"]}
+  ],
+  "deviceSurfaces": [
+    {"surface": "home-screen widget", "activation": "Offer after first mutual in-app check-in", "freshness": ["refresh-pending", "current", "stale", "expired"], "privacy": "Show sender, label, time, and expiry; hide optional context by default", "tapDestination": "S6 when authorized/current; otherwise resolve then S3", "fallback": "S3 Home", "unsupported": "Explain platform/launcher limitation", "requirementIds": ["R4", "R6", "R10", "R11", "R12"]},
+    {"surface": "notification", "activation": "Contextual opt-in after connection", "freshness": ["queued", "shown by OS is not equivalent to seen", "object re-resolved on tap"], "privacy": "Privacy-minimized preview option", "tapDestination": "S6 with authorization and freshness resolution", "fallback": "In-app unread state on S3", "unsupported": "Denied/system-muted explanation", "requirementIds": ["R4", "R5", "R6", "R10", "R11", "R12"]},
+    {"surface": "system dialer", "activation": "Explicit call action and confirmation", "freshness": [], "privacy": "Show intended recipient before handoff", "tapDestination": "Return to S6", "fallback": "Display number/contact method only if consented", "unsupported": "Explain call cannot start", "requirementIds": ["R5", "R10", "R11"]}
+  ],
+  "platformDifferences": [
+    {"area": "navigation", "ios": "Navigation stacks and system sheets with explicit cancellation", "android": "Predictive Back destinations, process recreation, and edge-to-edge insets", "outcomeParity": "Return to prior logical context without losing safe draft", "requirementIds": ["R9", "R11"]},
+    {"area": "widgets", "ios": "WidgetKit families, supported deep links/controls, and iOS setup guidance", "android": "Launcher-dependent resizing, update behavior, battery restrictions, and Android setup guidance", "outcomeParity": "Current/stale/expired meaning and Home fallback", "requirementIds": ["R4", "R6", "R11", "R12"]},
+    {"area": "permissions/settings", "ios": "iOS notification/contact prompt and Settings return", "android": "Version-specific notification/contact behavior and app settings return", "outcomeParity": "Contextual request, denial recovery, and re-detected truth", "requirementIds": ["R1", "R4", "R6", "R11"]},
+    {"area": "accessibility targets", "ios": "Dynamic Type, VoiceOver, Reduce Motion, and at least 44 by 44 pt default targets", "android": "Scalable text, TalkBack, reduced animation, and at least 48 by 48 dp default targets", "outcomeParity": "Same meaning, actions, and recovery without color dependence", "requirementIds": ["R9", "R11"]}
+  ],
+  "traceability": [
+    {"requirementId": "R1", "scenarioIds": ["SC1"], "flowIds": ["F1"], "screenIds": ["S1", "S2", "S7"], "stateIds": ["ST1", "ST2", "ST3"], "acceptanceSignals": ["A pair completes activation without granting contacts access"]},
+    {"requirementId": "R2", "scenarioIds": ["SC1", "SC2"], "flowIds": ["F1", "F2"], "screenIds": ["S3", "S4"], "stateIds": ["ST7", "ST9"], "acceptanceSignals": ["Sender confirms label, exact recipients, and expiry before send"]},
+    {"requirementId": "R3", "scenarioIds": ["SC2", "SC4"], "flowIds": ["F2", "F4"], "screenIds": ["S3", "S4", "S5"], "stateIds": ["ST4", "ST5", "ST6", "ST16", "ST18", "ST21"], "acceptanceSignals": ["Partial failure identifies and retries failed recipients only", "Offline cached Home never claims a new delivery result"]},
+    {"requirementId": "R4", "scenarioIds": ["SC1", "SC2", "SC3", "SC4", "SC5"], "flowIds": ["F1", "F2", "F3", "F4", "F5"], "screenIds": ["S3", "S5", "S6", "S7", "S9", "S11"], "stateIds": ["ST1", "ST4", "ST8", "ST10", "ST11", "ST12", "ST13", "ST18", "ST19", "ST20", "ST21"], "acceptanceSignals": ["All core tasks remain usable after notification denial or widget absence", "Cold launch and revalidation never flash false empty or current state"]},
+    {"requirementId": "R5", "scenarioIds": ["SC1", "SC3"], "flowIds": ["F1", "F3"], "screenIds": ["S3", "S6"], "stateIds": ["ST7"], "acceptanceSignals": ["Seen, acknowledged, and dialer handoff are distinct observable states"]},
+    {"requirementId": "R6", "scenarioIds": ["SC3", "SC5"], "flowIds": ["F3", "F5"], "screenIds": ["S3", "S6", "S10", "S11"], "stateIds": ["ST8", "ST9", "ST10", "ST11", "ST12", "ST13"], "acceptanceSignals": ["A stale or expired widget cannot appear current"]},
+    {"requirementId": "R7", "scenarioIds": ["SC6"], "flowIds": ["F6"], "screenIds": ["S7", "S8", "S12"], "stateIds": ["ST14", "ST15", "ST18", "ST19", "ST20", "ST21"], "acceptanceSignals": ["Either participant can mute, block, remove, or leave with explicit consequence", "Relationship actions remain disabled while cached membership is not revalidated"]},
+    {"requirementId": "R8", "scenarioIds": ["SC7"], "flowIds": ["F7"], "screenIds": ["S9", "S10", "S12"], "stateIds": ["ST9", "ST15", "ST18", "ST19", "ST20", "ST21"], "acceptanceSignals": ["Deletion scope, pending state, and retained result are visible", "Cached history is labeled and cannot be deleted until authorization is current"]},
+    {"requirementId": "R9", "scenarioIds": ["SC1", "SC2", "SC3", "SC4", "SC5", "SC6", "SC7"], "flowIds": ["F1", "F2", "F3", "F4", "F5", "F6", "F7"], "screenIds": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12"], "stateIds": ["ST17", "ST19", "ST20", "ST21"], "acceptanceSignals": ["Core flows complete with large text, screen reader, reduced motion, and one hand", "Loading and revalidation progress has a nonvisual announcement and stable focus"]},
+    {"requirementId": "R10", "scenarioIds": ["SC1", "SC2", "SC3", "SC4", "SC6"], "flowIds": ["F1", "F2", "F3", "F4", "F6"], "screenIds": ["S1", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"], "stateIds": ["ST5", "ST6", "ST8", "ST9", "ST12", "ST16", "ST19", "ST20", "ST21"], "acceptanceSignals": ["No state or copy equates silence, send, widget display, cached data, or old status with safety"]},
+    {"requirementId": "R11", "scenarioIds": ["SC5"], "flowIds": ["F5"], "screenIds": ["S10", "S11"], "stateIds": ["ST10", "ST11", "ST12", "ST13"], "acceptanceSignals": ["Specifications name distinct iOS and Android setup, navigation, refresh, and target behavior"]},
+    {"requirementId": "R12", "scenarioIds": ["SC3", "SC5", "SC6", "SC7"], "flowIds": ["F3", "F5", "F6", "F7"], "screenIds": ["S2", "S3", "S6", "S7", "S8", "S9", "S10", "S11", "S12"], "stateIds": ["ST3", "ST14", "ST15", "ST18", "ST19", "ST20", "ST21"], "acceptanceSignals": ["Optional context is hidden from system surfaces by default and unauthorized deep links reveal no sensitive content", "Cold loading never inserts real-looking sensitive placeholder data"]}
+  ],
+  "openQuestions": [
+    "Which delivery states can the backend and platforms prove without ambiguity?",
+    "What default expiry passes comprehension testing?",
+    "What identity verification is required before invitation acceptance?",
+    "What history remains visible to another participant after removal, blocking, or account deletion?",
+    "Do both platform widgets ship in v0.1 or follow in-app validation?",
+    "What optional context, if any, can safely appear on privacy-minimized notifications or widgets?"
+  ],
+  "confidence": "medium"
+}

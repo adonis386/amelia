@@ -1,0 +1,18 @@
+{
+  "name": "Amelia · Finanzas y POS",
+  "short_name": "Amelia",
+  "description": "Asistente de finanzas personales multimoneda, metas y POS con IA.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "/bebe_feliz.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

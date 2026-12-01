@@ -1,0 +1,538 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Margin",
+    "platform": "ios",
+    "sourceUxPath": "ux-architecture.json",
+    "wireframeMode": "low-fidelity",
+    "confidence": "medium"
+  },
+  "assumptions": [
+    "Visual tokens are intentionally deferred to UI Design and Design System."
+  ],
+  "navigation": {
+    "destinations": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5"
+    ],
+    "globalOverlays": [
+      "OV1",
+      "OV2",
+      "OV3",
+      "OV4"
+    ],
+    "systemHandoffs": [
+      null,
+      null,
+      null
+    ]
+  },
+  "screens": [
+    {
+      "sourceScreenId": "S1",
+      "name": "Today",
+      "userQuestion": "Answer what the writer can continue or begin now without setup or lapse debt.",
+      "primaryAction": "Resume retained draft, choose the prompt, or choose Blank page according to current state.",
+      "stateIds": [
+        "ST1",
+        "ST2",
+        "ST3",
+        "ST4",
+        "ST8",
+        "ST17",
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "entryPoints": [
+        "App launch",
+        "Today tab",
+        "Valid or stale reminder deep link",
+        "Return from completion/settings"
+      ],
+      "exitPoints": [
+        "S2 Editor",
+        "S3 Volume",
+        "S5 Reminder & Settings"
+      ],
+      "regions": [
+        {
+          "id": "S1-R1",
+          "order": 1,
+          "name": "Navigation",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "Today title, Volume destination, Settings",
+          "stateBehavior": "Safe-area aligned; title/actions reflow at large text."
+        },
+        {
+          "id": "S1-R2",
+          "order": 2,
+          "name": "Context",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "Neutral greeting; after a lapse, 'Welcome back. Your pages are still here.'",
+          "stateBehavior": "No modal, warning color, or absence duration."
+        },
+        {
+          "id": "S1-R3",
+          "order": 3,
+          "name": "Primary entry",
+          "semanticRole": "primary-task",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "C3 retained draft when present; otherwise C2 prompt plus Blank page action",
+          "stateBehavior": "Prompt region changes independently; Blank page never waits."
+        },
+        {
+          "id": "S1-R4",
+          "order": 4,
+          "name": "Accumulated value",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "C9 neutral weekly/lifetime summary when pages exist",
+          "stateBehavior": "Secondary; becomes semantic list at accessibility sizes."
+        },
+        {
+          "id": "S1-R5",
+          "order": 5,
+          "name": "Transient status",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "C10 only for stale deep link or prompt issue",
+          "stateBehavior": "Inline and nonblocking."
+        }
+      ]
+    },
+    {
+      "sourceScreenId": "S2",
+      "name": "Editor",
+      "userQuestion": "Let the writer create or revise one draft/page while understanding local persistence and safe exits.",
+      "primaryAction": "Save page or save changes.",
+      "stateIds": [
+        "ST5",
+        "ST6",
+        "ST7",
+        "ST8",
+        "ST9",
+        "ST10",
+        "ST11",
+        "ST21",
+        "ST23"
+      ],
+      "entryPoints": [
+        "Prompt or Blank page from S1",
+        "Resume draft from S1",
+        "Edit from S4"
+      ],
+      "exitPoints": [
+        "S1 Today",
+        "S3 Volume",
+        "S4 Page Detail",
+        "System share/export sheet"
+      ],
+      "regions": [
+        {
+          "id": "S2-R1",
+          "order": 1,
+          "name": "Editor navigation",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "keyboard-avoiding and scrollable",
+          "contentPressure": "Close, mode title, Save page/changes",
+          "stateBehavior": "Pinned to safe area; Save remains reachable above keyboard and becomes disabled only with explained empty state."
+        },
+        {
+          "id": "S2-R2",
+          "order": 2,
+          "name": "Optional prompt context",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "Collapsible source prompt",
+          "stateBehavior": "Never occupies the prose field or becomes required content."
+        },
+        {
+          "id": "S2-R3",
+          "order": 3,
+          "name": "Writing plane",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "keyboard-avoiding and scrollable",
+          "contentPressure": "C5 full multiline canvas",
+          "stateBehavior": "Scrollable, keyboard-safe, reading-measure constrained, no forced hard stop."
+        },
+        {
+          "id": "S2-R4",
+          "order": 4,
+          "name": "Persistence",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "C6 status",
+          "stateBehavior": "Stable reserved area avoids layout jump; errors expand inline without covering prose."
+        }
+      ]
+    },
+    {
+      "sourceScreenId": "S3",
+      "name": "Volume",
+      "userQuestion": "Show which local pages exist and provide a stable path to read them without turning frequency into a streak.",
+      "primaryAction": "Open a saved page; in empty state, start writing.",
+      "stateIds": [
+        "ST12",
+        "ST13",
+        "ST14",
+        "ST15",
+        "ST16",
+        "ST17",
+        "ST22",
+        "ST23"
+      ],
+      "entryPoints": [
+        "Volume tab",
+        "Saved-page completion",
+        "Return after edit/delete",
+        "Fallback for an invalid page link"
+      ],
+      "exitPoints": [
+        "S4 Page Detail",
+        "S1 Today",
+        "S2 Editor"
+      ],
+      "regions": [
+        {
+          "id": "S3-R1",
+          "order": 1,
+          "name": "Navigation",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "Volume title and Today destination",
+          "stateBehavior": "Preserve tab scroll/context."
+        },
+        {
+          "id": "S3-R2",
+          "order": 2,
+          "name": "Accumulated summary",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "C9 neutral rhythm and lifetime pages",
+          "stateBehavior": "Secondary, no streak vocabulary; semantic list at large text."
+        },
+        {
+          "id": "S3-R3",
+          "order": 3,
+          "name": "Page collection",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "C8 rows or C10 state",
+          "stateBehavior": "Cached verified rows remain visible during reindex/failure."
+        },
+        {
+          "id": "S3-R4",
+          "order": 4,
+          "name": "Recovery/status",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "C6/C10 when index is pending or failed",
+          "stateBehavior": "Inline; never overlays confirmed page rows."
+        }
+      ]
+    },
+    {
+      "sourceScreenId": "S4",
+      "name": "Page Detail",
+      "userQuestion": "Let the writer read one saved page and deliberately choose edit, export, or deletion.",
+      "primaryAction": "Read the complete page.",
+      "stateIds": [
+        "ST14",
+        "ST21",
+        "ST22",
+        "ST23"
+      ],
+      "entryPoints": [
+        "Page row from S3",
+        "Valid internal deep link",
+        "Saved-page completion"
+      ],
+      "exitPoints": [
+        "S2 Editor",
+        "S3 Volume",
+        "System share/export sheet"
+      ],
+      "regions": [
+        {
+          "id": "S4-R1",
+          "order": 1,
+          "name": "Navigation",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "Back to prior Volume context and C11 action menu",
+          "stateBehavior": "Actions reflow into accessible menu; Back remains native."
+        },
+        {
+          "id": "S4-R2",
+          "order": 2,
+          "name": "Page identity",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "Optional title/date, word count, Saved on this iPhone",
+          "stateBehavior": "Metadata wraps and never claims backup."
+        },
+        {
+          "id": "S4-R3",
+          "order": 3,
+          "name": "Reading plane",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "Full prose in semantic serif",
+          "stateBehavior": "Scrollable, selectable where appropriate, no truncation."
+        },
+        {
+          "id": "S4-R4",
+          "order": 4,
+          "name": "State feedback",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "C10 for stale/deleted link or C13 delete confirmation",
+          "stateBehavior": "Focus returns to invoking action."
+        }
+      ]
+    },
+    {
+      "sourceScreenId": "S5",
+      "name": "Reminder & Settings",
+      "userQuestion": "Explain and reflect actual reminder, privacy, storage, accessibility, and export-related preferences without gating writing.",
+      "primaryAction": "Enable, schedule, change, or disable the optional reminder according to actual permission state.",
+      "stateIds": [
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "entryPoints": [
+        "Optional invitation after first save",
+        "Settings control on S1",
+        "Return from iOS Settings"
+      ],
+      "exitPoints": [
+        "S1 Today",
+        "iOS notification prompt",
+        "iOS Settings"
+      ],
+      "regions": [
+        {
+          "id": "S5-R1",
+          "order": 1,
+          "name": "Navigation",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "Reminder or Settings title, Close/Back",
+          "stateBehavior": "Returns to the invoking context."
+        },
+        {
+          "id": "S5-R2",
+          "order": 2,
+          "name": "Purpose",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "A reminder can invite a page; writing always works without it",
+          "stateBehavior": "Shown before any system request."
+        },
+        {
+          "id": "S5-R3",
+          "order": 3,
+          "name": "Control",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "C12 current system-aware status and time",
+          "stateBehavior": "Refresh on foreground/settings return."
+        },
+        {
+          "id": "S5-R4",
+          "order": 4,
+          "name": "Trust",
+          "semanticRole": "supporting-context",
+          "layoutBehavior": "safe-area aligned",
+          "contentPressure": "Privacy-safe preview example and 'Writing is stored on this iPhone'",
+          "stateBehavior": "No prose example sourced from the user."
+        }
+      ]
+    }
+  ],
+  "overlays": [],
+  "flowFrames": [
+    {
+      "id": "WF-F1",
+      "flowId": "F1",
+      "before": "Open Today in first-use state.",
+      "during": "Choose Save page; create or reuse one stable page ID.",
+      "after": "Exactly one local page exists, appears in Volume, and remains readable after relaunch.",
+      "failureRecovery": "Every text change is associated with a stable draft ID; relaunch restores it. Save is idempotent and never creates a second page for the same pending operation."
+    },
+    {
+      "id": "WF-F2",
+      "flowId": "F2",
+      "before": "Open Today and inspect for an unfinished draft.",
+      "during": "Resume the same retained draft.",
+      "after": "The intended draft is open without overwritten or duplicate content.",
+      "failureRecovery": "Scene restoration returns to the same draft when possible; otherwise Today offers an explicit Resume action."
+    },
+    {
+      "id": "WF-F3",
+      "flowId": "F3",
+      "before": "Today or Editor detects unavailable prompt/network or failed persistence.",
+      "during": "Retry the failed local operation using the same draft/page identity.",
+      "after": "No text is silently discarded and a usable next action remains.",
+      "failureRecovery": "Retained draft state is persisted before any external share handoff; cancellation returns to the same recovery context."
+    },
+    {
+      "id": "WF-F4",
+      "flowId": "F4",
+      "before": "Open Volume; load local index while preserving cached rows when available.",
+      "during": "Open system share/export only after explicit action; cancel returns unchanged.",
+      "after": "The selected management action completes or cancels without unintended content change.",
+      "failureRecovery": "Page identity and unsaved edits restore; external share cancellation and system termination do not change the local page."
+    },
+    {
+      "id": "WF-F5",
+      "flowId": "F5",
+      "before": "Offer reminder setup after completion or show current status in Settings.",
+      "during": "If allowed, choose a reminder time and schedule privacy-safe copy.",
+      "after": "Reminder status and scheduled time match system truth, or the user safely declines.",
+      "failureRecovery": "No permission prompt repeats automatically; settings return refreshes status and preserves the intended time only when authorization allows it."
+    },
+    {
+      "id": "WF-F6",
+      "flowId": "F6",
+      "before": "Open Today without a lapse gate or repair prompt.",
+      "during": "Start or resume writing through the normal entry.",
+      "after": "A new or prior page is reachable with no punitive lapse treatment.",
+      "failureRecovery": "Normal draft and navigation restoration rules apply; absence length does not alter content ownership or access."
+    }
+  ],
+  "coverage": [
+    {
+      "sourceScreenId": "S1",
+      "requiredStateIds": [
+        "ST1",
+        "ST2",
+        "ST3",
+        "ST4",
+        "ST8",
+        "ST17",
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "coveredStateIds": [
+        "ST1",
+        "ST2",
+        "ST3",
+        "ST4",
+        "ST8",
+        "ST17",
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "acceptanceSignals": [
+        "Hierarchy and recovery remain legible."
+      ]
+    },
+    {
+      "sourceScreenId": "S2",
+      "requiredStateIds": [
+        "ST5",
+        "ST6",
+        "ST7",
+        "ST8",
+        "ST9",
+        "ST10",
+        "ST11",
+        "ST21",
+        "ST23"
+      ],
+      "coveredStateIds": [
+        "ST5",
+        "ST6",
+        "ST7",
+        "ST8",
+        "ST9",
+        "ST10",
+        "ST11",
+        "ST21",
+        "ST23"
+      ],
+      "acceptanceSignals": [
+        "Hierarchy and recovery remain legible."
+      ]
+    },
+    {
+      "sourceScreenId": "S3",
+      "requiredStateIds": [
+        "ST12",
+        "ST13",
+        "ST14",
+        "ST15",
+        "ST16",
+        "ST17",
+        "ST22",
+        "ST23"
+      ],
+      "coveredStateIds": [
+        "ST12",
+        "ST13",
+        "ST14",
+        "ST15",
+        "ST16",
+        "ST17",
+        "ST22",
+        "ST23"
+      ],
+      "acceptanceSignals": [
+        "Hierarchy and recovery remain legible."
+      ]
+    },
+    {
+      "sourceScreenId": "S4",
+      "requiredStateIds": [
+        "ST14",
+        "ST21",
+        "ST22",
+        "ST23"
+      ],
+      "coveredStateIds": [
+        "ST14",
+        "ST21",
+        "ST22",
+        "ST23"
+      ],
+      "acceptanceSignals": [
+        "Hierarchy and recovery remain legible."
+      ]
+    },
+    {
+      "sourceScreenId": "S5",
+      "requiredStateIds": [
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "coveredStateIds": [
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "acceptanceSignals": [
+        "Hierarchy and recovery remain legible."
+      ]
+    }
+  ],
+  "openQuestions": [
+    "Confirm low-fidelity structure with a task walkthrough before styling."
+  ]
+}

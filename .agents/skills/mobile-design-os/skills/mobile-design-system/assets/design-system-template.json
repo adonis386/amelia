@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "",
+    "platform": "ios",
+    "sourcePaths": [],
+    "systemMode": "product",
+    "confidence": "unknown"
+  },
+  "thesis": "",
+  "visualLock": {
+    "status": "locked",
+    "directionId": "VD1",
+    "selectionSource": "user",
+    "styleFamily": "",
+    "referenceIds": [],
+    "themeVariant": "",
+    "themeTokens": {},
+    "fallbackPolicy": ""
+  },
+  "foundations": {
+    "color": "",
+    "typography": "",
+    "spacing": "",
+    "shape": "",
+    "elevation": "",
+    "iconography": "",
+    "motion": "",
+    "content": "",
+    "accessibility": ""
+  },
+  "tokens": [],
+  "components": [],
+  "themes": [],
+  "platformVariants": [],
+  "governance": {
+    "naming": "",
+    "deprecation": "",
+    "owner": "",
+    "reviewCadence": ""
+  },
+  "coverage": [],
+  "openQuestions": []
+}

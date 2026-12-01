@@ -1,0 +1,2216 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Margin",
+    "platform": "ios",
+    "prototypeTarget": "behavior-prototype",
+    "evidenceStatus": "planned",
+    "sourcePaths": [
+      "ux-architecture.json",
+      "ui-design.json"
+    ],
+    "sourceUiPath": "ui-design.json",
+    "confidence": "medium"
+  },
+  "scope": {
+    "criticalFlowIds": [
+      "F1",
+      "F2",
+      "F3"
+    ],
+    "highRiskStateIds": [
+      "ST1",
+      "ST19",
+      "ST5",
+      "ST9",
+      "ST10",
+      "ST21",
+      "ST23",
+      "ST15",
+      "ST16",
+      "ST17",
+      "ST22",
+      "ST14"
+    ],
+    "implementationBoundary": "UI state-complete behavior contract, core transitions, recovery seams, platform surfaces, and accessibility test cases; no claim of executable runtime evidence."
+  },
+  "nodes": [
+    {
+      "id": "P-S1-ST1",
+      "screenId": "S1",
+      "stateId": "ST1",
+      "kind": "screen-state",
+      "entry": "App launch; Today tab; Valid or stale reminder deep link; Return from completion/settings",
+      "primaryAction": "Use prompt; Start blank page",
+      "feedback": "Opening either choice presents S2 immediately.",
+      "exit": "S2 Editor; S3 Volume; S5 Reminder & Settings",
+      "uiChanges": "Show a calm empty-volume heading, C2, and no history/rhythm score."
+    },
+    {
+      "id": "P-S1-ST2",
+      "screenId": "S1",
+      "stateId": "ST2",
+      "kind": "screen-state",
+      "entry": "App launch; Today tab; Valid or stale reminder deep link; Return from completion/settings",
+      "primaryAction": "Start blank page",
+      "feedback": "No global spinner or focus change.",
+      "exit": "S2 Editor; S3 Volume; S5 Reminder & Settings",
+      "uiChanges": "Replace prompt text with bounded inline skeleton/status; keep Blank page fully enabled and stable."
+    },
+    {
+      "id": "P-S1-ST3",
+      "screenId": "S1",
+      "stateId": "ST3",
+      "kind": "screen-state",
+      "entry": "App launch; Today tab; Valid or stale reminder deep link; Return from completion/settings",
+      "primaryAction": "Start blank page; Retry prompt",
+      "feedback": "Retry updates only the region and announces resolution once.",
+      "exit": "S2 Editor; S3 Volume; S5 Reminder & Settings",
+      "uiChanges": "C10 says 'Prompt unavailable. A blank page is ready.' inside the prompt region."
+    },
+    {
+      "id": "P-S1-ST4",
+      "screenId": "S1",
+      "stateId": "ST4",
+      "kind": "screen-state",
+      "entry": "App launch; Today tab; Valid or stale reminder deep link; Return from completion/settings",
+      "primaryAction": "Use this prompt; Start blank page",
+      "feedback": "Selected prompt appears as optional context in S2.",
+      "exit": "S2 Editor; S3 Volume; S5 Reminder & Settings",
+      "uiChanges": "Show one full prompt in serif text and a separate Blank page action of clear secondary-but-equal availability."
+    },
+    {
+      "id": "P-S1-ST8",
+      "screenId": "S1",
+      "stateId": "ST8",
+      "kind": "screen-state",
+      "entry": "App launch; Today tab; Valid or stale reminder deep link; Return from completion/settings",
+      "primaryAction": "Resume; Start fresh; Review/discard",
+      "feedback": "Resume opens the same draft ID; Start fresh states the old draft remains.",
+      "exit": "S2 Editor; S3 Volume; S5 Reminder & Settings",
+      "uiChanges": "C3 becomes the dominant region with private excerpt and 'Saved on this iPhone'; new-entry choices move below."
+    },
+    {
+      "id": "P-S1-ST17",
+      "screenId": "S1",
+      "stateId": "ST17",
+      "kind": "screen-state",
+      "entry": "App launch; Today tab; Valid or stale reminder deep link; Return from completion/settings",
+      "primaryAction": "Start or resume writing; Open Volume",
+      "feedback": "Normal entry opens with all prior content intact.",
+      "exit": "S2 Editor; S3 Volume; S5 Reminder & Settings",
+      "uiChanges": "Use 'Welcome back. Your pages are still here.' and neutral C9; no gap count, broken mark, repair, or urgency."
+    },
+    {
+      "id": "P-S1-ST18",
+      "screenId": "S1",
+      "stateId": "ST18",
+      "kind": "screen-state",
+      "entry": "App launch; Today tab; Valid or stale reminder deep link; Return from completion/settings",
+      "primaryAction": "Keep writing; Set a reminder later",
+      "feedback": "No automatic system prompt.",
+      "exit": "S2 Editor; S3 Volume; S5 Reminder & Settings",
+      "uiChanges": "No permission banner. An optional settings row may say 'Reminders off' after first value."
+    },
+    {
+      "id": "P-S1-ST19",
+      "screenId": "S1",
+      "stateId": "ST19",
+      "kind": "screen-state",
+      "entry": "App launch; Today tab; Valid or stale reminder deep link; Return from completion/settings",
+      "primaryAction": "Open reminder settings",
+      "feedback": "Foreground refresh corrects stale permission/time truth.",
+      "exit": "S2 Editor; S3 Volume; S5 Reminder & Settings",
+      "uiChanges": "Secondary settings row reads the scheduled local time; it never competes with writing entry."
+    },
+    {
+      "id": "P-S1-ST20",
+      "screenId": "S1",
+      "stateId": "ST20",
+      "kind": "screen-state",
+      "entry": "App launch; Today tab; Valid or stale reminder deep link; Return from completion/settings",
+      "primaryAction": "Open Settings; Continue without reminders",
+      "feedback": "Settings return refreshes status.",
+      "exit": "S2 Editor; S3 Volume; S5 Reminder & Settings",
+      "uiChanges": "If the user enters reminder context, C12 states denial and that writing is unaffected; no persistent warning on Today."
+    },
+    {
+      "id": "P-S1-ST23",
+      "screenId": "S1",
+      "stateId": "ST23",
+      "kind": "screen-state",
+      "entry": "App launch; Today tab; Valid or stale reminder deep link; Return from completion/settings",
+      "primaryAction": "Reach every primary/secondary action by scroll and assistive order",
+      "feedback": "No clipped prompt, hidden Blank page, or color-only selected state.",
+      "exit": "S2 Editor; S3 Volume; S5 Reminder & Settings",
+      "uiChanges": "Stack prompt actions, expand headings, convert C9 to text list, and preserve scroll/focus under large text and VoiceOver."
+    },
+    {
+      "id": "P-S2-ST5",
+      "screenId": "S2",
+      "stateId": "ST5",
+      "kind": "screen-state",
+      "entry": "Prompt or Blank page from S1; Resume draft from S1; Edit from S4",
+      "primaryAction": "Type; Close",
+      "feedback": "Close returns directly because no content exists.",
+      "exit": "S1 Today; S3 Volume; S4 Page Detail; System share/export sheet",
+      "uiChanges": "Empty C5 with insertion focus; Save disabled with accessible reason 'Write something to save'."
+    },
+    {
+      "id": "P-S2-ST6",
+      "screenId": "S2",
+      "stateId": "ST6",
+      "kind": "screen-state",
+      "entry": "Prompt or Blank page from S1; Resume draft from S1; Edit from S4",
+      "primaryAction": "Continue writing; Close and keep draft",
+      "feedback": "Status changes once to ST7 or ST10 without moving focus.",
+      "exit": "S1 Today; S3 Volume; S4 Page Detail; System share/export sheet",
+      "uiChanges": "C6 reads 'Saving draft on this iPhone…' while prose stays editable; no spinner replaces Save."
+    },
+    {
+      "id": "P-S2-ST7",
+      "screenId": "S2",
+      "stateId": "ST7",
+      "kind": "screen-state",
+      "entry": "Prompt or Blank page from S1; Resume draft from S1; Edit from S4",
+      "primaryAction": "Continue; Save page; Close and keep draft",
+      "feedback": "VoiceOver announces the status once, not per keystroke.",
+      "exit": "S1 Today; S3 Volume; S4 Page Detail; System share/export sheet",
+      "uiChanges": "C6 shows check plus 'Draft saved on this iPhone'; Save page remains a distinct action."
+    },
+    {
+      "id": "P-S2-ST8",
+      "screenId": "S2",
+      "stateId": "ST8",
+      "kind": "screen-state",
+      "entry": "Prompt or Blank page from S1; Resume draft from S1; Edit from S4",
+      "primaryAction": "Continue; Save page; Review/discard",
+      "feedback": "No duplicate draft or overwrite of another draft.",
+      "exit": "S1 Today; S3 Volume; S4 Page Detail; System share/export sheet",
+      "uiChanges": "Restore exact prose, selection when safe, and C6 retained-draft label; optional prompt remains associated."
+    },
+    {
+      "id": "P-S2-ST9",
+      "screenId": "S2",
+      "stateId": "ST9",
+      "kind": "screen-state",
+      "entry": "Prompt or Blank page from S1; Resume draft from S1; Edit from S4",
+      "primaryAction": "Write; Save locally; Close and keep draft",
+      "feedback": "Core editing and save behave normally.",
+      "exit": "S1 Today; S3 Volume; S4 Page Detail; System share/export sheet",
+      "uiChanges": "C6 reads 'Offline. Drafts and pages still save on this iPhone.'; network-only prompt updates stop."
+    },
+    {
+      "id": "P-S2-ST10",
+      "screenId": "S2",
+      "stateId": "ST10",
+      "kind": "screen-state",
+      "entry": "Prompt or Blank page from S1; Resume draft from S1; Edit from S4",
+      "primaryAction": "Retry; Continue editing; Copy or export text; Open Volume when safe",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "exit": "S1 Today; S3 Volume; S4 Page Detail; System share/export sheet",
+      "uiChanges": "C10/C6 names the exact failed operation, keeps prose visible/editable, and uses warning text/symbol rather than blanking the screen."
+    },
+    {
+      "id": "P-S2-ST11",
+      "screenId": "S2",
+      "stateId": "ST11",
+      "kind": "screen-state",
+      "entry": "Prompt or Blank page from S1; Resume draft from S1; Edit from S4",
+      "primaryAction": "Open Volume; Done; Set reminder later or Not now after first page",
+      "feedback": "No score/confetti; interruption still leaves exactly one saved page.",
+      "exit": "S1 Today; S3 Volume; S4 Page Detail; System share/export sheet",
+      "uiChanges": "Present C7 with saved identity, excerpt, word count, and 'Saved on this iPhone'; editor content remains durable beneath."
+    },
+    {
+      "id": "P-S2-ST21",
+      "screenId": "S2",
+      "stateId": "ST21",
+      "kind": "screen-state",
+      "entry": "Prompt or Blank page from S1; Resume draft from S1; Edit from S4",
+      "primaryAction": "Cancel; Discard draft",
+      "feedback": "Cancel returns focus to Close; failure preserves content and says it remains.",
+      "exit": "S1 Today; S3 Volume; S4 Page Detail; System share/export sheet",
+      "uiChanges": "C13 names the retained draft and irreversible consequence; Cancel is safe and visible before destructive action."
+    },
+    {
+      "id": "P-S2-ST23",
+      "screenId": "S2",
+      "stateId": "ST23",
+      "kind": "screen-state",
+      "entry": "Prompt or Blank page from S1; Resume draft from S1; Edit from S4",
+      "primaryAction": "Edit, save, close, recover, and dismiss keyboard through accessible controls",
+      "feedback": "VoiceOver order remains navigation, prompt context, prose, status; status does not interrupt typing.",
+      "exit": "S1 Today; S3 Volume; S4 Page Detail; System share/export sheet",
+      "uiChanges": "Prose reflows without truncation, canvas scrolls above keyboard, controls wrap/menu as needed, and motion becomes direct state change."
+    },
+    {
+      "id": "P-S3-ST12",
+      "screenId": "S3",
+      "stateId": "ST12",
+      "kind": "screen-state",
+      "entry": "Volume tab; Saved-page completion; Return after edit/delete; Fallback for an invalid page link",
+      "primaryAction": "Start writing",
+      "feedback": "Action opens S2 through the normal blank entry.",
+      "exit": "S4 Page Detail; S1 Today; S2 Editor",
+      "uiChanges": "C10 says 'Your first page will live here' with no broken/archive warning or rhythm score."
+    },
+    {
+      "id": "P-S3-ST13",
+      "screenId": "S3",
+      "stateId": "ST13",
+      "kind": "screen-state",
+      "entry": "Volume tab; Saved-page completion; Return after edit/delete; Fallback for an invalid page link",
+      "primaryAction": "Wait; Return to Today",
+      "feedback": "Timeout becomes ST16 instead of spinning indefinitely.",
+      "exit": "S4 Page Detail; S1 Today; S2 Editor",
+      "uiChanges": "Show bounded list placeholders and 'Opening pages on this iPhone…'; Today remains reachable."
+    },
+    {
+      "id": "P-S3-ST14",
+      "screenId": "S3",
+      "stateId": "ST14",
+      "kind": "screen-state",
+      "entry": "Volume tab; Saved-page completion; Return after edit/delete; Fallback for an invalid page link",
+      "primaryAction": "Open page; Return to Today",
+      "feedback": "Opening uses stable page ID and preserves list position on return.",
+      "exit": "S4 Page Detail; S1 Today; S2 Editor",
+      "uiChanges": "Render C8 rows chronologically with full local identity; C9 is neutral and secondary."
+    },
+    {
+      "id": "P-S3-ST15",
+      "screenId": "S3",
+      "stateId": "ST15",
+      "kind": "screen-state",
+      "entry": "Volume tab; Saved-page completion; Return after edit/delete; Fallback for an invalid page link",
+      "primaryAction": "Open visible page; Continue browsing",
+      "feedback": "Success quietly refreshes; failure becomes ST16.",
+      "exit": "S4 Page Detail; S1 Today; S2 Editor",
+      "uiChanges": "Keep confirmed C8 rows interactive; C6 says 'Updating the list…' without replacing content."
+    },
+    {
+      "id": "P-S3-ST16",
+      "screenId": "S3",
+      "stateId": "ST16",
+      "kind": "screen-state",
+      "entry": "Volume tab; Saved-page completion; Return after edit/delete; Fallback for an invalid page link",
+      "primaryAction": "Retry; Rebuild index; Open verified page; Return to Today",
+      "feedback": "Recovery announces list result and never fabricates a deletion.",
+      "exit": "S4 Page Detail; S1 Today; S2 Editor",
+      "uiChanges": "Keep verified rows when available; C10 says 'The page list may be incomplete. Your saved pages were not reported deleted.'"
+    },
+    {
+      "id": "P-S3-ST17",
+      "screenId": "S3",
+      "stateId": "ST17",
+      "kind": "screen-state",
+      "entry": "Volume tab; Saved-page completion; Return after edit/delete; Fallback for an invalid page link",
+      "primaryAction": "Open prior page; Start writing",
+      "feedback": "All prior content remains accessible.",
+      "exit": "S4 Page Detail; S1 Today; S2 Editor",
+      "uiChanges": "C9 shows neutral dates/counts; empty dates share the same treatment and no lapse banner appears."
+    },
+    {
+      "id": "P-S3-ST22",
+      "screenId": "S3",
+      "stateId": "ST22",
+      "kind": "screen-state",
+      "entry": "Volume tab; Saved-page completion; Return after edit/delete; Fallback for an invalid page link",
+      "primaryAction": "Continue; Retry failed deletion",
+      "feedback": "No false success toast; index follows page-record truth.",
+      "exit": "S4 Page Detail; S1 Today; S2 Editor",
+      "uiChanges": "On success remove only the named row and announce 'Page deleted'; on failure keep it and show Retry."
+    },
+    {
+      "id": "P-S3-ST23",
+      "screenId": "S3",
+      "stateId": "ST23",
+      "kind": "screen-state",
+      "entry": "Volume tab; Saved-page completion; Return after edit/delete; Fallback for an invalid page link",
+      "primaryAction": "Browse, open, retry, rebuild, or start writing",
+      "feedback": "VoiceOver groups each page row and reports exceptional cached/unavailable status.",
+      "exit": "S4 Page Detail; S1 Today; S2 Editor",
+      "uiChanges": "Rows and excerpts expand vertically, summary converts to a list, and page actions remain reachable by explicit detail navigation."
+    },
+    {
+      "id": "P-S4-ST14",
+      "screenId": "S4",
+      "stateId": "ST14",
+      "kind": "screen-state",
+      "entry": "Page row from S3; Valid internal deep link; Saved-page completion",
+      "primaryAction": "Edit; Export; Delete; Back",
+      "feedback": "System share cancellation and Back leave page unchanged.",
+      "exit": "S2 Editor; S3 Volume; System share/export sheet",
+      "uiChanges": "Show full prose and local identity; C11 exposes Edit, Export, Delete with Delete visually separated."
+    },
+    {
+      "id": "P-S4-ST21",
+      "screenId": "S4",
+      "stateId": "ST21",
+      "kind": "screen-state",
+      "entry": "Page row from S3; Valid internal deep link; Saved-page completion",
+      "primaryAction": "Cancel; Delete page",
+      "feedback": "Cancel restores focus to Delete; confirm shows pending then ST22.",
+      "exit": "S2 Editor; S3 Volume; System share/export sheet",
+      "uiChanges": "C13 names the page/date and says it cannot be recovered on this iPhone under the current contract."
+    },
+    {
+      "id": "P-S4-ST22",
+      "screenId": "S4",
+      "stateId": "ST22",
+      "kind": "screen-state",
+      "entry": "Page row from S3; Valid internal deep link; Saved-page completion",
+      "primaryAction": "Continue in Volume; Retry; Cancel",
+      "feedback": "Page-record truth determines result; no false disappearance.",
+      "exit": "S2 Editor; S3 Volume; System share/export sheet",
+      "uiChanges": "Success returns to S3 with named announcement; failure keeps full page visible and offers Retry."
+    },
+    {
+      "id": "P-S4-ST23",
+      "screenId": "S4",
+      "stateId": "ST23",
+      "kind": "screen-state",
+      "entry": "Page row from S3; Valid internal deep link; Saved-page completion",
+      "primaryAction": "Read, edit, export, delete, and Back",
+      "feedback": "No prose truncation or gesture-only action.",
+      "exit": "S2 Editor; S3 Volume; System share/export sheet",
+      "uiChanges": "Full prose reflows; metadata/actions wrap or move to menu; reading order remains title, status, prose, actions."
+    },
+    {
+      "id": "P-S5-ST18",
+      "screenId": "S5",
+      "stateId": "ST18",
+      "kind": "screen-state",
+      "entry": "Optional invitation after first save; Settings control on S1; Return from iOS Settings",
+      "primaryAction": "Continue to system request; Not now; Close",
+      "feedback": "Not now exits and never triggers authorization.",
+      "exit": "S1 Today; iOS notification prompt; iOS Settings",
+      "uiChanges": "C12 explains optional purpose, privacy-safe preview, and Not now before any system prompt."
+    },
+    {
+      "id": "P-S5-ST19",
+      "screenId": "S5",
+      "stateId": "ST19",
+      "kind": "screen-state",
+      "entry": "Optional invitation after first save; Settings control on S1; Return from iOS Settings",
+      "primaryAction": "Change time; Disable; Close",
+      "feedback": "Changed schedule confirmation includes actual time zone/local time.",
+      "exit": "S1 Today; iOS notification prompt; iOS Settings",
+      "uiChanges": "Show allowed status, scheduled local time, preview sample, Change time, and Disable."
+    },
+    {
+      "id": "P-S5-ST20",
+      "screenId": "S5",
+      "stateId": "ST20",
+      "kind": "screen-state",
+      "entry": "Optional invitation after first save; Settings control on S1; Return from iOS Settings",
+      "primaryAction": "Open Settings; Continue without reminders; Close",
+      "feedback": "On return, re-read and announce actual authorization; do not assume change.",
+      "exit": "S1 Today; iOS notification prompt; iOS Settings",
+      "uiChanges": "State 'Notifications are off in iOS Settings. Writing still works.' with Open Settings and no disabled core controls."
+    },
+    {
+      "id": "P-S5-ST23",
+      "screenId": "S5",
+      "stateId": "ST23",
+      "kind": "screen-state",
+      "entry": "Optional invitation after first save; Settings control on S1; Return from iOS Settings",
+      "primaryAction": "Understand status and complete every enable/change/disable/settings action",
+      "feedback": "VoiceOver reads purpose, status/value, controls, privacy, then storage truth.",
+      "exit": "S1 Today; iOS notification prompt; iOS Settings",
+      "uiChanges": "Stack controls and explanatory copy, preserve full preview/storage text, and move time picker presentation to a scroll-safe native form."
+    }
+  ],
+  "transitions": [
+    {
+      "fromNodeId": "P-S1-ST1",
+      "trigger": "Open Today in first-use state.",
+      "systemResponse": "Choose the available prompt or Blank page; Blank remains enabled while prompt loads or fails.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Selected prompt appears as optional context in S2.",
+      "toNodeId": "P-S1-ST4",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N1",
+      "toFlowNodeId": "F1-N2",
+      "source": "ux-flow",
+      "id": "TR001"
+    },
+    {
+      "fromNodeId": "P-S1-ST4",
+      "trigger": "Choose the available prompt or Blank page; Blank remains enabled while prompt loads or fails.",
+      "systemResponse": "Enter prose in a new draft.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Close returns directly because no content exists.",
+      "toNodeId": "P-S2-ST5",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N2",
+      "toFlowNodeId": "F1-N3",
+      "source": "ux-flow",
+      "id": "TR002"
+    },
+    {
+      "fromNodeId": "P-S2-ST5",
+      "trigger": "Enter prose in a new draft.",
+      "systemResponse": "Atomically autosave draft changes locally and expose saving/saved truth.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Status changes once to ST7 or ST10 without moving focus.",
+      "toNodeId": "P-S2-ST6",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N3",
+      "toFlowNodeId": "F1-N4",
+      "source": "ux-flow",
+      "id": "TR003"
+    },
+    {
+      "fromNodeId": "P-S2-ST5",
+      "trigger": "Enter prose in a new draft.",
+      "systemResponse": "On exit with text, keep the autosaved draft or confirm discard; cancellation returns to editing.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Cancel returns focus to Close; failure preserves content and says it remains.",
+      "toNodeId": "P-S2-ST21",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N3",
+      "toFlowNodeId": "F1-N7",
+      "source": "ux-flow",
+      "id": "TR004"
+    },
+    {
+      "fromNodeId": "P-S2-ST6",
+      "trigger": "Atomically autosave draft changes locally and expose saving/saved truth.",
+      "systemResponse": "Choose Save page; create or reuse one stable page ID.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "VoiceOver announces the status once, not per keystroke.",
+      "toNodeId": "P-S2-ST7",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N4",
+      "toFlowNodeId": "F1-N5",
+      "source": "ux-flow",
+      "id": "TR005"
+    },
+    {
+      "fromNodeId": "P-S2-ST6",
+      "trigger": "Atomically autosave draft changes locally and expose saving/saved truth.",
+      "systemResponse": "Show saved-page completion with excerpt, word count, and Saved on this iPhone status.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "No score/confetti; interruption still leaves exactly one saved page.",
+      "toNodeId": "P-S2-ST11",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N4",
+      "toFlowNodeId": "F1-N6",
+      "source": "ux-flow",
+      "id": "TR006"
+    },
+    {
+      "fromNodeId": "P-S2-ST7",
+      "trigger": "Choose Save page; create or reuse one stable page ID.",
+      "systemResponse": "Show saved-page completion with excerpt, word count, and Saved on this iPhone status.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "No score/confetti; interruption still leaves exactly one saved page.",
+      "toNodeId": "P-S2-ST11",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N5",
+      "toFlowNodeId": "F1-N6",
+      "source": "ux-flow",
+      "id": "TR007"
+    },
+    {
+      "fromNodeId": "P-S2-ST7",
+      "trigger": "Choose Save page; create or reuse one stable page ID.",
+      "systemResponse": "On page-save failure, retain text and offer Retry, Continue editing, and system export/copy.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "toNodeId": "P-S2-ST10",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N5",
+      "toFlowNodeId": "F1-N8",
+      "source": "ux-flow",
+      "id": "TR008"
+    },
+    {
+      "fromNodeId": "P-S2-ST11",
+      "trigger": "Show saved-page completion with excerpt, word count, and Saved on this iPhone status.",
+      "systemResponse": "Open the saved page in Volume or return to Today with one page present.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Recovery announces list result and never fabricates a deletion.",
+      "toNodeId": "P-S3-ST16",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N6",
+      "toFlowNodeId": "F1-N9",
+      "source": "ux-flow",
+      "id": "TR009"
+    },
+    {
+      "fromNodeId": "P-S2-ST21",
+      "trigger": "On exit with text, keep the autosaved draft or confirm discard; cancellation returns to editing.",
+      "systemResponse": "Enter prose in a new draft.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Close returns directly because no content exists.",
+      "toNodeId": "P-S2-ST5",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N7",
+      "toFlowNodeId": "F1-N3",
+      "source": "ux-flow",
+      "id": "TR010"
+    },
+    {
+      "fromNodeId": "P-S2-ST21",
+      "trigger": "On exit with text, keep the autosaved draft or confirm discard; cancellation returns to editing.",
+      "systemResponse": "Open the saved page in Volume or return to Today with one page present.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Recovery announces list result and never fabricates a deletion.",
+      "toNodeId": "P-S3-ST16",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N7",
+      "toFlowNodeId": "F1-N9",
+      "source": "ux-flow",
+      "id": "TR011"
+    },
+    {
+      "fromNodeId": "P-S2-ST10",
+      "trigger": "On page-save failure, retain text and offer Retry, Continue editing, and system export/copy.",
+      "systemResponse": "Choose Save page; create or reuse one stable page ID.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "VoiceOver announces the status once, not per keystroke.",
+      "toNodeId": "P-S2-ST7",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N8",
+      "toFlowNodeId": "F1-N5",
+      "source": "ux-flow",
+      "id": "TR012"
+    },
+    {
+      "fromNodeId": "P-S2-ST10",
+      "trigger": "On page-save failure, retain text and offer Retry, Continue editing, and system export/copy.",
+      "systemResponse": "Enter prose in a new draft.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Close returns directly because no content exists.",
+      "toNodeId": "P-S2-ST5",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N8",
+      "toFlowNodeId": "F1-N3",
+      "source": "ux-flow",
+      "id": "TR013"
+    },
+    {
+      "fromNodeId": "P-S2-ST10",
+      "trigger": "On page-save failure, retain text and offer Retry, Continue editing, and system export/copy.",
+      "systemResponse": "Open the saved page in Volume or return to Today with one page present.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Recovery announces list result and never fabricates a deletion.",
+      "toNodeId": "P-S3-ST16",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F1",
+      "fromFlowNodeId": "F1-N8",
+      "toFlowNodeId": "F1-N9",
+      "source": "ux-flow",
+      "id": "TR014"
+    },
+    {
+      "fromNodeId": "P-S1-ST8",
+      "trigger": "Open Today and inspect for an unfinished draft.",
+      "systemResponse": "If a draft exists, offer Resume and Start fresh; otherwise offer prompt and Blank page.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Resume opens the same draft ID; Start fresh states the old draft remains.",
+      "toNodeId": "P-S1-ST8",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F2",
+      "fromFlowNodeId": "F2-N1",
+      "toFlowNodeId": "F2-N2",
+      "source": "ux-flow",
+      "id": "TR015"
+    },
+    {
+      "fromNodeId": "P-S1-ST8",
+      "trigger": "If a draft exists, offer Resume and Start fresh; otherwise offer prompt and Blank page.",
+      "systemResponse": "Resume the same retained draft.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "No duplicate draft or overwrite of another draft.",
+      "toNodeId": "P-S2-ST8",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F2",
+      "fromFlowNodeId": "F2-N2",
+      "toFlowNodeId": "F2-N3",
+      "source": "ux-flow",
+      "id": "TR016"
+    },
+    {
+      "fromNodeId": "P-S1-ST8",
+      "trigger": "If a draft exists, offer Resume and Start fresh; otherwise offer prompt and Blank page.",
+      "systemResponse": "Start fresh; preserve the prior draft until explicit discard or later resolution.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "No duplicate draft or overwrite of another draft.",
+      "toNodeId": "P-S2-ST8",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F2",
+      "fromFlowNodeId": "F2-N2",
+      "toFlowNodeId": "F2-N4",
+      "source": "ux-flow",
+      "id": "TR017"
+    },
+    {
+      "fromNodeId": "P-S2-ST8",
+      "trigger": "Resume the same retained draft.",
+      "systemResponse": "Continue through the same autosave and save contract as F1.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Status changes once to ST7 or ST10 without moving focus.",
+      "toNodeId": "P-S2-ST6",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F2",
+      "fromFlowNodeId": "F2-N3",
+      "toFlowNodeId": "F2-N5",
+      "source": "ux-flow",
+      "id": "TR018"
+    },
+    {
+      "fromNodeId": "P-S2-ST8",
+      "trigger": "Start fresh; preserve the prior draft until explicit discard or later resolution.",
+      "systemResponse": "Continue through the same autosave and save contract as F1.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Status changes once to ST7 or ST10 without moving focus.",
+      "toNodeId": "P-S2-ST6",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F2",
+      "fromFlowNodeId": "F2-N4",
+      "toFlowNodeId": "F2-N5",
+      "source": "ux-flow",
+      "id": "TR019"
+    },
+    {
+      "fromNodeId": "P-S1-ST4",
+      "trigger": "Today or Editor detects unavailable prompt/network or failed persistence.",
+      "systemResponse": "Choose Blank page and continue fully local writing.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Close returns directly because no content exists.",
+      "toNodeId": "P-S2-ST5",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F3",
+      "fromFlowNodeId": "F3-N1",
+      "toFlowNodeId": "F3-N2",
+      "source": "ux-flow",
+      "id": "TR020"
+    },
+    {
+      "fromNodeId": "P-S1-ST4",
+      "trigger": "Today or Editor detects unavailable prompt/network or failed persistence.",
+      "systemResponse": "Name whether draft save, page save, or volume index failed and what remains safe.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "toNodeId": "P-S2-ST10",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F3",
+      "fromFlowNodeId": "F3-N1",
+      "toFlowNodeId": "F3-N3",
+      "source": "ux-flow",
+      "id": "TR021"
+    },
+    {
+      "fromNodeId": "P-S2-ST5",
+      "trigger": "Choose Blank page and continue fully local writing.",
+      "systemResponse": "Retry the failed local operation using the same draft/page identity.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "toNodeId": "P-S2-ST10",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F3",
+      "fromFlowNodeId": "F3-N2",
+      "toFlowNodeId": "F3-N4",
+      "source": "ux-flow",
+      "id": "TR022"
+    },
+    {
+      "fromNodeId": "P-S2-ST10",
+      "trigger": "Name whether draft save, page save, or volume index failed and what remains safe.",
+      "systemResponse": "Retry the failed local operation using the same draft/page identity.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "toNodeId": "P-S2-ST10",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F3",
+      "fromFlowNodeId": "F3-N3",
+      "toFlowNodeId": "F3-N4",
+      "source": "ux-flow",
+      "id": "TR023"
+    },
+    {
+      "fromNodeId": "P-S2-ST10",
+      "trigger": "Name whether draft save, page save, or volume index failed and what remains safe.",
+      "systemResponse": "Continue editing or explicitly export/copy retained prose through the system sheet.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "toNodeId": "P-S2-ST10",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F3",
+      "fromFlowNodeId": "F3-N3",
+      "toFlowNodeId": "F3-N5",
+      "source": "ux-flow",
+      "id": "TR024"
+    },
+    {
+      "fromNodeId": "P-S2-ST10",
+      "trigger": "Retry the failed local operation using the same draft/page identity.",
+      "systemResponse": "Text is retained locally or under explicit user control, and the UI reports the actual page/index state.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "toNodeId": "P-S2-ST10",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F3",
+      "fromFlowNodeId": "F3-N4",
+      "toFlowNodeId": "F3-N6",
+      "source": "ux-flow",
+      "id": "TR025"
+    },
+    {
+      "fromNodeId": "P-S2-ST10",
+      "trigger": "Retry the failed local operation using the same draft/page identity.",
+      "systemResponse": "Name whether draft save, page save, or volume index failed and what remains safe.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "toNodeId": "P-S2-ST10",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F3",
+      "fromFlowNodeId": "F3-N4",
+      "toFlowNodeId": "F3-N3",
+      "source": "ux-flow",
+      "id": "TR026"
+    },
+    {
+      "fromNodeId": "P-S2-ST10",
+      "trigger": "Continue editing or explicitly export/copy retained prose through the system sheet.",
+      "systemResponse": "Retry the failed local operation using the same draft/page identity.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "toNodeId": "P-S2-ST10",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F3",
+      "fromFlowNodeId": "F3-N5",
+      "toFlowNodeId": "F3-N4",
+      "source": "ux-flow",
+      "id": "TR027"
+    },
+    {
+      "fromNodeId": "P-S2-ST10",
+      "trigger": "Continue editing or explicitly export/copy retained prose through the system sheet.",
+      "systemResponse": "Text is retained locally or under explicit user control, and the UI reports the actual page/index state.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "toNodeId": "P-S2-ST10",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F3",
+      "fromFlowNodeId": "F3-N5",
+      "toFlowNodeId": "F3-N6",
+      "source": "ux-flow",
+      "id": "TR028"
+    },
+    {
+      "fromNodeId": "P-S3-ST15",
+      "trigger": "Open Volume; load local index while preserving cached rows when available.",
+      "systemResponse": "Open a page by stable page ID.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "System share cancellation and Back leave page unchanged.",
+      "toNodeId": "P-S4-ST14",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N1",
+      "toFlowNodeId": "F4-N2",
+      "source": "ux-flow",
+      "id": "TR029"
+    },
+    {
+      "fromNodeId": "P-S3-ST15",
+      "trigger": "Open Volume; load local index while preserving cached rows when available.",
+      "systemResponse": "If indexing fails, show cached/source pages when possible and offer Rebuild index without implying page loss.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Success quietly refreshes; failure becomes ST16.",
+      "toNodeId": "P-S3-ST15",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N1",
+      "toFlowNodeId": "F4-N8",
+      "source": "ux-flow",
+      "id": "TR030"
+    },
+    {
+      "fromNodeId": "P-S4-ST14",
+      "trigger": "Open a page by stable page ID.",
+      "systemResponse": "Choose Edit, Export, Delete, or Back.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "System share cancellation and Back leave page unchanged.",
+      "toNodeId": "P-S4-ST14",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N2",
+      "toFlowNodeId": "F4-N3",
+      "source": "ux-flow",
+      "id": "TR031"
+    },
+    {
+      "fromNodeId": "P-S4-ST14",
+      "trigger": "Choose Edit, Export, Delete, or Back.",
+      "systemResponse": "Edit through the editor and save back to the same page ID.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "VoiceOver announces the status once, not per keystroke.",
+      "toNodeId": "P-S2-ST7",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N3",
+      "toFlowNodeId": "F4-N4",
+      "source": "ux-flow",
+      "id": "TR032"
+    },
+    {
+      "fromNodeId": "P-S4-ST14",
+      "trigger": "Choose Edit, Export, Delete, or Back.",
+      "systemResponse": "Open system share/export only after explicit action; cancel returns unchanged.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "System share cancellation and Back leave page unchanged.",
+      "toNodeId": "P-S4-ST14",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N3",
+      "toFlowNodeId": "F4-N5",
+      "source": "ux-flow",
+      "id": "TR033"
+    },
+    {
+      "fromNodeId": "P-S4-ST14",
+      "trigger": "Choose Edit, Export, Delete, or Back.",
+      "systemResponse": "Show irreversible delete consequence and require confirmation.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Cancel restores focus to Delete; confirm shows pending then ST22.",
+      "toNodeId": "P-S4-ST21",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N3",
+      "toFlowNodeId": "F4-N6",
+      "source": "ux-flow",
+      "id": "TR034"
+    },
+    {
+      "fromNodeId": "P-S4-ST14",
+      "trigger": "Choose Edit, Export, Delete, or Back.",
+      "systemResponse": "Return to Page Detail or Volume with accurate local state.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Opening uses stable page ID and preserves list position on return.",
+      "toNodeId": "P-S3-ST14",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N3",
+      "toFlowNodeId": "F4-N9",
+      "source": "ux-flow",
+      "id": "TR035"
+    },
+    {
+      "fromNodeId": "P-S2-ST7",
+      "trigger": "Edit through the editor and save back to the same page ID.",
+      "systemResponse": "Return to Page Detail or Volume with accurate local state.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Opening uses stable page ID and preserves list position on return.",
+      "toNodeId": "P-S3-ST14",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N4",
+      "toFlowNodeId": "F4-N9",
+      "source": "ux-flow",
+      "id": "TR036"
+    },
+    {
+      "fromNodeId": "P-S4-ST14",
+      "trigger": "Open system share/export only after explicit action; cancel returns unchanged.",
+      "systemResponse": "Return to Page Detail or Volume with accurate local state.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Opening uses stable page ID and preserves list position on return.",
+      "toNodeId": "P-S3-ST14",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N5",
+      "toFlowNodeId": "F4-N9",
+      "source": "ux-flow",
+      "id": "TR037"
+    },
+    {
+      "fromNodeId": "P-S4-ST21",
+      "trigger": "Show irreversible delete consequence and require confirmation.",
+      "systemResponse": "Delete the page, update the volume, and announce completion; failure leaves the page present.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "No false success toast; index follows page-record truth.",
+      "toNodeId": "P-S3-ST22",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N6",
+      "toFlowNodeId": "F4-N7",
+      "source": "ux-flow",
+      "id": "TR038"
+    },
+    {
+      "fromNodeId": "P-S4-ST21",
+      "trigger": "Show irreversible delete consequence and require confirmation.",
+      "systemResponse": "Choose Edit, Export, Delete, or Back.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "System share cancellation and Back leave page unchanged.",
+      "toNodeId": "P-S4-ST14",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N6",
+      "toFlowNodeId": "F4-N3",
+      "source": "ux-flow",
+      "id": "TR039"
+    },
+    {
+      "fromNodeId": "P-S3-ST22",
+      "trigger": "Delete the page, update the volume, and announce completion; failure leaves the page present.",
+      "systemResponse": "Return to Page Detail or Volume with accurate local state.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Opening uses stable page ID and preserves list position on return.",
+      "toNodeId": "P-S3-ST14",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N7",
+      "toFlowNodeId": "F4-N9",
+      "source": "ux-flow",
+      "id": "TR040"
+    },
+    {
+      "fromNodeId": "P-S3-ST22",
+      "trigger": "Delete the page, update the volume, and announce completion; failure leaves the page present.",
+      "systemResponse": "Choose Edit, Export, Delete, or Back.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "System share cancellation and Back leave page unchanged.",
+      "toNodeId": "P-S4-ST14",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N7",
+      "toFlowNodeId": "F4-N3",
+      "source": "ux-flow",
+      "id": "TR041"
+    },
+    {
+      "fromNodeId": "P-S3-ST15",
+      "trigger": "If indexing fails, show cached/source pages when possible and offer Rebuild index without implying page loss.",
+      "systemResponse": "Open Volume; load local index while preserving cached rows when available.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Success quietly refreshes; failure becomes ST16.",
+      "toNodeId": "P-S3-ST15",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N8",
+      "toFlowNodeId": "F4-N1",
+      "source": "ux-flow",
+      "id": "TR042"
+    },
+    {
+      "fromNodeId": "P-S3-ST15",
+      "trigger": "If indexing fails, show cached/source pages when possible and offer Rebuild index without implying page loss.",
+      "systemResponse": "Return to Page Detail or Volume with accurate local state.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Opening uses stable page ID and preserves list position on return.",
+      "toNodeId": "P-S3-ST14",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F4",
+      "fromFlowNodeId": "F4-N8",
+      "toFlowNodeId": "F4-N9",
+      "source": "ux-flow",
+      "id": "TR043"
+    },
+    {
+      "fromNodeId": "P-S5-ST20",
+      "trigger": "Offer reminder setup after completion or show current status in Settings.",
+      "systemResponse": "Writer chooses Not now or Continue after contextual privacy-safe explanation.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Not now exits and never triggers authorization.",
+      "toNodeId": "P-S5-ST18",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N1",
+      "toFlowNodeId": "F5-N2",
+      "source": "ux-flow",
+      "id": "TR044"
+    },
+    {
+      "fromNodeId": "P-S5-ST20",
+      "trigger": "Offer reminder setup after completion or show current status in Settings.",
+      "systemResponse": "Return to Today or Settings with actual reminder status; core writing remains available.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Settings return refreshes status.",
+      "toNodeId": "P-S1-ST20",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N1",
+      "toFlowNodeId": "F5-N7",
+      "source": "ux-flow",
+      "id": "TR045"
+    },
+    {
+      "fromNodeId": "P-S5-ST18",
+      "trigger": "Writer chooses Not now or Continue after contextual privacy-safe explanation.",
+      "systemResponse": "Request iOS notification authorization only after Continue.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Not now exits and never triggers authorization.",
+      "toNodeId": "P-S5-ST18",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N2",
+      "toFlowNodeId": "F5-N3",
+      "source": "ux-flow",
+      "id": "TR046"
+    },
+    {
+      "fromNodeId": "P-S5-ST18",
+      "trigger": "Writer chooses Not now or Continue after contextual privacy-safe explanation.",
+      "systemResponse": "Return to Today or Settings with actual reminder status; core writing remains available.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Settings return refreshes status.",
+      "toNodeId": "P-S1-ST20",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N2",
+      "toFlowNodeId": "F5-N7",
+      "source": "ux-flow",
+      "id": "TR047"
+    },
+    {
+      "fromNodeId": "P-S5-ST18",
+      "trigger": "Request iOS notification authorization only after Continue.",
+      "systemResponse": "If allowed, choose a reminder time and schedule privacy-safe copy.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Changed schedule confirmation includes actual time zone/local time.",
+      "toNodeId": "P-S5-ST19",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N3",
+      "toFlowNodeId": "F5-N4",
+      "source": "ux-flow",
+      "id": "TR048"
+    },
+    {
+      "fromNodeId": "P-S5-ST18",
+      "trigger": "Request iOS notification authorization only after Continue.",
+      "systemResponse": "If denied, state that writing still works and offer Open Settings.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "On return, re-read and announce actual authorization; do not assume change.",
+      "toNodeId": "P-S5-ST20",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N3",
+      "toFlowNodeId": "F5-N5",
+      "source": "ux-flow",
+      "id": "TR049"
+    },
+    {
+      "fromNodeId": "P-S5-ST19",
+      "trigger": "If allowed, choose a reminder time and schedule privacy-safe copy.",
+      "systemResponse": "Return to Today or Settings with actual reminder status; core writing remains available.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Settings return refreshes status.",
+      "toNodeId": "P-S1-ST20",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N4",
+      "toFlowNodeId": "F5-N7",
+      "source": "ux-flow",
+      "id": "TR050"
+    },
+    {
+      "fromNodeId": "P-S5-ST20",
+      "trigger": "If denied, state that writing still works and offer Open Settings.",
+      "systemResponse": "Open system Settings; on return, re-read permission without assuming change.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "On return, re-read and announce actual authorization; do not assume change.",
+      "toNodeId": "P-S5-ST20",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N5",
+      "toFlowNodeId": "F5-N6",
+      "source": "ux-flow",
+      "id": "TR051"
+    },
+    {
+      "fromNodeId": "P-S5-ST20",
+      "trigger": "If denied, state that writing still works and offer Open Settings.",
+      "systemResponse": "Return to Today or Settings with actual reminder status; core writing remains available.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Settings return refreshes status.",
+      "toNodeId": "P-S1-ST20",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N5",
+      "toFlowNodeId": "F5-N7",
+      "source": "ux-flow",
+      "id": "TR052"
+    },
+    {
+      "fromNodeId": "P-S5-ST20",
+      "trigger": "Open system Settings; on return, re-read permission without assuming change.",
+      "systemResponse": "If allowed, choose a reminder time and schedule privacy-safe copy.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Changed schedule confirmation includes actual time zone/local time.",
+      "toNodeId": "P-S5-ST19",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N6",
+      "toFlowNodeId": "F5-N4",
+      "source": "ux-flow",
+      "id": "TR053"
+    },
+    {
+      "fromNodeId": "P-S5-ST20",
+      "trigger": "Open system Settings; on return, re-read permission without assuming change.",
+      "systemResponse": "If denied, state that writing still works and offer Open Settings.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "On return, re-read and announce actual authorization; do not assume change.",
+      "toNodeId": "P-S5-ST20",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F5",
+      "fromFlowNodeId": "F5-N6",
+      "toFlowNodeId": "F5-N5",
+      "source": "ux-flow",
+      "id": "TR054"
+    },
+    {
+      "fromNodeId": "P-S1-ST17",
+      "trigger": "Open Today without a lapse gate or repair prompt.",
+      "systemResponse": "Show Welcome back and preserve prior page count; rhythm uses neutral activity marks only.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Normal entry opens with all prior content intact.",
+      "toNodeId": "P-S1-ST17",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F6",
+      "fromFlowNodeId": "F6-N1",
+      "toFlowNodeId": "F6-N2",
+      "source": "ux-flow",
+      "id": "TR055"
+    },
+    {
+      "fromNodeId": "P-S1-ST17",
+      "trigger": "Show Welcome back and preserve prior page count; rhythm uses neutral activity marks only.",
+      "systemResponse": "Start or resume writing through the normal entry.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "No duplicate draft or overwrite of another draft.",
+      "toNodeId": "P-S2-ST8",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F6",
+      "fromFlowNodeId": "F6-N2",
+      "toFlowNodeId": "F6-N3",
+      "source": "ux-flow",
+      "id": "TR056"
+    },
+    {
+      "fromNodeId": "P-S1-ST17",
+      "trigger": "Show Welcome back and preserve prior page count; rhythm uses neutral activity marks only.",
+      "systemResponse": "Open Volume to reread prior pages without reduced access.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Timeout becomes ST16 instead of spinning indefinitely.",
+      "toNodeId": "P-S3-ST13",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F6",
+      "fromFlowNodeId": "F6-N2",
+      "toFlowNodeId": "F6-N4",
+      "source": "ux-flow",
+      "id": "TR057"
+    },
+    {
+      "fromNodeId": "P-S2-ST8",
+      "trigger": "Start or resume writing through the normal entry.",
+      "systemResponse": "Writer resumes authorship without debt, deadline, or lost progress.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Resume opens the same draft ID; Start fresh states the old draft remains.",
+      "toNodeId": "P-S1-ST8",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F6",
+      "fromFlowNodeId": "F6-N3",
+      "toFlowNodeId": "F6-N5",
+      "source": "ux-flow",
+      "id": "TR058"
+    },
+    {
+      "fromNodeId": "P-S3-ST13",
+      "trigger": "Open Volume to reread prior pages without reduced access.",
+      "systemResponse": "Writer resumes authorship without debt, deadline, or lost progress.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Resume opens the same draft ID; Start fresh states the old draft remains.",
+      "toNodeId": "P-S1-ST8",
+      "recovery": "Retain object identity and entered content; recovery nodes keep the prior context available.",
+      "flowId": "F6",
+      "fromFlowNodeId": "F6-N4",
+      "toFlowNodeId": "F6-N5",
+      "source": "ux-flow",
+      "id": "TR059"
+    },
+    {
+      "fromNodeId": "P-S1-ST1",
+      "trigger": "Prompt and Blank page open S2 with distinct draft context.",
+      "systemResponse": "Open S2 while preserving the declared state.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Destination state is visible and announced once.",
+      "toNodeId": "P-S2-ST5",
+      "recovery": "Back/cancel returns to the invoking context without losing content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S1-I1",
+      "id": "TR060"
+    },
+    {
+      "fromNodeId": "P-S1-ST1",
+      "trigger": "Stale reminder deep links land here with neutral inline fallback.",
+      "systemResponse": "Update the declared state or hand off to the named system surface.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Normal entry opens with all prior content intact.",
+      "toNodeId": "P-S1-ST17",
+      "recovery": "Return to the invoking context without losing object identity or entered content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S1-I3",
+      "targetSurface": "",
+      "id": "TR061"
+    },
+    {
+      "fromNodeId": "P-S2-ST5",
+      "trigger": "Text edits atomically autosave under one stable draft/page ID.",
+      "systemResponse": "Update the declared state or hand off to the named system surface.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Status changes once to ST7 or ST10 without moving focus.",
+      "toNodeId": "P-S2-ST6",
+      "recovery": "Return to the invoking context without losing object identity or entered content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S2-I1",
+      "targetSurface": "",
+      "id": "TR062"
+    },
+    {
+      "fromNodeId": "P-S2-ST5",
+      "trigger": "Save failure recovery can invoke system export without changing local state.",
+      "systemResponse": "Update the declared state or hand off to the named system surface.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Retry uses stable ID; success creates one page and announces it.",
+      "toNodeId": "P-S2-ST10",
+      "recovery": "Return to the invoking context without losing object identity or entered content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S2-I3",
+      "targetSurface": "system-surface",
+      "id": "TR063"
+    },
+    {
+      "fromNodeId": "P-S3-ST12",
+      "trigger": "Opening a row pushes S4 and restores Volume scroll on Back.",
+      "systemResponse": "Open S4 while preserving the declared state.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Destination state is visible and announced once.",
+      "toNodeId": "P-S4-ST14",
+      "recovery": "Back/cancel returns to the invoking context without losing content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S3-I1",
+      "id": "TR064"
+    },
+    {
+      "fromNodeId": "P-S3-ST12",
+      "trigger": "Rebuild derives index from stable local page records.",
+      "systemResponse": "Update the declared state or hand off to the named system surface.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Success quietly refreshes; failure becomes ST16.",
+      "toNodeId": "P-S3-ST15",
+      "recovery": "Return to the invoking context without losing object identity or entered content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S3-I2",
+      "targetSurface": "",
+      "id": "TR065"
+    },
+    {
+      "fromNodeId": "P-S3-ST12",
+      "trigger": "No hidden swipe is required for delete or export.",
+      "systemResponse": "Update the declared state or hand off to the named system surface.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "No false success toast; index follows page-record truth.",
+      "toNodeId": "P-S3-ST22",
+      "recovery": "Return to the invoking context without losing object identity or entered content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S3-I3",
+      "targetSurface": "system-surface",
+      "id": "TR066"
+    },
+    {
+      "fromNodeId": "P-S4-ST14",
+      "trigger": "Edit opens S2 with the same page ID.",
+      "systemResponse": "Open S2 while preserving the declared state.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Destination state is visible and announced once.",
+      "toNodeId": "P-S2-ST5",
+      "recovery": "Back/cancel returns to the invoking context without losing content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S4-I1",
+      "id": "TR067"
+    },
+    {
+      "fromNodeId": "P-S4-ST14",
+      "trigger": "Export invokes the system sheet only after explicit selection.",
+      "systemResponse": "Update the declared state or hand off to the named system surface.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "System share cancellation and Back leave page unchanged.",
+      "toNodeId": "P-S4-ST14",
+      "recovery": "Return to the invoking context without losing object identity or entered content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S4-I2",
+      "targetSurface": "system-surface",
+      "id": "TR068"
+    },
+    {
+      "fromNodeId": "P-S4-ST14",
+      "trigger": "Delete always requires C13; system share cancellation returns here.",
+      "systemResponse": "Update the declared state or hand off to the named system surface.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Cancel restores focus to Delete; confirm shows pending then ST22.",
+      "toNodeId": "P-S4-ST21",
+      "recovery": "Return to the invoking context without losing object identity or entered content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S4-I3",
+      "targetSurface": "",
+      "id": "TR069"
+    },
+    {
+      "fromNodeId": "P-S5-ST18",
+      "trigger": "Continue invokes iOS authorization once.",
+      "systemResponse": "Update the declared state or hand off to the named system surface.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Not now exits and never triggers authorization.",
+      "toNodeId": "P-S5-ST18",
+      "recovery": "Return to the invoking context without losing object identity or entered content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S5-I1",
+      "targetSurface": "system-surface",
+      "id": "TR070"
+    },
+    {
+      "fromNodeId": "P-S5-ST18",
+      "trigger": "Open Settings performs a system handoff; foreground refreshes permission.",
+      "systemResponse": "Update the declared state or hand off to the named system surface.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "On return, re-read and announce actual authorization; do not assume change.",
+      "toNodeId": "P-S5-ST20",
+      "recovery": "Return to the invoking context without losing object identity or entered content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S5-I2",
+      "targetSurface": "system-surface",
+      "id": "TR071"
+    },
+    {
+      "fromNodeId": "P-S5-ST18",
+      "trigger": "Time changes only schedule after authorization; Disable updates actual system schedule.",
+      "systemResponse": "Update the declared state or hand off to the named system surface.",
+      "motion": "Native transition; direct state change under Reduce Motion.",
+      "feedback": "Changed schedule confirmation includes actual time zone/local time.",
+      "toNodeId": "P-S5-ST19",
+      "recovery": "Return to the invoking context without losing object identity or entered content.",
+      "source": "ui-interaction",
+      "uiInteractionId": "S5-I3",
+      "targetSurface": "system-surface",
+      "id": "TR072"
+    }
+  ],
+  "failureHooks": [
+    {
+      "id": "FH1",
+      "area": "interaction",
+      "trigger": "Today: ST1",
+      "injectedOutcome": "Show a calm empty-volume heading, C2, and no history/rhythm score.",
+      "expectedTruth": "Opening either choice presents S2 immediately."
+    },
+    {
+      "id": "FH2",
+      "area": "system-surface",
+      "trigger": "Today: ST19",
+      "injectedOutcome": "Secondary settings row reads the scheduled local time; it never competes with writing entry.",
+      "expectedTruth": "Foreground refresh corrects stale permission/time truth."
+    },
+    {
+      "id": "FH3",
+      "area": "persistence",
+      "trigger": "Editor: ST5",
+      "injectedOutcome": "Empty C5 with insertion focus; Save disabled with accessible reason 'Write something to save'.",
+      "expectedTruth": "Close returns directly because no content exists."
+    },
+    {
+      "id": "FH4",
+      "area": "persistence",
+      "trigger": "Editor: ST9",
+      "injectedOutcome": "C6 reads 'Offline. Drafts and pages still save on this iPhone.'; network-only prompt updates stop.",
+      "expectedTruth": "Core editing and save behave normally."
+    },
+    {
+      "id": "FH5",
+      "area": "interaction",
+      "trigger": "Editor: ST10",
+      "injectedOutcome": "C10/C6 names the exact failed operation, keeps prose visible/editable, and uses warning text/symbol rather than blanking the screen.",
+      "expectedTruth": "Retry uses stable ID; success creates one page and announces it."
+    },
+    {
+      "id": "FH6",
+      "area": "persistence",
+      "trigger": "Editor: ST21",
+      "injectedOutcome": "C13 names the retained draft and irreversible consequence; Cancel is safe and visible before destructive action.",
+      "expectedTruth": "Cancel returns focus to Close; failure preserves content and says it remains."
+    },
+    {
+      "id": "FH7",
+      "area": "persistence",
+      "trigger": "Editor: ST23",
+      "injectedOutcome": "Prose reflows without truncation, canvas scrolls above keyboard, controls wrap/menu as needed, and motion becomes direct state change.",
+      "expectedTruth": "VoiceOver order remains navigation, prompt context, prose, status; status does not interrupt typing."
+    },
+    {
+      "id": "FH8",
+      "area": "interaction",
+      "trigger": "Volume: ST15",
+      "injectedOutcome": "Keep confirmed C8 rows interactive; C6 says 'Updating the list…' without replacing content.",
+      "expectedTruth": "Success quietly refreshes; failure becomes ST16."
+    },
+    {
+      "id": "FH9",
+      "area": "persistence",
+      "trigger": "Volume: ST16",
+      "injectedOutcome": "Keep verified rows when available; C10 says 'The page list may be incomplete. Your saved pages were not reported deleted.'",
+      "expectedTruth": "Recovery announces list result and never fabricates a deletion."
+    },
+    {
+      "id": "FH10",
+      "area": "interaction",
+      "trigger": "Volume: ST17",
+      "injectedOutcome": "C9 shows neutral dates/counts; empty dates share the same treatment and no lapse banner appears.",
+      "expectedTruth": "All prior content remains accessible."
+    },
+    {
+      "id": "FH11",
+      "area": "persistence",
+      "trigger": "Volume: ST22",
+      "injectedOutcome": "On success remove only the named row and announce 'Page deleted'; on failure keep it and show Retry.",
+      "expectedTruth": "No false success toast; index follows page-record truth."
+    },
+    {
+      "id": "FH12",
+      "area": "interaction",
+      "trigger": "Page Detail: ST14",
+      "injectedOutcome": "Show full prose and local identity; C11 exposes Edit, Export, Delete with Delete visually separated.",
+      "expectedTruth": "System share cancellation and Back leave page unchanged."
+    }
+  ],
+  "runtimeChecks": [
+    {
+      "id": "RC1",
+      "category": "accessibility",
+      "case": "Large text and assistive order",
+      "deviceOrSetting": "Supported device",
+      "expected": "No clipping; focus, names, values, and state meaning remain usable.",
+      "status": "not-tested",
+      "evidence": ""
+    },
+    {
+      "id": "RC2",
+      "category": "accessibility",
+      "case": "VoiceOver/TalkBack and non-color state feedback",
+      "deviceOrSetting": "Supported device",
+      "expected": "Core actions, status changes, and recovery are announced in order.",
+      "status": "not-tested",
+      "evidence": ""
+    },
+    {
+      "id": "RC3",
+      "category": "interaction",
+      "case": "Keyboard, focus, and back interruption",
+      "deviceOrSetting": "Editor with visible keyboard",
+      "expected": "Draft identity and entered text survive dismissal or backgrounding.",
+      "status": "not-tested",
+      "evidence": ""
+    },
+    {
+      "id": "RC4",
+      "category": "system",
+      "case": "Permission denial and Settings return",
+      "deviceOrSetting": "Notification settings",
+      "expected": "Writing remains available and status is re-read on return.",
+      "status": "not-tested",
+      "evidence": ""
+    },
+    {
+      "id": "RC5",
+      "category": "lifecycle",
+      "case": "Background and termination restore",
+      "deviceOrSetting": "Supported device",
+      "expected": "Draft/page identity and current destination restore truthfully.",
+      "status": "not-tested",
+      "evidence": ""
+    },
+    {
+      "id": "RC6",
+      "category": "recovery",
+      "case": "Persistence, index, duplicate submission, and destructive failure injection",
+      "deviceOrSetting": "Deterministic test seam",
+      "expected": "Text remains visible, stable IDs are reused, and false success is impossible.",
+      "status": "not-tested",
+      "evidence": ""
+    }
+  ],
+  "testCases": [
+    {
+      "id": "TC1",
+      "flowId": "F1",
+      "preconditions": [
+        "App installed",
+        "No saved pages",
+        "No reminder decision required"
+      ],
+      "actions": [
+        "Open Today in first-use state.",
+        "Choose the available prompt or Blank page; Blank remains enabled while prompt loads or fails.",
+        "Enter prose in a new draft.",
+        "Atomically autosave draft changes locally and expose saving/saved truth.",
+        "Choose Save page; create or reuse one stable page ID.",
+        "Show saved-page completion with excerpt, word count, and Saved on this iPhone status.",
+        "On exit with text, keep the autosaved draft or confirm discard; cancellation returns to editing.",
+        "On page-save failure, retain text and offer Retry, Continue editing, and system export/copy.",
+        "Open the saved page in Volume or return to Today with one page present."
+      ],
+      "expectedResult": "Exactly one local page exists, appears in Volume, and remains readable after relaunch.",
+      "status": "not-tested",
+      "evidence": "",
+      "coveredStateIds": [
+        "ST1",
+        "ST10",
+        "ST11",
+        "ST16",
+        "ST21",
+        "ST4",
+        "ST5",
+        "ST6",
+        "ST7"
+      ],
+      "interruption": "Every text change is associated with a stable draft ID; relaunch restores it. Save is idempotent and never creates a second page for the same pending operation."
+    },
+    {
+      "id": "TC2",
+      "flowId": "F2",
+      "preconditions": [
+        "App relaunch or Today selected"
+      ],
+      "actions": [
+        "Open Today and inspect for an unfinished draft.",
+        "If a draft exists, offer Resume and Start fresh; otherwise offer prompt and Blank page.",
+        "Resume the same retained draft.",
+        "Start fresh; preserve the prior draft until explicit discard or later resolution.",
+        "Continue through the same autosave and save contract as F1."
+      ],
+      "expectedResult": "The intended draft is open without overwritten or duplicate content.",
+      "status": "not-tested",
+      "evidence": "",
+      "coveredStateIds": [
+        "ST6",
+        "ST8"
+      ],
+      "interruption": "Scene restoration returns to the same draft when possible; otherwise Today offers an explicit Resume action."
+    },
+    {
+      "id": "TC3",
+      "flowId": "F3",
+      "preconditions": [
+        "Connectivity unavailable or a local persistence/index operation fails"
+      ],
+      "actions": [
+        "Today or Editor detects unavailable prompt/network or failed persistence.",
+        "Choose Blank page and continue fully local writing.",
+        "Name whether draft save, page save, or volume index failed and what remains safe.",
+        "Retry the failed local operation using the same draft/page identity.",
+        "Continue editing or explicitly export/copy retained prose through the system sheet.",
+        "Text is retained locally or under explicit user control, and the UI reports the actual page/index state."
+      ],
+      "expectedResult": "No text is silently discarded and a usable next action remains.",
+      "status": "not-tested",
+      "evidence": "",
+      "coveredStateIds": [
+        "ST10",
+        "ST4",
+        "ST5"
+      ],
+      "interruption": "Retained draft state is persisted before any external share handoff; cancellation returns to the same recovery context."
+    },
+    {
+      "id": "TC4",
+      "flowId": "F4",
+      "preconditions": [
+        "At least one local page or a valid page deep link"
+      ],
+      "actions": [
+        "Open Volume; load local index while preserving cached rows when available.",
+        "Open a page by stable page ID.",
+        "Choose Edit, Export, Delete, or Back.",
+        "Edit through the editor and save back to the same page ID.",
+        "Open system share/export only after explicit action; cancel returns unchanged.",
+        "Show irreversible delete consequence and require confirmation.",
+        "Delete the page, update the volume, and announce completion; failure leaves the page present.",
+        "If indexing fails, show cached/source pages when possible and offer Rebuild index without implying page loss.",
+        "Return to Page Detail or Volume with accurate local state."
+      ],
+      "expectedResult": "The selected management action completes or cancels without unintended content change.",
+      "status": "not-tested",
+      "evidence": "",
+      "coveredStateIds": [
+        "ST14",
+        "ST15",
+        "ST21",
+        "ST22",
+        "ST7"
+      ],
+      "interruption": "Page identity and unsaved edits restore; external share cancellation and system termination do not change the local page."
+    },
+    {
+      "id": "TC5",
+      "flowId": "F5",
+      "preconditions": [
+        "First page saved or Settings opened"
+      ],
+      "actions": [
+        "Offer reminder setup after completion or show current status in Settings.",
+        "Writer chooses Not now or Continue after contextual privacy-safe explanation.",
+        "Request iOS notification authorization only after Continue.",
+        "If allowed, choose a reminder time and schedule privacy-safe copy.",
+        "If denied, state that writing still works and offer Open Settings.",
+        "Open system Settings; on return, re-read permission without assuming change.",
+        "Return to Today or Settings with actual reminder status; core writing remains available."
+      ],
+      "expectedResult": "Reminder status and scheduled time match system truth, or the user safely declines.",
+      "status": "not-tested",
+      "evidence": "",
+      "coveredStateIds": [
+        "ST18",
+        "ST19",
+        "ST20"
+      ],
+      "interruption": "No permission prompt repeats automatically; settings return refreshes status and preserves the intended time only when authorization allows it."
+    },
+    {
+      "id": "TC6",
+      "flowId": "F6",
+      "preconditions": [
+        "One or more missed calendar days",
+        "Prior pages may exist"
+      ],
+      "actions": [
+        "Open Today without a lapse gate or repair prompt.",
+        "Show Welcome back and preserve prior page count; rhythm uses neutral activity marks only.",
+        "Start or resume writing through the normal entry.",
+        "Open Volume to reread prior pages without reduced access.",
+        "Writer resumes authorship without debt, deadline, or lost progress."
+      ],
+      "expectedResult": "A new or prior page is reachable with no punitive lapse treatment.",
+      "status": "not-tested",
+      "evidence": "",
+      "coveredStateIds": [
+        "ST13",
+        "ST17",
+        "ST8"
+      ],
+      "interruption": "Normal draft and navigation restoration rules apply; absence length does not alter content ownership or access."
+    }
+  ],
+  "coverage": [
+    {
+      "sourceScreenId": "S1",
+      "requiredStateIds": [
+        "ST1",
+        "ST2",
+        "ST3",
+        "ST4",
+        "ST8",
+        "ST17",
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "prototypeNodeIds": [
+        "P-S1-ST1",
+        "P-S1-ST2",
+        "P-S1-ST3",
+        "P-S1-ST4",
+        "P-S1-ST8",
+        "P-S1-ST17",
+        "P-S1-ST18",
+        "P-S1-ST19",
+        "P-S1-ST20",
+        "P-S1-ST23"
+      ],
+      "transitionIds": [
+        "TR001",
+        "TR002",
+        "TR015",
+        "TR016",
+        "TR017",
+        "TR020",
+        "TR021",
+        "TR045",
+        "TR047",
+        "TR050",
+        "TR052",
+        "TR055",
+        "TR056",
+        "TR057",
+        "TR058",
+        "TR059",
+        "TR060",
+        "TR061"
+      ],
+      "interactionIds": [
+        "S1-I1",
+        "S1-I2",
+        "S1-I3"
+      ],
+      "acceptanceSignals": [
+        "Blank page remains operable during prompt loading/failure.",
+        "A seven-day lapse produces no punitive or lost-content treatment.",
+        "Large text and VoiceOver can reach both entry choices and Settings."
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceScreenId": "S2",
+      "requiredStateIds": [
+        "ST5",
+        "ST6",
+        "ST7",
+        "ST8",
+        "ST9",
+        "ST10",
+        "ST11",
+        "ST21",
+        "ST23"
+      ],
+      "prototypeNodeIds": [
+        "P-S2-ST5",
+        "P-S2-ST6",
+        "P-S2-ST7",
+        "P-S2-ST8",
+        "P-S2-ST9",
+        "P-S2-ST10",
+        "P-S2-ST11",
+        "P-S2-ST21",
+        "P-S2-ST23"
+      ],
+      "transitionIds": [
+        "TR002",
+        "TR003",
+        "TR004",
+        "TR005",
+        "TR006",
+        "TR007",
+        "TR008",
+        "TR009",
+        "TR010",
+        "TR011",
+        "TR012",
+        "TR013",
+        "TR014",
+        "TR016",
+        "TR017",
+        "TR018",
+        "TR019",
+        "TR020",
+        "TR021",
+        "TR022",
+        "TR023",
+        "TR024",
+        "TR025",
+        "TR026",
+        "TR027",
+        "TR028",
+        "TR032",
+        "TR036",
+        "TR056",
+        "TR058",
+        "TR060",
+        "TR062",
+        "TR063",
+        "TR067"
+      ],
+      "interactionIds": [
+        "S2-I1",
+        "S2-I2",
+        "S2-I3",
+        "S2-I4"
+      ],
+      "acceptanceSignals": [
+        "Force-quit restores latest retained text.",
+        "Injected save failure leaves prose visible and retry/export accessible.",
+        "Repeated Save for one pending operation creates only one page.",
+        "At large text with keyboard visible, Save and Close remain reachable."
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceScreenId": "S3",
+      "requiredStateIds": [
+        "ST12",
+        "ST13",
+        "ST14",
+        "ST15",
+        "ST16",
+        "ST17",
+        "ST22",
+        "ST23"
+      ],
+      "prototypeNodeIds": [
+        "P-S3-ST12",
+        "P-S3-ST13",
+        "P-S3-ST14",
+        "P-S3-ST15",
+        "P-S3-ST16",
+        "P-S3-ST17",
+        "P-S3-ST22",
+        "P-S3-ST23"
+      ],
+      "transitionIds": [
+        "TR009",
+        "TR011",
+        "TR014",
+        "TR029",
+        "TR030",
+        "TR035",
+        "TR036",
+        "TR037",
+        "TR038",
+        "TR040",
+        "TR041",
+        "TR042",
+        "TR043",
+        "TR057",
+        "TR059",
+        "TR064",
+        "TR065",
+        "TR066"
+      ],
+      "interactionIds": [
+        "S3-I1",
+        "S3-I2",
+        "S3-I3"
+      ],
+      "acceptanceSignals": [
+        "Confirmed rows remain usable during reindex.",
+        "Index failure never claims pages were deleted.",
+        "Lapse state contains no broken/repair language.",
+        "Large text preserves every page and recovery action."
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceScreenId": "S4",
+      "requiredStateIds": [
+        "ST14",
+        "ST21",
+        "ST22",
+        "ST23"
+      ],
+      "prototypeNodeIds": [
+        "P-S4-ST14",
+        "P-S4-ST21",
+        "P-S4-ST22",
+        "P-S4-ST23"
+      ],
+      "transitionIds": [
+        "TR029",
+        "TR031",
+        "TR032",
+        "TR033",
+        "TR034",
+        "TR035",
+        "TR037",
+        "TR038",
+        "TR039",
+        "TR041",
+        "TR064",
+        "TR067",
+        "TR068",
+        "TR069"
+      ],
+      "interactionIds": [
+        "S4-I1",
+        "S4-I2",
+        "S4-I3"
+      ],
+      "acceptanceSignals": [
+        "Edit preserves page identity.",
+        "Export cancellation changes nothing.",
+        "Delete cannot complete without named confirmation and failure leaves the page present."
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceScreenId": "S5",
+      "requiredStateIds": [
+        "ST18",
+        "ST19",
+        "ST20",
+        "ST23"
+      ],
+      "prototypeNodeIds": [
+        "P-S5-ST18",
+        "P-S5-ST19",
+        "P-S5-ST20",
+        "P-S5-ST23"
+      ],
+      "transitionIds": [
+        "TR044",
+        "TR045",
+        "TR046",
+        "TR047",
+        "TR048",
+        "TR049",
+        "TR050",
+        "TR051",
+        "TR052",
+        "TR053",
+        "TR054",
+        "TR070",
+        "TR071",
+        "TR072"
+      ],
+      "interactionIds": [
+        "S5-I1",
+        "S5-I2",
+        "S5-I3"
+      ],
+      "acceptanceSignals": [
+        "No system prompt appears before explicit Continue.",
+        "Denial leaves writing available.",
+        "Settings return reflects actual permission.",
+        "Notification preview contains no prose, title, count, or lapse claim."
+      ],
+      "status": "covered"
+    }
+  ],
+  "interactionCoverage": [
+    {
+      "id": "S1-I1",
+      "screenId": "S1",
+      "action": "Prompt and Blank page open S2 with distinct draft context.",
+      "targetScreenIds": [
+        "S2"
+      ],
+      "targetStateIds": [
+        "ST4"
+      ],
+      "transitionIds": [
+        "TR060"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S1-I2",
+      "screenId": "S1",
+      "action": "Today and Volume preserve their navigation state.",
+      "targetScreenIds": [],
+      "targetStateIds": [],
+      "transitionIds": [],
+      "status": "rule-only"
+    },
+    {
+      "id": "S1-I3",
+      "screenId": "S1",
+      "action": "Stale reminder deep links land here with neutral inline fallback.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST17"
+      ],
+      "transitionIds": [
+        "TR061"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S2-I1",
+      "screenId": "S2",
+      "action": "Text edits atomically autosave under one stable draft/page ID.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST6"
+      ],
+      "transitionIds": [
+        "TR062"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S2-I2",
+      "screenId": "S2",
+      "action": "Interactive dismissal is blocked or confirmed for non-empty content.",
+      "targetScreenIds": [],
+      "targetStateIds": [],
+      "transitionIds": [],
+      "status": "rule-only"
+    },
+    {
+      "id": "S2-I3",
+      "screenId": "S2",
+      "action": "Save failure recovery can invoke system export without changing local state.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST10"
+      ],
+      "transitionIds": [
+        "TR063"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S2-I4",
+      "screenId": "S2",
+      "action": "Optional elapsed time is secondary and never a score.",
+      "targetScreenIds": [],
+      "targetStateIds": [],
+      "transitionIds": [],
+      "status": "rule-only"
+    },
+    {
+      "id": "S3-I1",
+      "screenId": "S3",
+      "action": "Opening a row pushes S4 and restores Volume scroll on Back.",
+      "targetScreenIds": [
+        "S4"
+      ],
+      "targetStateIds": [],
+      "transitionIds": [
+        "TR064"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S3-I2",
+      "screenId": "S3",
+      "action": "Rebuild derives index from stable local page records.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST15"
+      ],
+      "transitionIds": [
+        "TR065"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S3-I3",
+      "screenId": "S3",
+      "action": "No hidden swipe is required for delete or export.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST22"
+      ],
+      "transitionIds": [
+        "TR066"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S4-I1",
+      "screenId": "S4",
+      "action": "Edit opens S2 with the same page ID.",
+      "targetScreenIds": [
+        "S2"
+      ],
+      "targetStateIds": [],
+      "transitionIds": [
+        "TR067"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S4-I2",
+      "screenId": "S4",
+      "action": "Export invokes the system sheet only after explicit selection.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST14"
+      ],
+      "transitionIds": [
+        "TR068"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S4-I3",
+      "screenId": "S4",
+      "action": "Delete always requires C13; system share cancellation returns here.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST21"
+      ],
+      "transitionIds": [
+        "TR069"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S5-I1",
+      "screenId": "S5",
+      "action": "Continue invokes iOS authorization once.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST18"
+      ],
+      "transitionIds": [
+        "TR070"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S5-I2",
+      "screenId": "S5",
+      "action": "Open Settings performs a system handoff; foreground refreshes permission.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST20"
+      ],
+      "transitionIds": [
+        "TR071"
+      ],
+      "status": "mapped"
+    },
+    {
+      "id": "S5-I3",
+      "screenId": "S5",
+      "action": "Time changes only schedule after authorization; Disable updates actual system schedule.",
+      "targetScreenIds": [],
+      "targetStateIds": [
+        "ST19"
+      ],
+      "transitionIds": [
+        "TR072"
+      ],
+      "status": "mapped"
+    }
+  ],
+  "deliverables": [
+    {
+      "path": "prototype-map.md",
+      "type": "behavior-contract",
+      "status": "planned"
+    },
+    {
+      "path": "prototype-test-plan.md",
+      "type": "runtime-test-plan",
+      "status": "planned"
+    },
+    {
+      "path": "ui-prototype-alignment.json",
+      "type": "traceability-report",
+      "status": "planned"
+    }
+  ],
+  "openQuestions": [
+    "Run the UI-to-prototype alignment validator before any visual prototype is presented as interactive.",
+    "Build a narrow executable prototype before marking any runtime check pass."
+  ]
+}

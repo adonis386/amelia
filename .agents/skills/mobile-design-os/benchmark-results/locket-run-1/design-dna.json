@@ -1,0 +1,597 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "referenceProduct": "Locket Widget 2.58.x",
+    "analysisMode": "analyze-and-adapt",
+    "targetProduct": "HomeSignal — private family check-ins",
+    "platform": "cross-platform",
+    "generatedAt": "2026-08-05"
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/screenshots/01.jpg",
+      "screen": "iOS marketing: friend photos on the Home Screen",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "First-party marketing composition; not a complete runtime flow."
+    },
+    {
+      "id": "E2",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/screenshots/02.jpg",
+      "screen": "iOS marketing: send pictures to friends' Home Screens",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Does not establish permission or delivery behavior."
+    },
+    {
+      "id": "E3",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/screenshots/03.jpg",
+      "screen": "iOS marketing: weekly Rollcall",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Promotional collection state."
+    },
+    {
+      "id": "E4",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/screenshots/04.jpg",
+      "screen": "iOS marketing: chat and replies",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Static marketing state; moderation and failure behavior are absent."
+    },
+    {
+      "id": "E5",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/screenshots/05.jpg",
+      "screen": "iOS marketing: passive photo receipt",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Does not prove actual widget update timing."
+    },
+    {
+      "id": "E6",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/screenshots/06.jpg",
+      "screen": "iOS marketing: widget-to-camera capture path",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Shows the promoted camera action, not the complete send lifecycle."
+    },
+    {
+      "id": "E7",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/screenshots/07.jpg",
+      "screen": "iOS marketing: history and reactions",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Retention, deletion, and privacy controls are not shown."
+    },
+    {
+      "id": "E8",
+      "kind": "store-listing",
+      "source": "benchmarks/locket-inspired-close-friends/app-store-metadata.json",
+      "screen": "Frozen Apple Search API metadata for version 2.58.0",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "First-party promotional metadata and original screenshot URLs."
+    },
+    {
+      "id": "E9",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/android-screenshots/01.webp",
+      "screen": "Android marketing: Home Screen widget",
+      "platform": "android",
+      "capturedAt": "2026-08-05",
+      "notes": "Marketing composition; launcher behavior is not established."
+    },
+    {
+      "id": "E10",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/android-screenshots/02.webp",
+      "screen": "Android marketing: send to friends' Home Screens",
+      "platform": "android",
+      "capturedAt": "2026-08-05",
+      "notes": "Does not prove delivery semantics."
+    },
+    {
+      "id": "E11",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/android-screenshots/03.webp",
+      "screen": "Android marketing: chat and replies",
+      "platform": "android",
+      "capturedAt": "2026-08-05",
+      "notes": "Static promotional state."
+    },
+    {
+      "id": "E12",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/android-screenshots/04.webp",
+      "screen": "Android marketing: passive photo receipt",
+      "platform": "android",
+      "capturedAt": "2026-08-05",
+      "notes": "Does not prove freshness or update timing."
+    },
+    {
+      "id": "E13",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/android-screenshots/05.webp",
+      "screen": "Android marketing: widget-to-camera capture",
+      "platform": "android",
+      "capturedAt": "2026-08-05",
+      "notes": "Permission and error states are absent."
+    },
+    {
+      "id": "E14",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/android-screenshots/06.webp",
+      "screen": "Android marketing: bounded friend list and removal",
+      "platform": "android",
+      "capturedAt": "2026-08-05",
+      "notes": "Shows promoted relationship controls, not their complete behavior."
+    },
+    {
+      "id": "E15",
+      "kind": "screenshot",
+      "source": "benchmarks/locket-inspired-close-friends/evidence/android-screenshots/07.webp",
+      "screen": "Android marketing: history, messages, reactions, and sharing",
+      "platform": "android",
+      "capturedAt": "2026-08-05",
+      "notes": "Retention and recovery behavior are absent."
+    },
+    {
+      "id": "E16",
+      "kind": "store-listing",
+      "source": "https://apps.apple.com/us/app/locket-widget/id1600525061",
+      "screen": "Current US App Store listing",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Page showed 2.58.1; privacy information is developer-declared."
+    },
+    {
+      "id": "E17",
+      "kind": "store-listing",
+      "source": "https://play.google.com/store/apps/details?id=com.locket.Locket",
+      "screen": "Current US Google Play listing",
+      "platform": "android",
+      "capturedAt": "2026-08-05",
+      "notes": "Updated 2026-08-04; data safety is developer-declared."
+    }
+  ],
+  "productMechanics": {
+    "coreValue": "Create ambient closeness with a bounded circle by placing current personal content on the Home Screen.",
+    "jobToBeDone": "When close people are apart, make ordinary presence visible and replyable without composing a public post or full conversation.",
+    "activationMoment": "A first accepted connection sends content that appears on the recipient's configured widget.",
+    "coreLoop": [
+      {
+        "step": "See a friend's new photo on the Home Screen.",
+        "evidence": ["E1", "E5", "E9", "E12"]
+      },
+      {
+        "step": "Tap the widget to open capture.",
+        "evidence": ["E6", "E13", "E16", "E17"]
+      },
+      {
+        "step": "Capture, choose recipients, and send.",
+        "evidence": ["E2", "E6", "E10", "E13"]
+      },
+      {
+        "step": "Recipients view, react, chat, or reply with another photo.",
+        "evidence": ["E4", "E7", "E11", "E15"]
+      }
+    ],
+    "returnLoop": [
+      {
+        "mechanism": "Passive Home Screen receipt prompts a reciprocal photo.",
+        "evidence": ["E1", "E5", "E9", "E12"]
+      },
+      {
+        "mechanism": "Chat, reactions, and history extend the relationship thread.",
+        "evidence": ["E4", "E7", "E11", "E15"]
+      },
+      {
+        "mechanism": "Rollcall and history collect exchanges over time.",
+        "evidence": ["E3", "E7", "E15"]
+      }
+    ],
+    "emotionalDrivers": [
+      {
+        "driver": "belonging and ambient presence",
+        "confidence": "high",
+        "evidence": ["E1", "E5", "E9", "E12"]
+      },
+      {
+        "driver": "reciprocity",
+        "confidence": "high",
+        "evidence": ["E6", "E13", "E16", "E17"]
+      },
+      {
+        "driver": "shared-memory collection",
+        "confidence": "medium",
+        "evidence": ["E3", "E7", "E15"]
+      }
+    ],
+    "growthMechanisms": [
+      {
+        "mechanism": "Inviting close contacts grows a bounded network capped at 20 friends.",
+        "evidence": ["E8", "E14", "E16", "E17"]
+      }
+    ],
+    "ethicalRisks": [
+      {
+        "risk": "Home Screen content may expose private relationships or moments to someone viewing an unlocked device.",
+        "confidence": "high",
+        "evidence": ["E1", "E5", "E9", "E12"]
+      },
+      {
+        "risk": "Private image exchange still requires consent, blocking, reporting, retention, and abuse handling.",
+        "confidence": "medium",
+        "evidence": ["E4", "E7", "E11", "E15"]
+      },
+      {
+        "risk": "The word instant may create a false freshness expectation for system-managed widgets and network delivery.",
+        "confidence": "medium",
+        "evidence": ["E8", "E16", "E17"]
+      }
+    ]
+  },
+  "ux": {
+    "navigation": {
+      "referenceFinding": "The evidence shows widget entry, capture, chat, history, and friend management but not a complete top-level navigation model.",
+      "targetDecision": "Use Home, Circle, History, and Settings; open composition and member management as focused tasks.",
+      "confidence": "medium"
+    },
+    "primaryActions": [
+      {
+        "context": "target Home",
+        "action": "choose a labeled status and confirm recipients plus expiry",
+        "feedback": "show per-recipient sending and delivery state",
+        "recovery": "retry failed recipients or withdraw the current status"
+      },
+      {
+        "context": "target incoming status",
+        "action": "acknowledge, call, or send a status back",
+        "feedback": "show the selected explicit response",
+        "recovery": "briefly undo acknowledgement and confirm before dialing"
+      },
+      {
+        "context": "target empty Circle",
+        "action": "invite by link, QR/code, phone, or email",
+        "feedback": "show invitation state and expiry",
+        "recovery": "resend, cancel, or choose another method"
+      }
+    ],
+    "feedbackPatterns": [
+      {
+        "referencePattern": "Home Screen receipt acts as ambient feedback.",
+        "targetPattern": "Show a labeled status with sender, update time, expiry, and freshness on widget and in app.",
+        "evidence": ["E1", "E5", "E9", "E12"]
+      },
+      {
+        "referencePattern": "Reactions and chat acknowledge a photo.",
+        "targetPattern": "Use explicit Seen, Calling, and Thinking of you too responses.",
+        "evidence": ["E4", "E11"]
+      }
+    ],
+    "states": [
+      "no family members",
+      "invitation pending, accepted, expired, declined, or canceled",
+      "contacts not requested, limited, allowed, or denied",
+      "notifications not requested, allowed, denied, or system-muted",
+      "widget absent, configured, refresh pending, current, stale, expired, or unsupported",
+      "status draft, sending, delivered, partially delivered, failed, retrying, withdrawn, superseded, or expired",
+      "recipient muted, blocked, removed, offline, or unavailable",
+      "offline with retained draft",
+      "conflicting newer status from another device",
+      "large text, screen reader, reduced motion, high contrast, and one-handed use",
+      "confirmed member removal, circle exit, history deletion, and account deletion"
+    ],
+    "deviceIntegrations": [
+      {
+        "integration": "contacts",
+        "targetRule": "Keep optional; offer invite link, QR/code, and manual entry before a contextual request."
+      },
+      {
+        "integration": "notifications",
+        "targetRule": "Request after connection or explicit opt-in and retain an in-app inbox after denial."
+      },
+      {
+        "integration": "widgets",
+        "targetRule": "Treat as optional surface activation; show pending, stale, expired, and unsupported states with a deep-link fallback."
+      },
+      {
+        "integration": "system dialer",
+        "targetRule": "Confirm before handoff and do not request call-log or phone-state access for the core loop."
+      }
+    ],
+    "platformPatterns": [
+      {
+        "platform": "ios",
+        "rule": "Use WidgetKit families, deep links, semantic notifications, Dynamic Type, VoiceOver, safe areas, and at least 44 × 44 pt controls."
+      },
+      {
+        "platform": "android",
+        "rule": "Account for launcher resizing and battery restrictions; use predictive back, edge-to-edge insets, scalable text, TalkBack, and at least 48 × 48 dp controls."
+      },
+      {
+        "platform": "cross-platform",
+        "rule": "Do not promise identical widget dimensions, controls, update timing, or setup steps."
+      }
+    ]
+  },
+  "visual": {
+    "characteristics": [
+      {
+        "finding": "Locket marketing uses near-black fields, warm yellow emphasis, large white headlines, device silhouettes, and full-bleed personal photography.",
+        "confidence": "high",
+        "evidence": ["E1", "E2", "E5", "E6", "E9", "E10", "E12", "E13"]
+      },
+      {
+        "finding": "HomeSignal replaces photo dominance with calm, high-legibility semantic status cards.",
+        "confidence": "high",
+        "evidence": ["E1", "E5", "E9", "E12"]
+      }
+    ],
+    "colorTokens": [
+      {
+        "role": "warm-canvas",
+        "value": "#F5F3EE",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E1", "E9"],
+        "notes": "Original target specification; evidence supports differentiation from Locket, not this exact value."
+      },
+      {
+        "role": "raised-surface",
+        "value": "#FFFFFF",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E1", "E9"],
+        "notes": "Original target specification, not sampled from Locket."
+      },
+      {
+        "role": "primary-ink",
+        "value": "#17201B",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E1", "E9"],
+        "notes": "Original target specification; validate contrast in implementation."
+      },
+      {
+        "role": "status-okay",
+        "value": "#2F6F4E",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E1", "E5"],
+        "notes": "Original semantic color; always pair with icon and label."
+      },
+      {
+        "role": "status-call",
+        "value": "#A95F20",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E4", "E11"],
+        "notes": "Original semantic color; not emergency red and not sampled from Locket."
+      },
+      {
+        "role": "status-thinking",
+        "value": "#3C5F8A",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E4", "E11"],
+        "notes": "Original semantic color; always pair with icon and label."
+      },
+      {
+        "role": "status-muted-expired",
+        "value": "#6D6F6B",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E5", "E12"],
+        "notes": "Original target specification for non-current status; freshness also changes copy and iconography."
+      }
+    ],
+    "typography": [
+      {
+        "system": "Platform system sans with semantic text styles",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E1", "E9"],
+        "notes": "Original target rule, not a Locket marketing-font identification."
+      }
+    ],
+    "spacingAndLayout": [
+      {
+        "role": "base-grid",
+        "value": {
+          "amount": 4,
+          "unit": "pt-or-dp"
+        },
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E6", "E13"],
+        "notes": "Deliberate target specification; not measured from screenshots."
+      },
+      {
+        "rule": "Stack status choices vertically, support one-handed use, and let cards and actions grow or scroll with text scaling."
+      }
+    ],
+    "shapeAndElevation": [
+      {
+        "role": "status-card-radius",
+        "value": {
+          "min": 16,
+          "max": 20,
+          "unit": "pt-or-dp"
+        },
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E1", "E9"],
+        "notes": "Original target range, not a Locket measurement."
+      },
+      {
+        "rule": "Prefer borders and tonal surfaces; reserve elevation for sheets and menus."
+      }
+    ],
+    "imageryAndIcons": [
+      {
+        "rule": "Use optional avatars only for identity; use stable labeled symbols for each status and never make photography the payload.",
+        "evidence": ["E1", "E5", "E9", "E12"]
+      }
+    ],
+    "components": [
+      {
+        "component": "status choice",
+        "states": ["default", "pressed", "selected", "disabled"],
+        "rule": "Use a large full-row target with icon and written label."
+      },
+      {
+        "component": "family status card",
+        "states": ["current", "pending", "stale", "expired", "superseded"],
+        "rule": "Always show sender, label, update time, expiry, and acknowledgement."
+      },
+      {
+        "component": "delivery panel",
+        "states": ["sending", "delivered", "partial", "failed", "retrying"],
+        "rule": "Show delivery truth per recipient."
+      },
+      {
+        "component": "widget",
+        "states": ["absent", "pending", "current", "stale", "expired", "unsupported"],
+        "rule": "Hide optional context by default and deep-link to detail or Home.",
+        "evidence": ["E1", "E5", "E9", "E12"]
+      },
+      {
+        "component": "permission explainer",
+        "states": ["pre-prompt", "enabled", "denied"],
+        "rule": "Explain scope and fallback before the system request."
+      }
+    ],
+    "motion": [
+      {
+        "purpose": "Preserve state continuity from sending to delivered and from current to expired.",
+        "timing": "unknown until prototyping",
+        "reducedMotion": "Use direct state change with the same label and accessible announcement."
+      }
+    ],
+    "contentVoice": [
+      "I'm okay until 8:00 PM.",
+      "Updated 12 minutes ago.",
+      "Status expired — open HomeSignal.",
+      "Delivered to 2 of 3.",
+      "HomeSignal is not an emergency service.",
+      "Avoid live, instant, safe, and everyone got it unless technically proven."
+    ]
+  },
+  "adaptation": [
+    {
+      "classification": "transfer",
+      "sourcePrinciple": "Put relationship content on a naturally revisited device surface.",
+      "targetDecision": "Show the latest family status on an optional widget.",
+      "rationale": "Enable ambient reassurance without requiring a conversation.",
+      "difference": "The payload is an explicit semantic status, not a personal photo.",
+      "evidence": ["E1", "E5", "E9", "E12"]
+    },
+    {
+      "classification": "transfer",
+      "sourcePrinciple": "Keep acknowledgement one step from the widget.",
+      "targetDecision": "Deep-link to acknowledge, call, or send a status.",
+      "rationale": "Reduce navigation and dexterity cost for older adults.",
+      "difference": "The reply is explicit and action-oriented rather than camera-first.",
+      "evidence": ["E6", "E13"]
+    },
+    {
+      "classification": "transfer",
+      "sourcePrinciple": "Use a bounded relationship graph.",
+      "targetDecision": "Require mutual family-circle consent and per-person visibility.",
+      "rationale": "Limit accidental audience growth and preserve control.",
+      "difference": "There is no follower, best-friend, or public-engagement framing.",
+      "evidence": ["E8", "E14", "E16"]
+    },
+    {
+      "classification": "transform",
+      "sourcePrinciple": "History accumulates shared moments.",
+      "targetDecision": "Keep a short audit trail of statuses and acknowledgements with retention controls.",
+      "rationale": "Support accountability and recent context.",
+      "difference": "It is not a photo-memory archive or entertainment recap.",
+      "evidence": ["E7", "E15"]
+    },
+    {
+      "classification": "transform",
+      "sourcePrinciple": "Reactions provide lightweight acknowledgement.",
+      "targetDecision": "Use explicit Seen, Calling, and Thinking of you too responses.",
+      "rationale": "Make meaning clear across generations and assistive technologies.",
+      "difference": "There is no emoji rain or ambiguous reaction count.",
+      "evidence": ["E4", "E11"]
+    },
+    {
+      "classification": "transform",
+      "sourcePrinciple": "Widget setup contributes to activation.",
+      "targetDecision": "Activate on the first mutual test status, then guide optional widget setup.",
+      "rationale": "Preserve core value when setup is skipped or unsupported.",
+      "difference": "The widget is surface activation, not a hard product gate.",
+      "evidence": ["E1", "E8", "E16"]
+    },
+    {
+      "classification": "reject",
+      "sourcePrinciple": "Camera-first creation minimizes the effort of photo exchange.",
+      "targetDecision": "Use three large labeled status choices.",
+      "rationale": "Improve clarity, privacy, and dexterity for the family-care context.",
+      "difference": "No photo is required."
+      ,"evidence": ["E6", "E13"]
+    },
+    {
+      "classification": "reject",
+      "sourcePrinciple": "Photo-dominant dark and yellow trade dress makes personal images central.",
+      "targetDecision": "Use calm high-legibility semantic status cards and an original palette.",
+      "rationale": "Avoid cloning and improve accessibility.",
+      "difference": "No yellow photo frame, tilted device, or camera-shutter language.",
+      "evidence": ["E1", "E2", "E5", "E6", "E9", "E10", "E12", "E13"]
+    },
+    {
+      "classification": "reject",
+      "sourcePrinciple": "Instant widget language emphasizes immediacy.",
+      "targetDecision": "Always show timestamp, expiry, pending, stale, and failed states.",
+      "rationale": "Prevent false reassurance in a family check-in context.",
+      "difference": "A widget display is never equated with live safety.",
+      "evidence": ["E8", "E16", "E17"]
+    }
+  ],
+  "confidence": {
+    "overall": "medium",
+    "coverageGaps": [
+      "Current Locket onboarding and permission sequence",
+      "Widget delay, failed send, offline, and stale behavior",
+      "Block, report, delete, and retention controls",
+      "Verified feature differences between current iOS and Android builds",
+      "Dynamic Type, VoiceOver, TalkBack, reduced motion, and high contrast behavior",
+      "Verified runtime tokens, motion, and haptics"
+    ],
+    "unansweredQuestions": [
+      "Should HomeSignal default status expiry be 4, 8, or 12 hours?",
+      "Should optional context ever appear on widgets?",
+      "What history retention default balances coordination and privacy?",
+      "Which acknowledgement states are useful without increasing obligation?",
+      "What delivery semantics are technically provable on each platform?"
+    ]
+  }
+}

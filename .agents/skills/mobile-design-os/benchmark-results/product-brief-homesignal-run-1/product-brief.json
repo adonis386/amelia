@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "HomeSignal",
+    "briefMode": "create",
+    "platform": "cross-platform",
+    "generatedAt": "2026-08-05",
+    "confidence": "medium"
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "kind": "user-stated",
+      "source": "benchmarks/locket-inspired-close-friends/prompt.md target brief",
+      "capturedAt": "2026-08-05",
+      "notes": "Defines audience, statuses, platforms, consent, legibility, and non-copying constraints; does not establish market demand."
+    },
+    {
+      "id": "S2",
+      "kind": "prior-analysis",
+      "source": "benchmark-results/locket-run-1/analysis-report.md",
+      "capturedAt": "2026-08-05",
+      "notes": "Evidence-based reference analysis and transfer; not HomeSignal user research."
+    }
+  ],
+  "problem": {
+    "statement": "Adult family members living apart may want routine reassurance without starting a call or composing a message; current alternatives can be high effort, ambiguous, easy to miss, or feel like surveillance.",
+    "status": "hypothesis",
+    "sources": ["S1"],
+    "confidence": "medium"
+  },
+  "audiences": [
+    {
+      "role": "primary",
+      "definition": "Mutually consenting adult family members living apart who use smartphones and want a low-effort routine check-in across varied dexterity, vision, technology confidence, and notification reliability.",
+      "status": "decision",
+      "sources": ["S1"],
+      "confidence": "high"
+    }
+  ],
+  "jobs": [
+    {"type": "functional", "statement": "Send or understand a recent explicit family status with minimal composition.", "status": "hypothesis", "sources": ["S1"]},
+    {"type": "emotional", "statement": "Reduce ambiguity without alarm, obligation, or surveillance.", "status": "hypothesis", "sources": ["S1"]},
+    {"type": "social", "statement": "Communicate care and availability while preserving autonomy.", "status": "hypothesis", "sources": ["S1"]}
+  ],
+  "valueProposition": {
+    "statement": "For adult family members living apart who want lightweight routine reassurance, HomeSignal helps them share and acknowledge an explicit recent status through a mutually consented circle, unlike repeated calls or ambiguous messages, while never presenting a device surface as proof of safety.",
+    "status": "decision",
+    "sources": ["S1", "S2"],
+    "principles": [
+      "Mutual, not managed",
+      "Freshness is meaning",
+      "Core value survives system denial",
+      "Explicit beats expressive",
+      "No emergency theater"
+    ]
+  },
+  "productMechanism": {
+    "entry": "A routine need to check in or an incoming family status.",
+    "activationMoment": "Two invited family members complete a first mutual test status and acknowledgement in app.",
+    "coreLoop": [
+      "Choose a labeled status, recipients, and expiry.",
+      "Send with per-recipient delivery state.",
+      "Recipient sees it in app or an optional system surface.",
+      "Recipient acknowledges, calls, or sends a status back.",
+      "The status expires and bounded history preserves recent context."
+    ],
+    "accumulatedValue": "A mutually understood lightweight coordination habit and a short, controlled recent history.",
+    "returnTriggers": ["routine check-in moment", "incoming status", "explicit acknowledgement request"]
+  },
+  "scope": {
+    "mvpCapabilities": [
+      "minimal profile and mutual invitation without mandatory contacts",
+      "three labeled statuses with recipients and expiry",
+      "per-recipient delivery and recovery states",
+      "canonical in-app Home and inbox",
+      "explicit acknowledgements and system-dialer handoff",
+      "optional notifications and platform-specific widgets with freshness states",
+      "circle consent, mute, block, remove, leave, and unavailable states",
+      "short retention-controlled history and deletion",
+      "large text, screen-reader semantics, non-color meaning, reduced motion, and adequate targets"
+    ],
+    "nonGoals": [
+      "emergency response or welfare guarantee",
+      "health, fall, location, sensor, or passive monitoring",
+      "public feed, followers, discovery, streaks, photos, or entertainment reactions",
+      "mandatory contacts, notifications, or widget",
+      "identical system-surface implementation across platforms"
+    ],
+    "laterIdeas": [
+      "user-defined statuses after semantic and abuse testing",
+      "care-team roles after autonomy and regulatory review",
+      "encrypted export or extended history after retention research"
+    ]
+  },
+  "constraints": [
+    {"area": "privacy", "rule": "Minimize relationship-sensitive status data and support revocation, retention control, and deletion.", "status": "decision", "sources": ["S1", "S2"]},
+    {"area": "freshness", "rule": "A stale or expired positive status cannot retain current reassurance styling.", "status": "decision", "sources": ["S2"]},
+    {"area": "permissions", "rule": "Contacts, notifications, and widgets remain optional with contextual prompts and in-app fallback.", "status": "decision", "sources": ["S1", "S2"]},
+    {"area": "platform", "rule": "Specify distinct iOS and Android widget, permission, navigation, and target-size behavior.", "status": "decision", "sources": ["S1", "S2"]},
+    {"area": "accessibility", "rule": "Scale text, expose complete semantics, avoid color-only state, and support one-handed completion.", "status": "decision", "sources": ["S1"]}
+  ],
+  "risksAndHypotheses": [
+    {"statement": "Labeled check-ins reduce routine effort without feeling clinical.", "status": "hypothesis", "whyItMatters": "This is the core value.", "validation": "Paired interviews and clickable task test.", "decisionInformed": "Continue, reposition, or stop."},
+    {"statement": "Expiry is understood as freshness rather than pressure.", "status": "hypothesis", "whyItMatters": "Wrong framing can increase anxiety.", "validation": "Compare 4, 8, and 12-hour concepts and comprehension.", "decisionInformed": "Default expiry and copy."},
+    {"statement": "Mutual invitation feels safe and manageable.", "status": "hypothesis", "whyItMatters": "Identity errors create privacy harm.", "validation": "Prototype invite, accept, remove, and mistaken-identity scenarios.", "decisionInformed": "Identity and consent model."},
+    {"statement": "Widget improves recall without creating false safety.", "status": "hypothesis", "whyItMatters": "Misinterpretation is a core trust risk.", "validation": "Test current, stale, and expired widgets without explanation.", "decisionInformed": "Widget launch scope and copy."},
+    {"statement": "Delivery states are technically and mentally understandable.", "status": "hypothesis", "whyItMatters": "Ambiguity can create false reassurance.", "validation": "Technical spike plus comprehension test.", "decisionInformed": "Delivery vocabulary and platform scope."}
+  ],
+  "success": {
+    "userOutcomes": [
+      "Invited pairs complete and correctly explain the first mutual check-in.",
+      "Recipients identify sender, status, update time, expiry, and delivery meaning.",
+      "Users recover after denied permissions, failed delivery, or stale widget.",
+      "Each participant can mute, block, leave, and delete without assistance."
+    ],
+    "productSignals": [
+      "Invitation-to-first-mutual-check-in completion; target TBD.",
+      "Returning status-send steps and time; target TBD.",
+      "Acknowledgement or call completion; target TBD.",
+      "Opt-in widget setup success by platform; target TBD.",
+      "Failure and permission-denial recovery completion; target TBD."
+    ],
+    "guardrails": [
+      "Stale or expired status misinterpreted as current safety.",
+      "Unwanted invitation, mistaken identity, block/report, or removal difficulty.",
+      "Permission prompt before contextual explanation.",
+      "Accessibility task failure by text size, input, or assistive technology.",
+      "Reports of coercive checking, alarm, or implied emergency coverage."
+    ]
+  },
+  "uxHandoff": {
+    "primaryScenarios": ["invite and accept", "first mutual test", "send status", "receive and acknowledge", "call", "widget setup", "denial and failure recovery", "circle management", "leave and delete"],
+    "objects": ["person", "circle membership", "invitation", "status", "recipient delivery", "acknowledgement", "widget configuration", "notification preference", "history record"],
+    "requiredStates": ["first use", "empty circle", "invitation lifecycle", "permission lifecycle", "status lifecycle", "device-surface lifecycle", "offline and conflict", "blocked or unavailable contact", "destructive confirmations"],
+    "deviceIntegrations": ["optional contacts", "notifications", "iOS and Android widgets", "system dialer", "deep links"],
+    "platformNotes": ["distinct setup and widget families", "launcher and refresh differences", "iOS and Android navigation/settings recovery", "44 pt iOS and 48 dp Android default targets"],
+    "acceptanceSignals": ["first mutual status works without contacts or widget", "returning send takes two taps after Home", "every surface exposes freshness", "partial failure remains truthful", "expired status cannot look current"],
+    "blockingQuestions": ["default expiry", "identity verification strength", "history retention", "provable delivery semantics", "optional context on widgets"]
+  },
+  "openDecisions": [
+    "Choose default expiry after comprehension testing.",
+    "Define account identity and recovery before onboarding flows.",
+    "Confirm provable delivery state per platform and backend.",
+    "Decide retention and deletion implementation before history wireframes.",
+    "Decide whether v0.1 widgets launch on both platforms."
+  ]
+}

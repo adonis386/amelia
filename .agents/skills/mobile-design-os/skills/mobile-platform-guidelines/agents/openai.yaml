@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Platform Guidelines"
+  short_description: "Apply iOS and Android native behavior rules"
+  default_prompt: "Use $mobile-platform-guidelines to check this mobile design against current iOS and Android platform behavior."

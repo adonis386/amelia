@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Prototype"
+  short_description: "Turn flows into testable interaction prototypes"
+  default_prompt: "Use $mobile-prototype to turn this mobile flow and screen contract into a state-complete prototype plan or clickable browser review runner with honest runtime evidence."

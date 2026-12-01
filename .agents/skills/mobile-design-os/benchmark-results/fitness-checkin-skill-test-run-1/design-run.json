@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "0.1.0",
+  "runId": "fitness-checkin-skill-test-run-1",
+  "productName": "FORM",
+  "requestedOutcome": "visual-concept-skill-test",
+  "platform": "ios",
+  "runStatus": "awaiting-user",
+  "stages": [
+    {
+      "id": "product-brief",
+      "skill": "mobile-product-brief",
+      "status": "complete",
+      "inputs": ["User request"],
+      "outputs": ["product-brief.md", "product-brief.json"],
+      "validation": {
+        "status": "pass",
+        "command": "python3 skills/mobile-product-brief/scripts/validate_product_brief.py benchmark-results/fitness-checkin-skill-test-run-1/product-brief.json",
+        "evidence": "PASS: 0 errors, 0 warnings"
+      },
+      "notes": "Reversible assumptions recorded for iOS-first, recreational strength training, and private/local-first scope."
+    },
+    {
+      "id": "reference-research",
+      "skill": "mobile-reference-research",
+      "status": "complete",
+      "inputs": ["product-brief.json"],
+      "outputs": ["reference-research.md", "reference-research.json", "reference-set.md"],
+      "validation": {
+        "status": "pass",
+        "command": "python3 skills/mobile-reference-research/scripts/validate_reference_research.py benchmark-results/fitness-checkin-skill-test-run-1/reference-research.json",
+        "evidence": "PASS: valid research with 6 sources; 100% native-mobile/platform coverage"
+      },
+      "notes": "Current first-party App Store and Apple HIG evidence inspected; store pages remain presentation evidence, not runtime proof."
+    },
+    {
+      "id": "design-dna",
+      "skill": "analyze-mobile-ui",
+      "status": "not-required",
+      "inputs": [],
+      "outputs": [],
+      "validation": {"status": "not-run", "command": "", "evidence": ""},
+      "notes": "No user-supplied screenshots or brand board required detailed screenshot DNA extraction."
+    },
+    {
+      "id": "ux-architecture",
+      "skill": "mobile-ux-architect",
+      "status": "not-required",
+      "inputs": [],
+      "outputs": [],
+      "validation": {"status": "not-run", "command": "", "evidence": ""},
+      "notes": "A reversible three-screen mini-flow is sufficient for the requested visual-direction test; full architecture waits for direction selection and scope expansion."
+    },
+    {
+      "id": "wireframe",
+      "skill": "mobile-wireframe",
+      "status": "not-required",
+      "inputs": [],
+      "outputs": [],
+      "validation": {"status": "not-run", "command": "", "evidence": ""},
+      "notes": "The user requested generated visual UI and the compact flow/hierarchy was established in the validated brief."
+    },
+    {
+      "id": "ui-design",
+      "skill": "mobile-ui-design",
+      "status": "awaiting-user",
+      "inputs": ["product-brief.json", "reference-research.json", "reference-set.md"],
+      "outputs": [
+        "style-preview-manifest.md",
+        "prompts/VD1-kinetic-ledger.md",
+        "prompts/VD2-recovery-field.md",
+        "prompts/VD3-performance-editorial.md",
+        "previews/VD1-kinetic-ledger.png",
+        "previews/VD2-recovery-field.png",
+        "previews/VD3-performance-editorial.png"
+      ],
+      "validation": {
+        "status": "not-run",
+        "command": "",
+        "evidence": "Exactly three like-for-like ImageGen preview packages produced and inspected; UI JSON intentionally withheld until visual lock."
+      },
+      "notes": "User must choose VD1 Kinetic Ledger, VD2 Recovery Field, or VD3 Performance Editorial. Visual lock remains unlocked."
+    },
+    {
+      "id": "design-system",
+      "skill": "mobile-design-system",
+      "status": "not-required",
+      "inputs": [],
+      "outputs": [],
+      "validation": {"status": "not-run", "command": "", "evidence": ""},
+      "notes": "Blocked by design policy until the user selects and locks one direction; not part of the current preview outcome."
+    },
+    {
+      "id": "prototype",
+      "skill": "mobile-prototype",
+      "status": "not-required",
+      "inputs": [],
+      "outputs": [],
+      "validation": {"status": "not-run", "command": "", "evidence": ""},
+      "notes": "No executable prototype requested in this visual test."
+    },
+    {
+      "id": "platform-guidelines",
+      "skill": "mobile-platform-guidelines",
+      "status": "not-required",
+      "inputs": [],
+      "outputs": [],
+      "validation": {"status": "not-run", "command": "", "evidence": ""},
+      "notes": "Apple HIG constraints informed the previews; a formal platform artifact is outside the requested preview outcome."
+    },
+    {
+      "id": "design-review",
+      "skill": "mobile-design-review",
+      "status": "not-required",
+      "inputs": [],
+      "outputs": [],
+      "validation": {"status": "not-run", "command": "", "evidence": ""},
+      "notes": "A full chain review is deferred until a direction is selected and expanded."
+    },
+    {
+      "id": "code-handoff",
+      "skill": "mobile-design-to-code",
+      "status": "not-required",
+      "inputs": [],
+      "outputs": [],
+      "validation": {"status": "not-run", "command": "", "evidence": ""},
+      "notes": "Design-only run; implementation was not requested."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "RUN-D1",
+      "decision": "Use an iOS-first, private strength-workout concept named FORM.",
+      "source": "assumption",
+      "date": "2026-08-07",
+      "affectedStages": ["product-brief", "reference-research", "ui-design"],
+      "rationale": "The user requested fitness check-in UI but did not specify platform, audience, or brand; these choices are reversible after the preview gate."
+    },
+    {
+      "id": "RUN-D2",
+      "decision": "Keep the comparison flow, copy, devices, and canvas fixed across exactly three visual systems.",
+      "source": "evidence",
+      "date": "2026-08-07",
+      "affectedStages": ["ui-design"],
+      "rationale": "This isolates style quality and exercises the Skill's required user-choice gate."
+    }
+  ],
+  "openRisks": [
+    "Generated boards are visual evidence only; runtime interaction, persistence, offline recovery, accessibility, and physical-device behavior are untested.",
+    "English microcopy was used for rendering accuracy; final localization has not been selected.",
+    "No full UI package, design system, prototype, or code should be produced until the user selects a direction."
+  ],
+  "nextAction": "Ask the user to choose VD1, VD2, or VD3; then lock that direction and expand only it."
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "",
+    "platform": "ios",
+    "prototypeTarget": "behavior-prototype",
+    "evidenceStatus": "planned",
+    "sourcePaths": [],
+    "sourceUiPath": "",
+    "confidence": "unknown"
+  },
+  "scope": {
+    "criticalFlowIds": [],
+    "highRiskStateIds": [],
+    "implementationBoundary": ""
+  },
+  "nodes": [],
+  "transitions": [],
+  "failureHooks": [],
+  "runtimeChecks": [],
+  "testCases": [],
+  "coverage": [],
+  "interactionCoverage": [],
+  "deliverables": [],
+  "openQuestions": []
+}

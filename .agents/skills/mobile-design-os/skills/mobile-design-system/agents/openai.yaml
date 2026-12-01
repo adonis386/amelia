@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Design System"
+  short_description: "Extract reusable tokens and component contracts"
+  default_prompt: "Use $mobile-design-system to extract a reusable mobile design system from this Design DNA and UI package."

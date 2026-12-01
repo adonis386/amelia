@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "",
+    "platform": "unknown",
+    "generatedAt": ""
+  },
+  "sources": {
+    "uxArchitecture": {"path": "", "schemaVersion": "unknown"},
+    "designDna": {"path": "", "schemaVersion": "unknown"}
+  },
+  "designThesis": {},
+  "visualExploration": {
+    "mode": "replace",
+    "intensity": "expressive",
+    "productMechanism": "",
+    "usageScene": "",
+    "categoryRut": "",
+    "sharedFrame": {
+      "screenFlow": ["Today / home", "Core action / detail", "Review / result"],
+      "copyAndState": "",
+      "deviceFrame": "",
+      "canvas": "",
+      "density": "",
+      "primaryAction": ""
+    },
+    "referenceFingerprint": {
+      "presentationGrammar": "",
+      "density": "",
+      "colorHierarchy": "",
+      "moduleRhythm": "",
+      "assetIntegration": "",
+      "typeHierarchy": "",
+      "navigationTreatment": "",
+      "surfaceDepth": "",
+      "deviceTreatment": "",
+      "evidenceIds": []
+    },
+    "referenceField": [
+      {"id": "RF1", "source": "", "name": "", "kind": "native-mobile", "evidenceStatus": "observed", "borrow": "", "avoid": ""}
+    ],
+    "antiConvergence": [],
+    "antiDefault": {
+      "bannedDefaults": [],
+      "requiredCarryovers": [],
+      "fallbackRule": ""
+    },
+    "candidates": [],
+    "previewSet": [
+      {"id": "PR1", "directionId": "VD1", "model": "imagegen2", "imagePath": "", "promptPath": "", "standalonePaths": [], "boardPath": "", "status": "generated", "inspected": true, "notes": ""},
+      {"id": "PR2", "directionId": "VD2", "model": "imagegen2", "imagePath": "", "promptPath": "", "standalonePaths": [], "boardPath": "", "status": "generated", "inspected": true, "notes": ""},
+      {"id": "PR3", "directionId": "VD3", "model": "imagegen2", "imagePath": "", "promptPath": "", "standalonePaths": [], "boardPath": "", "status": "generated", "inspected": true, "notes": ""}
+    ],
+    "selectionStatus": "awaiting-user-selection",
+    "selectionSource": "pending",
+    "chosenDirectionId": "",
+    "selectionRationale": "Awaiting explicit user choice.",
+    "visualLock": {
+      "status": "unlocked",
+      "directionId": "pending",
+      "selectionSource": "pending",
+      "styleFamily": "pending",
+      "referenceIds": [],
+      "themeVariant": "pending",
+      "fallbackPolicy": "Stop and ask for a style decision; do not invent a visual default."
+    },
+    "expressionBudget": {
+      "interactionSignature": "",
+      "visualSignature": "",
+      "materialSystem": "",
+      "motionGrammar": "",
+      "decorativeMotifs": [],
+      "delightMoment": "",
+      "restraintRules": ""
+    },
+    "delightThesis": "",
+    "tests": {
+      "appLikeness": "",
+      "thumbReach": "",
+      "hundredthUse": "",
+      "stateContinuity": "",
+      "nativeTask": "",
+      "accessibilityPressure": ""
+    }
+  },
+  "decisions": [],
+  "tokens": [],
+  "foundations": {},
+  "components": [],
+  "screens": [],
+  "overlays": [],
+  "systemSurfaces": [],
+  "coverage": [],
+  "openQuestions": [],
+  "confidence": "unknown"
+}

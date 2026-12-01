@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "",
+    "platform": "ios",
+    "researchMode": "discover",
+    "question": "",
+    "accessedAt": ""
+  },
+  "sources": [],
+  "comparisons": [],
+  "decisions": [],
+  "coverage": {
+    "nativeMobileShare": 0,
+    "hasNativeMobile": false,
+    "hasPlatformSurface": false,
+    "gaps": []
+  },
+  "shortlist": {
+    "uxSourceIds": [],
+    "platformSourceIds": [],
+    "visualSourceIds": [],
+    "rejectedPatterns": []
+  },
+  "openQuestions": [],
+  "confidence": "unknown"
+}

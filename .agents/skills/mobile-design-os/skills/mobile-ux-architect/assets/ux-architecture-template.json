@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "",
+    "mode": "create",
+    "platform": "unknown",
+    "generatedAt": ""
+  },
+  "sourceBrief": {
+    "path": "",
+    "schemaVersion": "unknown"
+  },
+  "requirements": [],
+  "assumptions": [],
+  "actors": [],
+  "objects": [],
+  "scenarios": [],
+  "journeys": [],
+  "flows": [],
+  "informationArchitecture": {
+    "model": "",
+    "destinations": [],
+    "focusedTasks": [],
+    "overlays": [],
+    "systemHandoffs": [],
+    "deepLinks": [],
+    "statePreservation": []
+  },
+  "screens": [],
+  "stateMatrix": [],
+  "permissions": [],
+  "deviceSurfaces": [],
+  "platformDifferences": [],
+  "traceability": [],
+  "openQuestions": [],
+  "confidence": "unknown"
+}

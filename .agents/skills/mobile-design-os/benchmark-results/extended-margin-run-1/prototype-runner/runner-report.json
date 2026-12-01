@@ -1,0 +1,34 @@
+{
+  "runnerVersion": "0.1.0",
+  "status": "generated",
+  "runtimeEvidence": "not-tested",
+  "productName": "Margin",
+  "sourcePrototypePath": "/Users/jasoncao/xinvtech-projects/mobile-ui-design/benchmark-results/extended-margin-run-1/prototype.json",
+  "sourceUiPath": "/Users/jasoncao/xinvtech-projects/mobile-ui-design/benchmark-results/ui-design-margin-run-1/ui-design.json",
+  "sourceDesignSystemPath": "/Users/jasoncao/xinvtech-projects/mobile-ui-design/benchmark-results/extended-margin-run-1/design-system.json",
+  "designSystemConsumed": true,
+  "visualLockConsumed": true,
+  "selectedDirectionId": "VD1",
+  "selectedStyleFamily": "Colorful Content Utility",
+  "themeVariant": "reference-rich-modular",
+  "defaultMode": "clean-product-preview",
+  "inspectMode": "?inspect=1",
+  "counts": {
+    "nodes": 35,
+    "transitions": 72,
+    "failureHooks": 12,
+    "runtimeChecks": 6
+  },
+  "reviewSurface": [
+    "reference-rich-modular product preview from the selected Colorful Content Utility direction",
+    "reference fingerprint, color hierarchy, module rhythm, and selected theme tokens consumed by the Runner",
+    "contract state jump and outgoing transition controls",
+    "save, index, permission, and delete failure injection",
+    "event log and reduced-motion equivalent"
+  ],
+  "nextEvidence": [
+    "Browser core-flow click test",
+    "Large text and keyboard reflow review",
+    "VoiceOver/TalkBack and device interruption review"
+  ]
+}

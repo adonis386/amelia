@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Wireframe"
+  short_description: "Turn UX architecture into low-fidelity screen structure"
+  default_prompt: "Use $mobile-wireframe to turn this mobile UX architecture into a low-fidelity wireframe contract."

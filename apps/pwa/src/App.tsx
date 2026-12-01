@@ -1,0 +1,638 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  askAmeliaGemini,
+  type ChatMessage,
+} from '../../../packages/ai/geminiAssistant';
+import { createClient } from '@supabase/supabase-js';
+
+type Tab = 'home' | 'pos' | 'ai' | 'settings';
+type Currency = 'VES' | 'USD' | 'USDT';
+
+interface Wallet {
+  id: string;
+  name: string;
+  currency: Currency;
+  balance: number;
+}
+
+interface PosItem {
+  id: string;
+  name: string;
+  priceUsd: number;
+  stock: number;
+  type: 'product' | 'service';
+}
+
+const STORAGE_KEY = 'amelia_pwa_state_v1';
+
+const INITIAL_WALLETS: Wallet[] = [
+  { id: 'bdv', name: 'BDV (Banco de Venezuela)', currency: 'VES', balance: 14874.45 },
+  { id: 'ves2', name: 'Banco Bolívares (Principal)', currency: 'VES', balance: 339051.32 },
+  { id: 'cash', name: 'Efectivo USD', currency: 'USD', balance: 475 },
+  { id: 'usdt', name: 'Billetera USDT', currency: 'USDT', balance: 0 },
+];
+
+const INITIAL_ITEMS: PosItem[] = [
+  { id: 'p1', name: 'Gorra Clásica', priceUsd: 15, stock: 12, type: 'product' },
+  { id: 'p2', name: 'Servicio Express', priceUsd: 25, stock: 0, type: 'service' },
+];
+
+function fmt(amount: number, currency: Currency): string {
+  if (currency === 'VES') {
+    return `Bs. ${new Intl.NumberFormat('es-VE', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount)}`;
+  }
+  const num = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+  return currency === 'USDT' ? `${num} USDT` : `$ ${num}`;
+}
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>('home');
+  const [wallets, setWallets] = useState<Wallet[]>(INITIAL_WALLETS);
+  const [items, setItems] = useState<PosItem[]>(INITIAL_ITEMS);
+  const [bcvRate, setBcvRate] = useState(52.0);
+  const [eurRate, setEurRate] = useState<number | null>(null);
+  const [customRate, setCustomRate] = useState(58.0);
+  const [rateSource, setRateSource] = useState<'bcv' | 'custom'>('bcv');
+  const [baseCurrency, setBaseCurrency] = useState<'USD' | 'VES'>('USD');
+  const [hideBalance, setHideBalance] = useState(false);
+
+  // Quick Tx
+  const [txAmount, setTxAmount] = useState('');
+  const [txWalletId, setTxWalletId] = useState('cash');
+  const [txType, setTxType] = useState<'expense' | 'income'>('expense');
+  const [monthlyIncome, setMonthlyIncome] = useState(0);
+  const [monthlyExpense, setMonthlyExpense] = useState(0);
+
+  // POS Cart
+  const [cart, setCart] = useState<Record<string, number>>({});
+  const [todaySalesUsd, setTodaySalesUsd] = useState(0);
+  const [newProdName, setNewProdName] = useState('');
+  const [newProdPrice, setNewProdPrice] = useState('');
+
+  // Gemini AI + Supabase settings
+  const [geminiKey, setGeminiKey] = useState(
+    (import.meta.env.VITE_GEMINI_API_KEY as string | undefined) ?? ''
+  );
+  const [supabaseUrl, setSupabaseUrl] = useState(
+    (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? ''
+  );
+  const [supabaseKey, setSupabaseKey] = useState(
+    (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? ''
+  );
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      role: 'assistant',
+      text: '¡Hola! Soy Amelia IA con Google Gemini. Pregúntame sobre tu patrimonio, tasa BCV, ahorro o ventas de tu negocio.',
+    },
+  ]);
+  const [chatInput, setChatInput] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [syncingBcv, setSyncingBcv] = useState(false);
+
+  // Hydrate from localStorage
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved.wallets)) setWallets(saved.wallets);
+      if (Array.isArray(saved.items)) setItems(saved.items);
+      if (typeof saved.bcvRate === 'number') setBcvRate(saved.bcvRate);
+      if (typeof saved.customRate === 'number') setCustomRate(saved.customRate);
+      if (typeof saved.geminiKey === 'string' && saved.geminiKey)
+        setGeminiKey(saved.geminiKey);
+      if (typeof saved.supabaseUrl === 'string' && saved.supabaseUrl)
+        setSupabaseUrl(saved.supabaseUrl);
+      if (typeof saved.supabaseKey === 'string' && saved.supabaseKey)
+        setSupabaseKey(saved.supabaseKey);
+    } catch {
+      // ignore corrupted storage
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          wallets,
+          items,
+          bcvRate,
+          customRate,
+          geminiKey,
+          supabaseUrl,
+          supabaseKey,
+        })
+      );
+    } catch {
+      // ignore quota errors
+    }
+  }, [wallets, items, bcvRate, customRate, geminiKey, supabaseUrl, supabaseKey]);
+
+  const activeRate = rateSource === 'bcv' ? bcvRate : customRate;
+
+  const totalUsd = useMemo(() => {
+    return wallets.reduce((sum, w) => {
+      if (w.currency === 'VES') return sum + w.balance / Math.max(activeRate, 1);
+      return sum + w.balance;
+    }, 0);
+  }, [wallets, activeRate]);
+
+  const totalVes = totalUsd * activeRate;
+  const isHealthy = totalUsd >= 0 && monthlyExpense <= monthlyIncome + totalUsd * 0.1;
+
+  const supabaseClient = useMemo(
+    () =>
+      supabaseUrl && supabaseKey
+        ? createClient(supabaseUrl, supabaseKey)
+        : null,
+    [supabaseUrl, supabaseKey]
+  );
+
+  const handleSyncBcv = async () => {
+    setSyncingBcv(true);
+    try {
+      const [usdRes, eurRes] = await Promise.all([
+        fetch('https://ve.dolarapi.com/v1/dolares/oficial'),
+        fetch('https://ve.dolarapi.com/v1/euros/oficial').catch(() => null),
+      ]);
+      const usdData = (await usdRes.json()) as { promedio?: number };
+      if (usdData.promedio && usdData.promedio > 0) {
+        setBcvRate(Math.round(usdData.promedio * 100) / 100);
+      }
+      if (eurRes && eurRes.ok) {
+        const eurData = (await eurRes.json()) as { promedio?: number };
+        if (eurData.promedio && eurData.promedio > 0) {
+          setEurRate(Math.round(eurData.promedio * 100) / 100);
+        }
+      }
+    } finally {
+      setSyncingBcv(false);
+    }
+  };
+
+  const handleQuickTx = () => {
+    const val = Number(txAmount.replace(',', '.'));
+    if (!Number.isFinite(val) || val <= 0) return;
+
+    const target = wallets.find((w) => w.id === txWalletId);
+    if (!target) return;
+
+    const delta = txType === 'income' ? val : -val;
+    setWallets((prev) =>
+      prev.map((w) =>
+        w.id === txWalletId
+          ? { ...w, balance: Math.round((w.balance + delta) * 100) / 100 }
+          : w
+      )
+    );
+
+    const inUsd =
+      target.currency === 'VES' ? val / Math.max(activeRate, 1) : val;
+    if (txType === 'income') setMonthlyIncome((v) => v + inUsd);
+    else setMonthlyExpense((v) => v + inUsd);
+    setTxAmount('');
+  };
+
+  const cartTotalUsd = useMemo(() => {
+    return Object.entries(cart).reduce((sum, [id, qty]) => {
+      const it = items.find((i) => i.id === id);
+      return sum + (it ? it.priceUsd * qty : 0);
+    }, 0);
+  }, [cart, items]);
+
+  const handlePosCheckout = () => {
+    if (cartTotalUsd <= 0) return;
+    setWallets((prev) =>
+      prev.map((w) =>
+        w.id === 'cash'
+          ? { ...w, balance: Math.round((w.balance + cartTotalUsd) * 100) / 100 }
+          : w
+      )
+    );
+    setItems((prev) =>
+      prev.map((it) =>
+        it.type === 'product' && cart[it.id]
+          ? { ...it, stock: Math.max(0, it.stock - (cart[it.id] ?? 0)) }
+          : it
+      )
+    );
+    setTodaySalesUsd((v) => v + cartTotalUsd);
+    setMonthlyIncome((v) => v + cartTotalUsd);
+    setCart({});
+  };
+
+  const handleSendAi = async () => {
+    const text = chatInput.trim();
+    if (!text || aiLoading) return;
+    setChatInput('');
+    const nextHistory: ChatMessage[] = [...messages, { role: 'user', text }];
+    setMessages(nextHistory);
+    setAiLoading(true);
+    try {
+      const reply = await askAmeliaGemini(
+        geminiKey,
+        text,
+        {
+          totalNetWorthUSD: totalUsd,
+          bcvRate,
+          customRate,
+          wallets: wallets.map((w) => ({
+            name: w.name,
+            currency: w.currency,
+            balance: w.balance,
+          })),
+          monthlyIncomeUSD: monthlyIncome,
+          monthlyExpenseUSD: monthlyExpense,
+          activeGoalsCount: 0,
+          todaySalesUSD: todaySalesUsd,
+        },
+        messages
+      );
+      setMessages([...nextHistory, { role: 'assistant', text: reply }]);
+    } catch (err) {
+      setMessages([
+        ...nextHistory,
+        {
+          role: 'assistant',
+          text:
+            err instanceof Error
+              ? err.message
+              : 'No se pudo conectar con Gemini API.',
+        },
+      ]);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <span className="brand">Amelia</span>
+        <button className="btn-secondary" onClick={handleSyncBcv} disabled={syncingBcv}>
+          {syncingBcv ? 'BCV...' : `BCV Bs. ${bcvRate.toFixed(2)}`}
+        </button>
+      </header>
+
+      {tab === 'home' && (
+        <>
+          <section className="hero">
+            <div className="hero-row">
+              <div>
+                <div className="eyebrow">
+                  <span>Valor total ({baseCurrency})</span>
+                  <button
+                    className="btn-secondary"
+                    style={{ padding: '2px 6px', fontSize: 11 }}
+                    onClick={() => setHideBalance((v) => !v)}
+                  >
+                    {hideBalance ? 'Mostrar' : 'Ocultar'}
+                  </button>
+                  <button
+                    className="btn-secondary"
+                    style={{ padding: '2px 6px', fontSize: 11 }}
+                    onClick={() =>
+                      setBaseCurrency((c) => (c === 'USD' ? 'VES' : 'USD'))
+                    }
+                  >
+                    {baseCurrency} ▾
+                  </button>
+                </div>
+                <div className="balance-lg tabular">
+                  {hideBalance
+                    ? '••••••'
+                    : baseCurrency === 'USD'
+                      ? fmt(totalUsd, 'USD')
+                      : fmt(totalVes, 'VES')}
+                </div>
+                <div className="sub-balance tabular">
+                  {hideBalance
+                    ? '≈ ••••••'
+                    : baseCurrency === 'USD'
+                      ? `≈ ${fmt(totalVes, 'VES')}`
+                      : `≈ ${fmt(totalUsd, 'USD')}`}
+                  {eurRate ? ` · EUR BCV Bs. ${eurRate.toFixed(2)}` : ''}
+                </div>
+              </div>
+              <button className="btn-primary" onClick={() => setTab('pos')}>
+                POS
+              </button>
+            </div>
+
+            <div className="ticker-bar">
+              <button
+                className={`ticker-btn ${rateSource === 'bcv' ? 'active' : ''}`}
+                onClick={() => setRateSource('bcv')}
+              >
+                <div className="ticker-label">
+                  <span>BCV / USD</span>
+                  {rateSource === 'bcv' && <span className="dot-up" />}
+                </div>
+                <div className="ticker-val tabular">Bs. {bcvRate.toFixed(2)}</div>
+              </button>
+              <button
+                className={`ticker-btn ${rateSource === 'custom' ? 'active' : ''}`}
+                onClick={() => setRateSource('custom')}
+              >
+                <div className="ticker-label">
+                  <span>PERS / USD</span>
+                  {rateSource === 'custom' && <span className="dot-up" />}
+                </div>
+                <div className="ticker-val tabular">Bs. {customRate.toFixed(2)}</div>
+              </button>
+            </div>
+          </section>
+
+          <div className={`mood-banner ${isHealthy ? '' : 'sad'}`}>
+            <img
+              src={isHealthy ? '/bebe_feliz.png' : '/bebe_triste.png'}
+              alt="Amelia"
+            />
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 13 }}>
+                {isHealthy ? '¡Tus finanzas van bien!' : 'Amelia está preocupada'}
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                {isHealthy
+                  ? 'Balance positivo y bajo control en todas tus billeteras.'
+                  : 'Tus gastos recientes superan tus ingresos.'}
+              </div>
+            </div>
+          </div>
+
+          <div className="section-head">
+            <div>
+              <div className="section-title">Billeteras</div>
+              <div className="underline-bar" />
+            </div>
+            <span style={{ fontSize: 11, color: 'var(--muted)' }}>
+              Saldo / Equiv.
+            </span>
+          </div>
+
+          {wallets.map((w) => {
+            const equivUsd =
+              w.currency === 'VES' ? w.balance / Math.max(activeRate, 1) : w.balance;
+            return (
+              <div key={w.id} className="wallet-row">
+                <div>
+                  <div className="wallet-name">{w.name}</div>
+                  <div className="wallet-sub">{w.currency}</div>
+                </div>
+                <div className="wallet-bal tabular">
+                  <div>{fmt(w.balance, w.currency)}</div>
+                  {w.currency !== 'USD' && (
+                    <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>
+                      ≈ {fmt(equivUsd, 'USD')}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="card-pad">
+            <div style={{ fontSize: 13, fontWeight: 700 }}>Movimiento rápido</div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                className={txType === 'expense' ? 'btn-primary' : 'btn-secondary'}
+                style={{ flex: 1 }}
+                onClick={() => setTxType('expense')}
+              >
+                Gasto
+              </button>
+              <button
+                className={txType === 'income' ? 'btn-primary' : 'btn-secondary'}
+                style={{ flex: 1 }}
+                onClick={() => setTxType('income')}
+              >
+                Ingreso
+              </button>
+            </div>
+            <select
+              className="input"
+              value={txWalletId}
+              onChange={(e) => setTxWalletId(e.target.value)}
+            >
+              {wallets.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name} ({w.currency})
+                </option>
+              ))}
+            </select>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input
+                className="input tabular"
+                placeholder="Monto"
+                inputMode="decimal"
+                value={txAmount}
+                onChange={(e) => setTxAmount(e.target.value)}
+              />
+              <button className="btn-primary" onClick={handleQuickTx}>
+                Guardar
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {tab === 'pos' && (
+        <div className="card-pad">
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span style={{ fontWeight: 700 }}>Punto de Venta (POS)</span>
+            <span className="tabular" style={{ color: 'var(--up)', fontWeight: 700 }}>
+              Hoy: {fmt(todaySalesUsd, 'USD')}
+            </span>
+          </div>
+
+          <div className="pos-grid">
+            {items.map((it) => {
+              const qty = cart[it.id] ?? 0;
+              return (
+                <button
+                  key={it.id}
+                  className={`pos-tile ${qty > 0 ? 'selected' : ''}`}
+                  onClick={() =>
+                    setCart((prev) => ({ ...prev, [it.id]: (prev[it.id] ?? 0) + 1 }))
+                  }
+                >
+                  <div style={{ fontWeight: 600, fontSize: 13 }}>{it.name}</div>
+                  <div className="tabular" style={{ fontWeight: 700, marginTop: 4 }}>
+                    {fmt(it.priceUsd, 'USD')}
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                    {it.type === 'service' ? 'Servicio' : `Stock: ${it.stock}`}
+                    {qty > 0 ? ` · x${qty}` : ''}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {cartTotalUsd > 0 && (
+            <div
+              style={{
+                border: '1px solid var(--border)',
+                borderRadius: 8,
+                padding: 12,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 12, color: 'var(--muted)' }}>Total venta</div>
+                <div className="tabular" style={{ fontSize: 18, fontWeight: 700 }}>
+                  {fmt(cartTotalUsd, 'USD')}
+                </div>
+              </div>
+              <button className="btn-primary" onClick={handlePosCheckout}>
+                Cobrar ahora
+              </button>
+            </div>
+          )}
+
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontSize: 13, fontWeight: 700 }}>Agregar producto rápido</div>
+            <input
+              className="input"
+              placeholder="Ej. Gorra Azul"
+              value={newProdName}
+              onChange={(e) => setNewProdName(e.target.value)}
+            />
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input
+                className="input tabular"
+                placeholder="Precio USD"
+                inputMode="decimal"
+                value={newProdPrice}
+                onChange={(e) => setNewProdPrice(e.target.value)}
+              />
+              <button
+                className="btn-primary"
+                onClick={() => {
+                  const p = Number(newProdPrice.replace(',', '.'));
+                  if (!newProdName.trim() || !p) return;
+                  setItems((prev) => [
+                    ...prev,
+                    {
+                      id: `p_${Date.now()}`,
+                      name: newProdName.trim(),
+                      priceUsd: p,
+                      stock: 10,
+                      type: 'product',
+                    },
+                  ]);
+                  setNewProdName('');
+                  setNewProdPrice('');
+                }}
+              >
+                Añadir
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'ai' && (
+        <div className="chat-box">
+          {messages.map((m, i) => (
+            <div key={i} className={`bubble ${m.role}`}>
+              {m.text}
+            </div>
+          ))}
+          <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
+            <input
+              className="input"
+              placeholder="Pregúntale a Amelia IA..."
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && void handleSendAi()}
+            />
+            <button
+              className="btn-primary"
+              disabled={aiLoading}
+              onClick={() => void handleSendAi()}
+            >
+              {aiLoading ? '...' : 'Enviar'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {tab === 'settings' && (
+        <div className="card-pad">
+          <div style={{ fontWeight: 700, fontSize: 15 }}>Google Gemini API Key</div>
+          <input
+            className="input"
+            type="password"
+            placeholder="AIza..."
+            value={geminiKey}
+            onChange={(e) => setGeminiKey(e.target.value)}
+          />
+
+          <div style={{ fontWeight: 700, fontSize: 15, marginTop: 8 }}>
+            Supabase (Opcional · Base de datos en la nube)
+          </div>
+          <input
+            className="input"
+            placeholder="https://tu-proyecto.supabase.co"
+            value={supabaseUrl}
+            onChange={(e) => setSupabaseUrl(e.target.value)}
+          />
+          <input
+            className="input"
+            type="password"
+            placeholder="Supabase Anon Key"
+            value={supabaseKey}
+            onChange={(e) => setSupabaseKey(e.target.value)}
+          />
+          <div style={{ fontSize: 12, color: supabaseClient ? 'var(--up)' : 'var(--muted)' }}>
+            Estado Supabase: {supabaseClient ? 'Configurado ✓' : 'Modo local (offline)'}
+          </div>
+
+          <div
+            style={{
+              background: 'var(--primary-soft)',
+              borderRadius: 8,
+              padding: 12,
+              fontSize: 12,
+              color: 'var(--on-primary)',
+              marginTop: 8,
+            }}
+          >
+            <strong>Instalar en iPhone (iOS):</strong> Abre esta web en Safari →
+            toca el botón <strong>Compartir</strong> →{' '}
+            <strong>Agregar a pantalla de inicio</strong>.
+          </div>
+        </div>
+      )}
+
+      <nav className="tabbar">
+        {(
+          [
+            { key: 'home', label: 'Inicio' },
+            { key: 'pos', label: 'Negocio' },
+            { key: 'ai', label: 'Amelia IA' },
+            { key: 'settings', label: 'Ajustes' },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.key}
+            className={`tab-btn ${tab === t.key ? 'active' : ''}`}
+            onClick={() => setTab(t.key)}
+          >
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}

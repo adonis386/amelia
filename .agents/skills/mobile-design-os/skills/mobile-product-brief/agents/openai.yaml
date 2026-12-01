@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Product Brief"
+  short_description: "Turn a mobile app idea into an actionable product brief"
+  default_prompt: "Use $mobile-product-brief to turn my mobile app idea into an evidence-aware product brief for UX and UI design."

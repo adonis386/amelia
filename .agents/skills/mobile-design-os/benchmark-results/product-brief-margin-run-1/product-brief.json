@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Margin",
+    "briefMode": "create",
+    "platform": "ios",
+    "generatedAt": "2026-08-05",
+    "confidence": "medium"
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "kind": "document",
+      "source": "benchmarks/finch-inspired-self-care/prompt.md",
+      "capturedAt": "2026-08-05",
+      "notes": "Defines the target writing-practice problem, iOS-first scope, and anti-copying/anti-pressure boundaries; it is a benchmark premise, not external market research."
+    },
+    {
+      "id": "S2",
+      "kind": "prior-analysis",
+      "source": "benchmark-results/finch-run-1/design-dna.json",
+      "capturedAt": "2026-08-05",
+      "notes": "Evidence-led transfer analysis. It supports mechanism and target-expression decisions but does not prove target-user demand."
+    }
+  ],
+  "problem": {
+    "statement": "Adults trying to sustain a small creative-writing practice can interpret one missed day as failure, so a routine intended to support expression becomes pressure and is abandoned before it creates a useful body of work.",
+    "status": "fact",
+    "sources": ["S1"],
+    "confidence": "medium"
+  },
+  "audiences": [
+    {
+      "role": "primary",
+      "definition": "Adults who want to write creatively in short, private sessions, have limited or irregular time, and need an easy return after lapses rather than performance-oriented habit tracking.",
+      "status": "decision",
+      "sources": ["S1"],
+      "confidence": "medium"
+    },
+    {
+      "role": "excluded-for-mvp",
+      "definition": "Professional collaborative writing teams, classroom assignment workflows, children, and users seeking AI-generated prose or public publishing.",
+      "status": "decision",
+      "sources": ["S1", "S2"],
+      "confidence": "high"
+    }
+  ],
+  "jobs": [
+    {
+      "type": "functional",
+      "statement": "When I have a few spare minutes, help me begin writing quickly and preserve something I can revisit.",
+      "status": "decision",
+      "sources": ["S1", "S2"]
+    },
+    {
+      "type": "emotional",
+      "statement": "Help me return without making missed days feel like debt or evidence that I failed.",
+      "status": "decision",
+      "sources": ["S1"]
+    },
+    {
+      "type": "identity",
+      "statement": "Let my growing body of pages—not a score, mascot, or streak—show that I am becoming someone who writes.",
+      "status": "hypothesis",
+      "sources": ["S2"]
+    }
+  ],
+  "valueProposition": {
+    "statement": "For adults with irregular time who want a private creative-writing practice, Margin helps them turn five available minutes into a durable page through an immediate editor and a personal chronological volume, unlike streak trackers or blank documents, while never punishing lapses or generating the writing for them.",
+    "status": "decision",
+    "sources": ["S1", "S2"],
+    "principles": [
+      {
+        "name": "The writing is the reward",
+        "consequence": "Completion feedback shows the saved page and its place in the volume; do not add currency, levels, collectibles, or a dependent character."
+      },
+      {
+        "name": "Return without debt",
+        "consequence": "After any lapse, lead with a fresh writing entry and preserve all prior pages; do not show a broken chain, repair purchase, red deficit, or guilt copy."
+      },
+      {
+        "name": "First words before setup",
+        "consequence": "Offer an optional prompt and a blank page immediately; reminder and preference choices happen after first value."
+      },
+      {
+        "name": "Private and recoverable by default",
+        "consequence": "Keep drafts local, explain durability truthfully, retain recoverable text after save failure, and require an explicit action before export."
+      },
+      {
+        "name": "Gentle structure, not a timer contest",
+        "consequence": "Five minutes is an invitation; a user may save early or continue, and time never becomes a score."
+      }
+    ]
+  },
+  "productMechanism": {
+    "entry": "Launch from the app icon or an optional reminder into Today, where one prompt and a Blank page choice are immediately available.",
+    "activationMoment": "The user writes and saves a first fragment, then sees the exact page added to Volume 01 with a readable excerpt and word count.",
+    "coreLoop": [
+      "Choose the optional prompt or a blank page.",
+      "Write for up to five minutes or continue without penalty.",
+      "See local autosave status while writing.",
+      "Save the fragment as a page and receive quiet completion feedback.",
+      "Revisit, edit, or export pages in the chronological volume.",
+      "Return from a reminder or self-directed intent to add another page."
+    ],
+    "accumulatedValue": "A private, chronological volume of the user's own readable, editable, and exportable fragments plus a non-consecutive weekly rhythm summary.",
+    "returnTriggers": [
+      "User-chosen reminder time after notification consent.",
+      "An unfinished local draft surfaced on next launch.",
+      "Optional resurfacing of one line from a prior page as a starting point.",
+      "Intrinsic desire to add to or reread the volume."
+    ]
+  },
+  "scope": {
+    "mvpCapabilities": [
+      "Today entry with one optional prompt and a Blank page alternative.",
+      "Distraction-light editor with local draft autosave, save, cancel, and interruption restoration.",
+      "Quiet completion sheet showing saved title or date, excerpt, word count, and Open Volume action.",
+      "Chronological Volume with empty, loading, search-free browse, page detail, edit, delete, and system export.",
+      "Flexible weekly rhythm and lifetime page count with no consecutive-day loss mechanic.",
+      "Optional reminder setup with contextual explanation, denial fallback, settings recovery, and deep-link handling.",
+      "Offline-first writing and explicit retained-draft recovery for save/index failures.",
+      "Dynamic Type, VoiceOver, Reduce Motion, keyboard-safe layout, and non-color status communication."
+    ],
+    "nonGoals": [
+      "No virtual pet, mascot, room, care relationship, reward currency, shop, collectible, level, streak repair, or seasonal reward system.",
+      "No public feed, friend graph, shared goals, comments, likes, collaborative editing, or publishing workflow.",
+      "No AI-generated prose, writing evaluation, ranking, productivity score, or daily minimum enforcement.",
+      "No mandatory account, notification, cloud backup, or widget for core value.",
+      "No Android implementation in v0.1; Android outcome parity is documented for later work."
+    ],
+    "laterIdeas": [
+      "User-controlled iCloud backup after a separate durability and privacy decision.",
+      "Private tags, search, and volume naming after archive usability validation.",
+      "Android implementation using platform-native navigation, restoration, and notification behavior.",
+      "Home or lock-screen prompt surfaces only if they remain optional, private, and fresh."
+    ]
+  },
+  "constraints": [
+    {
+      "area": "platform",
+      "rule": "Ship iOS first using system navigation, sheets, safe areas, Dynamic Type, VoiceOver, Reduce Motion, keyboard avoidance, and at least 44 pt default targets; document Android outcome parity without copying iOS controls.",
+      "status": "decision",
+      "sources": ["S1", "S2"]
+    },
+    {
+      "area": "privacy",
+      "rule": "Writing is private local content by default. No account, analytics payload, notification preview, or export may expose prose without an explicit, documented choice.",
+      "status": "decision",
+      "sources": ["S1"]
+    },
+    {
+      "area": "durability",
+      "rule": "The interface must distinguish local autosave, page save, export, and any future backup; it must never imply cloud safety that is not implemented.",
+      "status": "decision",
+      "sources": ["S2"]
+    },
+    {
+      "area": "ethics",
+      "rule": "Missed days cannot cause loss, repair debt, shame copy, urgent countdowns, or reduced access to prior writing.",
+      "status": "decision",
+      "sources": ["S1", "S2"]
+    },
+    {
+      "area": "accessibility",
+      "rule": "Core writing, save status, time guidance, and completion meaning must survive color removal, reduced motion, large text, assistive technology, and keyboard occlusion.",
+      "status": "decision",
+      "sources": ["S2"]
+    },
+    {
+      "area": "connectivity",
+      "rule": "Prompt retrieval failure or no network cannot block blank writing, local autosave, saving, browsing existing pages, or export of available local content.",
+      "status": "decision",
+      "sources": ["S2"]
+    }
+  ],
+  "risksAndHypotheses": [
+    {
+      "statement": "A visible five-minute timer may create pressure or premature stopping instead of lowering entry cost.",
+      "status": "hypothesis",
+      "whyItMatters": "The timing expression changes the central writing screen and the product's emotional safety.",
+      "validation": "Test hidden, subtle elapsed, and optional countdown variants in five moderated first-use sessions; ask users to explain when they felt permitted to stop or continue.",
+      "decisionInformed": "Choose the default time treatment before visual production."
+    },
+    {
+      "statement": "A saved page and growing volume can provide enough completion value without points or streaks.",
+      "status": "hypothesis",
+      "whyItMatters": "If the durable artifact is not motivating, the core transfer from Finch fails.",
+      "validation": "Run a seven-day diary prototype with page completion and no extrinsic rewards; compare stated return reasons and voluntary rereading.",
+      "decisionInformed": "Retain, strengthen, or replace the volume-based return loop."
+    },
+    {
+      "statement": "One prompt plus Blank page reduces first-use uncertainty without making users feel directed.",
+      "status": "hypothesis",
+      "whyItMatters": "Prompt dominance could narrow authorship while an empty editor could recreate blank-page friction.",
+      "validation": "Measure first-word time and choice comprehension in an unmoderated clickable prototype; targets remain TBD.",
+      "decisionInformed": "Prompt prominence and whether a second prompt is necessary."
+    },
+    {
+      "statement": "Local-only storage is acceptable for the first benchmark prototype but may not meet users' durability expectations.",
+      "status": "assumption",
+      "whyItMatters": "Writing loss would be a severe trust failure, while cloud backup adds account, conflict, and privacy scope.",
+      "validation": "Interview target users about device-loss expectations and test comprehension of explicit local-storage copy.",
+      "decisionInformed": "Whether iCloud backup blocks beta or remains a later capability."
+    },
+    {
+      "statement": "A weekly rhythm summary can acknowledge repetition without becoming a disguised streak.",
+      "status": "hypothesis",
+      "whyItMatters": "Frequency visualization can recreate pressure even when consecutive days are absent.",
+      "validation": "Show rhythm variants after a simulated lapse and test for guilt, loss interpretation, and perceived obligation.",
+      "decisionInformed": "Keep, revise, or remove the rhythm summary."
+    }
+  ],
+  "success": {
+    "userOutcomes": [
+      "A first-time user can begin writing before configuring reminders or an account.",
+      "A user can save a page, locate it in the volume, reopen it, and understand its durability state.",
+      "A returning user after missed days can begin a new page without encountering loss or repair language.",
+      "A user can recover an interrupted or failed save without retyping retained text."
+    ],
+    "productSignals": [
+      "First-word completion rate; target TBD after baseline prototype study.",
+      "First saved-page completion rate; target TBD.",
+      "Voluntary return and additional-page rate over seven days; target TBD.",
+      "Share of saved pages later reopened or exported; target TBD.",
+      "Reminder opt-in and settings-recovery completion, measured separately from writing success; targets TBD."
+    ],
+    "guardrails": [
+      "Users interpreting lapse or rhythm UI as punishment, debt, or loss; threshold TBD and direction is minimize.",
+      "Draft-loss, duplicate-page, or false-backup reports; threshold TBD and any reproducible data loss blocks release.",
+      "Private prose exposed in notification previews, analytics, or unintended exports; zero tolerated.",
+      "Core-task failure at supported Dynamic Type, VoiceOver, Reduce Motion, or keyboard configurations; zero blocking failures tolerated."
+    ]
+  },
+  "uxHandoff": {
+    "primaryScenarios": [
+      "First launch: choose prompt or Blank page, write, and save the first page.",
+      "Repeat writing: resume an unfinished draft or start a fresh page.",
+      "Lapse return: reopen after missed days and start without loss or repair framing.",
+      "Archive use: browse, open, edit, delete with confirmation, and export a saved page.",
+      "Recovery: continue offline and recover from prompt, save, indexing, or interruption failure.",
+      "Reminder management: opt in after first value, handle denial, deep link safely, and disable later."
+    ],
+    "objects": [
+      "Draft: new → editing → locally-autosaved → saved-as-page / discarded; interrupted and save-failed branches retain recoverable text.",
+      "Page: saved → edited → exported / deleted; deletion requires confirmation and may offer a short undo if technically reliable.",
+      "Volume: empty → populated → indexing / available / index-failed; source pages remain authoritative.",
+      "Prompt: available → selected / skipped; unavailable falls back to Blank page.",
+      "Reminder preference: not-requested → allowed / denied → disabled / changed."
+    ],
+    "requiredStates": [
+      "First use with an empty volume.",
+      "Prompt available, skipped, loading, and unavailable.",
+      "Empty editor, active draft, autosaving, locally autosaved, and keyboard/accessibility pressure.",
+      "Interrupted draft restored and explicit discard confirmation.",
+      "Offline writing with local save available.",
+      "Save or index failure with retained draft and retry/export recovery.",
+      "Completion saved and optional backup status stated truthfully.",
+      "Empty, initial-loading, populated, background-revalidating, and index-failed volume.",
+      "Missed-day return with no loss state.",
+      "Notification not requested, allowed, denied, disabled, and settings recovery.",
+      "Deleted-page confirmation, completion, and undo-unavailable truth."
+    ],
+    "deviceIntegrations": [
+      "Notifications are optional, requested contextually after first value, use privacy-safe copy, and deep-link to a valid Today or restored draft state.",
+      "System share/export sheet appears only after explicit action, handles cancellation, and never blocks local retention.",
+      "Keyboard, VoiceOver, Dynamic Type, Reduce Motion, and app lifecycle restoration are part of the core editor contract."
+    ],
+    "platformNotes": [
+      "iOS v0.1 uses NavigationStack semantics, system sheets/alerts, safe areas, Dynamic Type, VoiceOver, Reduce Motion, notification settings return, and local scene restoration.",
+      "Future Android must preserve writing, recovery, privacy, and lapse-safe outcomes while using predictive Back, process recreation, TalkBack, notification channels, and 48 dp targets."
+    ],
+    "acceptanceSignals": [
+      "A new user reaches an editable canvas from either entry choice in one decision and saves a first page without reminder setup.",
+      "Force-quitting during editing restores the latest locally autosaved text and does not create a duplicate page on retry.",
+      "Airplane mode still permits blank writing, local autosave, page save, existing-volume browse, and export of local pages.",
+      "After a simulated seven-day lapse, Today contains no broken streak, deficit, repair, deadline, or lost-content treatment.",
+      "Notification denial leaves Today and the entire writing loop available and provides a clear Settings recovery path.",
+      "At supported large text sizes and with VoiceOver, the user can understand save status, reach Save, and dismiss or complete every modal task."
+    ],
+    "blockingQuestions": [
+      "Choose hidden, subtle elapsed, or optional countdown treatment before visual production.",
+      "Decide whether local-only durability is sufficient for beta or whether iCloud backup blocks release.",
+      "Define whether deletion has a reliable undo window or uses irreversible confirmation only."
+    ]
+  },
+  "openDecisions": [
+    "Timer treatment: hidden, subtle elapsed, or optional countdown; owner is Product/UX before visual production.",
+    "Durability boundary: local-only beta versus iCloud-backed beta; owner is Product/Engineering before implementation commitment.",
+    "Deletion recovery: reliable short undo versus explicit irreversible confirmation; owner is Engineering/UX before prototype validation.",
+    "Weekly rhythm expression: neutral seven-day activity marks versus count-only summary; owner is UX Research after lapse-comprehension testing."
+  ]
+}

@@ -1,0 +1,478 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "referenceProduct": "Finch: Self-Care Pet 3.73.194",
+    "analysisMode": "analyze-and-adapt",
+    "targetProduct": "Margin — five-minute creative-writing practice",
+    "platform": "ios",
+    "generatedAt": "2026-08-05"
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "screenshot",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/01.jpg",
+      "screen": "App Store marketing: social self-care positioning",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "First-party marketing composition, not a complete runtime screen."
+    },
+    {
+      "id": "E2",
+      "kind": "screenshot",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/02.jpg",
+      "screen": "App Store marketing: Goal Buddies",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Promotes shared goals; invitation and failure flows are absent."
+    },
+    {
+      "id": "E3",
+      "kind": "screenshot",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/03.jpg",
+      "screen": "App Store marketing: themed support gesture",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Static promotional state."
+    },
+    {
+      "id": "E4",
+      "kind": "screenshot",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/04.jpg",
+      "screen": "App Store marketing: adventure and daily goals",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Shows energy, timer, goal list, and completion controls in a cropped frame."
+    },
+    {
+      "id": "E5",
+      "kind": "screenshot",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/05.jpg",
+      "screen": "App Store marketing: Goal Buddy celebration",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Does not show dismissal, undo, or failure behavior."
+    },
+    {
+      "id": "E6",
+      "kind": "screenshot",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/06.jpg",
+      "screen": "App Store marketing: self-care progress areas",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Does not establish historical range or interaction."
+    },
+    {
+      "id": "E7",
+      "kind": "screenshot",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/07.jpg",
+      "screen": "App Store marketing: 30-day streak celebration",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Streak policy requires E12; this image shows only celebration."
+    },
+    {
+      "id": "E8",
+      "kind": "screenshot",
+      "source": "benchmarks/finch-inspired-self-care/evidence/screenshots/08.jpg",
+      "screen": "App Store marketing: community and character variety",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "Brand statement rather than a runtime state."
+    },
+    {
+      "id": "E9",
+      "kind": "store-listing",
+      "source": "benchmarks/finch-inspired-self-care/app-store-metadata.json",
+      "screen": "Apple Search API store record",
+      "platform": "ios",
+      "capturedAt": "2026-08-05",
+      "notes": "First-party promotional metadata for version and feature description."
+    },
+    {
+      "id": "E10",
+      "kind": "official-doc",
+      "source": "https://help.finchcare.com/hc/en-us/articles/42149821015693-New-User-Guide",
+      "screen": "Finch New User Guide",
+      "platform": "cross-platform",
+      "capturedAt": "2026-08-05",
+      "notes": "Updated 2025-12-22; documents goals, adventures, widget, shops, friends, streaks, events, and Plus."
+    },
+    {
+      "id": "E11",
+      "kind": "official-doc",
+      "source": "https://help.finchcare.com/hc/en-us/articles/37935669335309-Our-Approach-to-Self-Care",
+      "screen": "Finch product approach",
+      "platform": "cross-platform",
+      "capturedAt": "2026-08-05",
+      "notes": "Updated 2025-07-23; first-party rationale, not independent causal evidence."
+    },
+    {
+      "id": "E12",
+      "kind": "official-doc",
+      "source": "https://help.finchcare.com/hc/en-us/articles/37780736136205-Understanding-Streaks",
+      "screen": "Finch streak behavior",
+      "platform": "cross-platform",
+      "capturedAt": "2026-08-05",
+      "notes": "Updated 2025-07-29; documents check-in counting, repair, saved repair, and pause."
+    }
+  ],
+  "productMechanics": {
+    "coreValue": "Make small self-care actions feel supported and emotionally rewarding by linking them to a companion relationship.",
+    "jobToBeDone": "When self-care feels effortful or abstract, help a person take one manageable action and receive clear encouragement rather than judgment.",
+    "activationMoment": "Complete an initial goal, see the companion gain energy, and understand that caring for oneself advances the companion.",
+    "coreLoop": [
+      {
+        "step": "Choose or complete a small self-care goal.",
+        "evidence": ["E4", "E10"]
+      },
+      {
+        "step": "Receive energy, celebration, and visible progress.",
+        "evidence": ["E4", "E5"]
+      },
+      {
+        "step": "The companion explores, grows, or returns with a story or discovery.",
+        "evidence": ["E10", "E11"]
+      },
+      {
+        "step": "Reflect, customize, connect, or select another action.",
+        "evidence": ["E2", "E3", "E6", "E10"]
+      }
+    ],
+    "returnLoop": [
+      {
+        "mechanism": "Adventure return and discoveries",
+        "evidence": ["E10"]
+      },
+      {
+        "mechanism": "Progress, customization, shops, and seasonal events",
+        "evidence": ["E6", "E10"]
+      },
+      {
+        "mechanism": "Friends, shared goals, and encouragement",
+        "evidence": ["E2", "E3", "E5", "E10"]
+      },
+      {
+        "mechanism": "Streak continuity with repair and pause",
+        "evidence": ["E7", "E12"]
+      }
+    ],
+    "emotionalDrivers": [
+      {
+        "driver": "care and companionship",
+        "confidence": "high",
+        "evidence": ["E1", "E4", "E11"]
+      },
+      {
+        "driver": "progress and celebration",
+        "confidence": "high",
+        "evidence": ["E5", "E6", "E7"]
+      },
+      {
+        "driver": "belonging and bounded support",
+        "confidence": "medium",
+        "evidence": ["E2", "E3", "E5"]
+      },
+      {
+        "driver": "curiosity about future adventures and discoveries",
+        "confidence": "medium",
+        "evidence": ["E4", "E10"]
+      }
+    ],
+    "growthMechanisms": [
+      {
+        "mechanism": "Friend invitations can earn rewards.",
+        "evidence": ["E10"]
+      }
+    ],
+    "ethicalRisks": [
+      {
+        "risk": "Streaks can introduce loss aversion despite repair and pause features.",
+        "confidence": "medium",
+        "evidence": ["E7", "E12"]
+      },
+      {
+        "risk": "Companion attachment may make a vulnerable user feel responsible for a dependent character.",
+        "confidence": "low",
+        "evidence": ["E1", "E4", "E11"]
+      },
+      {
+        "risk": "Currency, shops, events, and invitations can redirect attention from intrinsic self-care value.",
+        "confidence": "medium",
+        "evidence": ["E10"]
+      }
+    ]
+  },
+  "ux": {
+    "navigation": {
+      "referenceFinding": "Complete top-level Finch navigation is not evidenced by the supplied screenshots.",
+      "targetDecision": "Use Today, Volume, optional Reflection, and Settings; omit Reflection as a tab until it has independent value.",
+      "confidence": "medium"
+    },
+    "primaryActions": [
+      {
+        "context": "target first launch",
+        "action": "choose one prompt or blank page",
+        "feedback": "open editor immediately",
+        "recovery": "return to both choices"
+      },
+      {
+        "context": "target editor",
+        "action": "save fragment",
+        "feedback": "local acknowledgement and page-added completion sheet",
+        "recovery": "retain local draft, retry, or export"
+      }
+    ],
+    "feedbackPatterns": [
+      {
+        "referencePattern": "Dedicated celebration after goal completion",
+        "targetPattern": "Quiet completion sheet containing saved title, excerpt, word count, and volume destination",
+        "evidence": ["E5", "E7"]
+      }
+    ],
+    "states": [
+      "first use without an archive",
+      "empty writing canvas",
+      "active and autosaved draft",
+      "local save complete",
+      "backup pending",
+      "save or sync failed with retained draft",
+      "offline writing",
+      "reminder not requested, allowed, or denied",
+      "missed day without loss",
+      "large Dynamic Type and keyboard occlusion"
+    ],
+    "deviceIntegrations": [
+      {
+        "integration": "notifications",
+        "targetRule": "Explain purpose before the system request and keep core writing usable after denial."
+      },
+      {
+        "integration": "local or iCloud backup",
+        "targetRule": "Keep local-first writing available; decide backup scope separately."
+      }
+    ],
+    "platformPatterns": [
+      {
+        "platform": "ios",
+        "rule": "Use semantic navigation, safe areas, system sheets, Dynamic Type, VoiceOver order, and at least 44 × 44 pt default targets."
+      },
+      {
+        "platform": "android",
+        "rule": "Plan distinct back behavior, insets, adaptive layout, and at least 48 × 48 dp touch targets rather than visual parity."
+      }
+    ]
+  },
+  "visual": {
+    "characteristics": [
+      {
+        "finding": "Finch marketing uses pale blue fields, rounded expressive characters, white contained task surfaces, and saturated dark-blue headlines.",
+        "confidence": "high",
+        "evidence": ["E1", "E2", "E4", "E6", "E8"]
+      },
+      {
+        "finding": "The target replaces game-like softness with restrained editorial paper, ink, and user-authored content.",
+        "confidence": "high",
+        "evidence": ["E1", "E4", "E11"]
+      }
+    ],
+    "colorTokens": [
+      {
+        "role": "canvas-paper",
+        "value": "#F4F0E6",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E1", "E6"],
+        "notes": "Original target specification; evidence supports the need for a distinct tonal hierarchy, not this exact value."
+      },
+      {
+        "role": "raised-paper",
+        "value": "#FFFDF8",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E4", "E6"],
+        "notes": "Original target specification, not sampled from Finch."
+      },
+      {
+        "role": "primary-ink",
+        "value": "#1E1F22",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E1", "E7"],
+        "notes": "Original target specification; validate contrast in implementation."
+      },
+      {
+        "role": "action-rust",
+        "value": "#B94F35",
+        "valueType": "color",
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E1", "E8"],
+        "notes": "Original target accent chosen to avoid Finch's character palette."
+      }
+    ],
+    "typography": [
+      {
+        "system": "iOS semantic serif for writing and excerpts; system sans for controls and metadata",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E1", "E4"],
+        "notes": "Original target expression, not a Finch font identification."
+      }
+    ],
+    "spacingAndLayout": [
+      {
+        "role": "base-grid",
+        "value": {
+          "amount": 4,
+          "unit": "pt"
+        },
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E2", "E6"],
+        "notes": "Deliberate target specification; not measured from Finch."
+      },
+      {
+        "rule": "Constrain reading measure, use whitespace before cards, and keep one dominant decision per first-use or completion sheet."
+      }
+    ],
+    "shapeAndElevation": [
+      {
+        "role": "target-sheet-radius",
+        "value": {
+          "min": 12,
+          "max": 16,
+          "unit": "pt"
+        },
+        "origin": "specified",
+        "confidence": "high",
+        "estimated": false,
+        "evidence": ["E4", "E5"],
+        "notes": "Original restrained target range, not a Finch measurement."
+      },
+      {
+        "rule": "Keep writing surfaces flat; avoid bubbly pills, reward cards, and glossy game materials."
+      }
+    ],
+    "imageryAndIcons": [
+      {
+        "rule": "Use no mascot. Let user text and optional abstract ink texture provide identity; prefer familiar system symbols for controls.",
+        "evidence": ["E1", "E8"]
+      }
+    ],
+    "components": [
+      {
+        "component": "prompt choice",
+        "states": ["default", "selected", "loading", "unavailable"],
+        "rule": "Suggest without blocking blank writing.",
+        "evidence": ["E10"]
+      },
+      {
+        "component": "writing canvas",
+        "states": ["empty", "active", "autosaved", "offline", "failed"],
+        "rule": "Keep the draft local and keyboard-safe."
+      },
+      {
+        "component": "completion sheet",
+        "states": ["saved", "backup pending", "failed"],
+        "rule": "Celebrate durable output, not a streak.",
+        "evidence": ["E5", "E7"]
+      }
+    ],
+    "motion": [
+      {
+        "purpose": "Preserve continuity from editor to saved page to volume.",
+        "timing": "unknown until prototyping",
+        "reducedMotion": "Use direct state change."
+      }
+    ],
+    "contentVoice": [
+      "Write for five minutes.",
+      "Page added to Volume 01.",
+      "Welcome back. Your pages are still here.",
+      "Use calm, specific, non-evaluative error language."
+    ]
+  },
+  "adaptation": [
+    {
+      "classification": "transfer",
+      "sourcePrinciple": "A small action creates immediate meaningful feedback.",
+      "targetDecision": "Save a titled fragment and show that one page was added to the current volume.",
+      "rationale": "Provide concrete closure and durable value after five minutes.",
+      "difference": "The result is the user's writing, not companion energy or currency.",
+      "evidence": ["E4", "E10"]
+    },
+    {
+      "classification": "transfer",
+      "sourcePrinciple": "Repeated actions create accumulated progress.",
+      "targetDecision": "Build a private chronological volume of readable, editable, exportable fragments.",
+      "rationale": "Make repetition intrinsically useful.",
+      "difference": "No levels, shops, or collectibles.",
+      "evidence": ["E6", "E11"]
+    },
+    {
+      "classification": "transform",
+      "sourcePrinciple": "The companion returns with a story or discovery.",
+      "targetDecision": "Resurface an optional line from a past fragment as a future starting point.",
+      "rationale": "Preserve curiosity and continuity through the user's own authorship.",
+      "difference": "No character or dependent relationship carries the meaning.",
+      "evidence": ["E10"]
+    },
+    {
+      "classification": "transform",
+      "sourcePrinciple": "Starter goals reduce first-use uncertainty.",
+      "targetDecision": "Offer one optional prompt and a blank page, then open the editor immediately.",
+      "rationale": "Create first value before configuration.",
+      "difference": "No goal setup, questionnaire, or care plan.",
+      "evidence": ["E10"]
+    },
+    {
+      "classification": "reject",
+      "sourcePrinciple": "A virtual pet creates emotional attachment.",
+      "targetDecision": "Use editorial manuscript and margin-note metaphors with no mascot.",
+      "rationale": "Avoid cloning and emotional obligation toward a dependent character.",
+      "difference": "The writer's work is the protagonist.",
+      "evidence": ["E1", "E4", "E11"]
+    },
+    {
+      "classification": "reject",
+      "sourcePrinciple": "Streak continuity can be repaired or paused.",
+      "targetDecision": "Show lifetime pages and flexible weekly rhythm without consecutive-day loss.",
+      "rationale": "A lapse should not create debt for inconsistent writers.",
+      "difference": "No broken chain, currency repair, or pause accounting.",
+      "evidence": ["E7", "E12"]
+    },
+    {
+      "classification": "reject",
+      "sourcePrinciple": "Currencies, shops, and seasonal rewards extend engagement.",
+      "targetDecision": "Exclude currency, shops, and collection rewards from v0.1.",
+      "rationale": "Preserve attention on writing and accumulated authorship.",
+      "difference": "The archive is useful content, not a reward economy.",
+      "evidence": ["E10"]
+    }
+  ],
+  "confidence": {
+    "overall": "medium",
+    "coverageGaps": [
+      "Complete Finch navigation and onboarding screens",
+      "Empty, loading, error, and offline behavior",
+      "Notification timing and controls",
+      "Dynamic Type, VoiceOver, Reduce Motion, and dark appearance",
+      "Verified Finch design tokens and runtime motion"
+    ],
+    "unansweredQuestions": [
+      "Should the target timer be visible, hidden, or optional?",
+      "Should target v0.1 use local-only storage or iCloud backup?",
+      "Should Reflection ship as a destination or live inside Volume?",
+      "What constitutes completion without creating pressure?"
+    ]
+  }
+}

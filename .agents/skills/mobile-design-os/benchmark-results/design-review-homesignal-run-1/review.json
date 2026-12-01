@@ -1,0 +1,115 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {"productName": "HomeSignal", "reviewMode": "package", "platform": "cross-platform", "generatedAt": "2026-08-05"},
+  "sources": [
+    {"id": "S1", "source": "benchmark-results/product-brief-homesignal-run-1/product-brief.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "Author-run brief; hypotheses are not user research."},
+    {"id": "S2", "source": "benchmark-results/locket-run-1/design-dna.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "Reference analysis and target direction; no rendered HomeSignal UI."},
+    {"id": "S3", "source": "benchmark-results/ux-architect-homesignal-run-1/ux-architecture.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "Architecture specification, not tested behavior."},
+    {"id": "S4", "source": "benchmark-results/ui-design-homesignal-run-1/ui-design.json", "version": "0.1.0", "date": "2026-08-05", "limitation": "UI specification without rendered screens, prototype, code, measurements, or device tests."}
+  ],
+  "validationRuns": [
+    {"artifact": "S1", "command": "validate_product_brief.py", "result": "pass", "details": "0 errors, 0 warnings"},
+    {"artifact": "S2", "command": "validate_design_dna.py", "result": "pass", "details": "0 errors, 0 warnings"},
+    {"artifact": "S3", "command": "validate_ux_architecture.py", "result": "pass", "details": "0 errors, 0 warnings"},
+    {"artifact": "S4", "command": "validate_ui_design.py", "result": "pass", "details": "0 errors, 0 warnings"}
+  ],
+  "decision": {
+    "result": "conditional-pass",
+    "nextStage": "bounded prototype and technical/accessibility validation before high-fidelity implementation",
+    "conditions": ["Resolve I1 delivery semantics", "Resolve I2 expiry policy", "Execute I4 accessibility and device tests", "Resolve I8 identity verification model"],
+    "rationale": "The package is structurally strong, traceable, distinct from Locket, and safe in its stated intent. I3 loading/revalidation coverage is fixed at specification level, but four P1 trust semantics and untested runtime/accessibility requirements still prevent unconditional implementation handoff."
+  },
+  "score": {
+    "dimensions": [
+      {"id": "product-task", "maximum": 20, "awarded": 15, "deductionFindingIds": ["I1", "I2", "I8"]},
+      {"id": "information-architecture-ux", "maximum": 20, "awarded": 19, "deductionFindingIds": ["I8"]},
+      {"id": "visual-hierarchy-consistency", "maximum": 20, "awarded": 18, "deductionFindingIds": ["I5"]},
+      {"id": "platform-native", "maximum": 15, "awarded": 12, "deductionFindingIds": ["I4", "I6", "I7"]},
+      {"id": "state-completeness", "maximum": 10, "awarded": 9, "deductionFindingIds": ["I2"]},
+      {"id": "accessibility-privacy-ethics", "maximum": 10, "awarded": 7, "deductionFindingIds": ["I4", "I5", "I8"]},
+      {"id": "brand-differentiation", "maximum": 5, "awarded": 5, "deductionFindingIds": []}
+    ],
+    "total": 85,
+    "maximum": 100
+  },
+  "findings": [
+    {
+      "id": "I1", "severity": "P1", "blocker": false, "dimension": "product-task", "title": "Delivery vocabulary is designed before the technically provable events are decided",
+      "locations": ["S1 openDecisions[2]", "S3 AS3", "S4 C6 and S5"], "evidenceType": "observed", "evidence": "The brief and UX architecture explicitly leave delivery semantics open, while the UI already uses Accepted by HomeSignal, Delivered to 2 of 3, Seen, and Acknowledged.",
+      "affectedUsers": "Any sender interpreting whether a family member received or acted on a check-in", "impact": "Copy could overstate backend or OS guarantees and create false reassurance.",
+      "fix": "Define an event contract for queued, service-persisted, device-notified if provable, opened/seen, acknowledged, failed, and unknown; remove any label the system cannot prove and update O4, C6, S5, S6, and notification copy.",
+      "verification": "Technical spike and failure-injection test produce a state-transition table; a reviewer maps every displayed label to a logged authoritative event and confirms ambiguous/unknown states remain explicit.", "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I2", "severity": "P1", "blocker": false, "dimension": "state-completeness", "title": "Expiry has safety-critical UI behavior but no validated default or forced user decision",
+      "locations": ["S1 openDecisions[0]", "S3 AS4", "S4 S3/S4/S6 content"], "evidenceType": "observed", "evidence": "The package correctly defines stale/expired presentation but leaves 4/8/12-hour policy open while example copy repeatedly uses 8:00 PM.",
+      "affectedUsers": "Senders and recipients relying on freshness", "impact": "An arbitrary default could expire too early, persist reassurance too long, or be mistaken as a validated safety interval.",
+      "fix": "Run comprehension testing for candidate expiry choices; until resolved, require explicit expiry selection in S4 and label all prototype times as scenario data, not a default.",
+      "verification": "Prototype tests show participants correctly distinguish current, stale, and expired without explanation; the selected policy is documented in the brief and replaces AS4/TBD copy.", "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I3", "severity": "P1", "blocker": false, "dimension": "state-completeness", "title": "Canonical loading, revalidation, and cached-data ownership states are now specified",
+      "locations": ["S3 ST19-ST21 and screens S3/S7/S9", "S4 S3/S7/S9 stateSpecs and coverage"], "evidenceType": "derived", "evidence": "Regression update adds ST19 Initial loading and authorization, ST20 Background revalidation, and ST21 Slow or offline cached data. All three are assigned to Home, Circle, and History, with UI changes, actions, feedback, accessibility, and coverage.",
+      "affectedUsers": "Users on cold launch, slow networks, process restoration, or expired sessions", "impact": "The prior specification gap is closed; runtime behavior remains untested under I4.",
+      "fix": "Implemented neutral initial loading, last-confirmed Updating behavior, labeled offline cache, freshness downgrade, action gating, stable focus/scroll, and reconnect reconciliation.",
+      "verification": "UX and UI validators pass with 0 errors and 0 warnings; each upstream screen assignment matches a concrete stateSpec. Runtime cold/slow/offline testing remains part of I4.", "confidence": "high", "status": "fixed"
+    },
+    {
+      "id": "I4", "severity": "P1", "blocker": false, "dimension": "accessibility-privacy-ethics", "title": "Accessibility and device behavior are well specified but entirely untested",
+      "locations": ["S4 foundations.accessibility and every screen accessibility field"], "evidenceType": "not-tested", "evidence": "No rendered screens, target measurements, contrast results, Dynamic Type/scalable-text captures, VoiceOver/TalkBack runs, keyboard tests, reduced-motion behavior, or device/launcher widget tests were supplied.",
+      "affectedUsers": "People using large text, screen readers, alternate input, reduced motion, one hand, or platform-specific system surfaces", "impact": "The design may fail core tasks despite prose compliance intent.",
+      "fix": "Build a bounded prototype for S2–S6 and S10–S12 plus widget states; execute the declared accessibility/device matrix and log measured results instead of checking specification presence.",
+      "verification": "Attach contrast/target measurements and task recordings for large text, VoiceOver, TalkBack, keyboard, reduced motion, one hand, iOS widget, and representative Android launchers; all P0/P1 failures are fixed.", "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I5", "severity": "P2", "blocker": false, "dimension": "visual-hierarchy-consistency", "title": "Semantic tokens lack explicit foreground/background contrast pairs and action-role mapping",
+      "locations": ["S4 tokens T1–T12", "S4 C10 tokenIds"], "evidenceType": "observed", "evidence": "Colors have semantic names, but components can select multiple status colors without an explicit on-color/surface pair; C10 references T4/T5/T6 without a rule mapping which status may color which action variant.",
+      "affectedUsers": "Implementers and users in high-contrast or status-heavy screens", "impact": "Different screens may choose inconsistent foregrounds, accidentally reduce contrast, or overuse status colors for unrelated primary actions.",
+      "fix": "Add semantic pairs such as status-okay-container/on-status-okay, action-primary/on-action-primary, focus, disabled, warning-container, and surface border roles; map each component variant to allowed roles.",
+      "verification": "Token lint finds no raw color use in screen specs; a contrast matrix passes approved thresholds for every component state and theme.", "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I6", "severity": "P2", "blocker": false, "dimension": "platform-native", "title": "Platform behavior is directionally correct but minimum OS and widget capability matrix is missing",
+      "locations": ["S4 openQuestions[3]", "S4 systemSurfaces.Widget"], "evidenceType": "observed", "evidence": "The design distinguishes WidgetKit and Android launchers but does not bind families, interactive controls, refresh expectations, privacy, and fallbacks to supported OS versions/devices.",
+      "affectedUsers": "Users on older iOS/Android versions or launchers with different widget capability", "impact": "Setup instructions and promised actions may be impossible or inconsistent.",
+      "fix": "Choose minimum OS versions and create a platform capability table for widget families, resizing, controls, deep links, refresh, battery restrictions, and unsupported fallback.",
+      "verification": "QA executes the capability matrix on minimum and current OS versions plus representative Android launchers; setup copy matches detected capability.", "confidence": "high", "status": "open"
+    },
+    {
+      "id": "I7", "severity": "P2", "blocker": false, "dimension": "platform-native", "title": "Localization, timezone, and relative-time behavior is not yet a complete UI contract",
+      "locations": ["S4 S3/S6/S9 contentExamples", "S4 screen-spec adaptive rules"], "evidenceType": "risk", "evidence": "The UI uses relative time, absolute expiry, names, and dates but does not specify timezone changes, locale formats, pluralization, right-to-left order, or the switch from relative to absolute time.",
+      "affectedUsers": "Families across timezones, locales, long names, or right-to-left languages", "impact": "Freshness may be misunderstood or clipped, directly weakening the product's core meaning.",
+      "fix": "Define a localization/time policy: sender versus viewer timezone, absolute expiry format, relative-time thresholds, DST change, locale/plural rules, RTL semantic order, and long-name fallbacks.",
+      "verification": "Pseudo-localization, RTL, timezone/DST, and long-name screenshots preserve person/status/freshness/action meaning at large text.", "confidence": "medium", "status": "open"
+    },
+    {
+      "id": "I8", "severity": "P1", "blocker": false, "dimension": "accessibility-privacy-ethics", "title": "Invitation identity verification remains unresolved although it gates sensitive relationship access",
+      "locations": ["S1 openDecisions[1]", "S3 AS2", "S4 S2"], "evidenceType": "observed", "evidence": "The UI specifies identity and consent presentation but the underlying proof, recovery, mistaken identity, recycled phone/email, and abuse controls are still open.",
+      "affectedUsers": "Inviters and recipients of family-circle invitations", "impact": "The wrong person could gain relationship-sensitive status access or legitimate users could be locked out.",
+      "fix": "Define account identity, invitation binding, expiry, replay protection, mistaken-identity/reporting, recovery, and identifier-recycling behavior before finalizing S1/S2.",
+      "verification": "Threat-model review and prototype tests cover forwarded links, replay, expired codes, wrong account, recycled identifier, cancellation, reporting, and recovery without exposing private data.", "confidence": "high", "status": "open"
+    }
+  ],
+  "strengths": [
+    "Mutual participant authority prevents a caretaker/subject control model.",
+    "Home remains canonical when contacts, notifications, or widgets are denied or unsupported.",
+    "Freshness, expiry, per-recipient delivery, seen, and acknowledgement are modeled separately.",
+    "Block/remove/leave and record/history/account deletion have scoped consequence contracts.",
+    "All upstream screens and assigned states are structurally traceable into UI state specs.",
+    "The semantic card system is recognizably different from Locket's camera/photo/yellow-black expression."
+  ],
+  "notTested": [
+    "Rendered hierarchy, spacing, clipping, keyboard, safe areas, and scroll behavior",
+    "Measured color contrast and interactive target sizes",
+    "Dynamic Type/scalable text, VoiceOver, TalkBack, reduced motion, switch/voice input, and one-hand tasks",
+    "Real backend delivery, offline/retry/idempotency, deep-link authorization, and deletion behavior",
+    "iOS/Android notification and widget behavior across OS versions and Android launchers",
+    "Usability, comprehension, coercion risk, and expiry understanding with adult family pairs"
+  ],
+  "nextActions": [
+    {"priority": 1, "owner": "Product + backend", "action": "Resolve I1, I2, and I8 contracts", "exitCondition": "Brief/UX/UI artifacts contain approved delivery, expiry, and identity rules with no TBD affecting trust."},
+    {"priority": 2, "owner": "Design system", "action": "Resolve I5 semantic pairs", "exitCondition": "Component/token mapping and contrast matrix are complete."},
+    {"priority": 3, "owner": "Mobile engineering", "action": "Define I6 platform capability matrix", "exitCondition": "Minimum OS and widget/notification behavior are testable."},
+    {"priority": 4, "owner": "Design + QA", "action": "Build bounded prototype and execute I4/I7 validation, including ST19-ST21 runtime behavior", "exitCondition": "Accessibility, device, loading/revalidation, localization, time, and task tests have evidence and no open P0/P1."}
+  ]
+}

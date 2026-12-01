@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "0.1.0",
+  "runId": "replace-with-run-id",
+  "productName": "Replace with product name",
+  "requestedOutcome": "full-design-package",
+  "platform": "ios",
+  "runStatus": "in-progress",
+  "stages": [
+    {"id": "product-brief", "skill": "mobile-product-brief", "status": "pending", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": ""},
+    {"id": "reference-research", "skill": "mobile-reference-research", "status": "pending", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": ""},
+    {"id": "design-dna", "skill": "analyze-mobile-ui", "status": "pending", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": ""},
+    {"id": "ux-architecture", "skill": "mobile-ux-architect", "status": "pending", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": ""},
+    {"id": "wireframe", "skill": "mobile-wireframe", "status": "pending", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": ""},
+    {"id": "ui-design", "skill": "mobile-ui-design", "status": "pending", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": ""},
+    {"id": "design-system", "skill": "mobile-design-system", "status": "pending", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": ""},
+    {"id": "prototype", "skill": "mobile-prototype", "status": "pending", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": ""},
+    {"id": "platform-guidelines", "skill": "mobile-platform-guidelines", "status": "pending", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": ""},
+    {"id": "design-review", "skill": "mobile-design-review", "status": "pending", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": ""},
+    {"id": "code-handoff", "skill": "mobile-design-to-code", "status": "not-required", "inputs": [], "outputs": [], "validation": {"status": "not-run", "command": "", "evidence": ""}, "notes": "Design-only run; implementation was not requested."}
+  ],
+  "decisions": [],
+  "openRisks": [],
+  "nextAction": "Complete the product brief."
+}

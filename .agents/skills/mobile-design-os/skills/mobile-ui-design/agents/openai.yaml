@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile UI Design"
+  short_description: "Create reference-led mobile UI with style-family previews"
+  default_prompt: "Use $mobile-ui-design to inspect my UI references, classify their reusable style families, generate three comparable ImageGen 2 multi-screen previews, let me choose one, then expand the selected direction into a premium mobile screen system."
