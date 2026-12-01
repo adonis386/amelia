@@ -51,6 +51,34 @@ const INITIAL_ITEMS: PosItem[] = [
   { id: 'p2', name: 'Servicio Express', priceUsd: 25, stock: 0, type: 'service' },
 ];
 
+const INCOME_CATEGORIES = [
+  'Sueldo',
+  'Ganancia de servicio',
+  'Ventas / Negocio',
+  'Freelance',
+  'Extra / Remesa',
+] as const;
+
+const EXPENSE_CATEGORIES = [
+  'Comida',
+  'Transporte',
+  'Servicios',
+  'Salud',
+  'Compras',
+  'Otro',
+] as const;
+
+interface RecentTx {
+  id: string;
+  type: 'income' | 'expense';
+  category: string;
+  amount: number;
+  currency: Currency;
+  walletName: string;
+  note: string;
+  date: string;
+}
+
 function fmt(amount: number, currency: Currency): string {
   if (currency === 'VES') {
     return `Bs. ${new Intl.NumberFormat('es-VE', {
@@ -79,7 +107,10 @@ export default function App() {
   // Quick Tx
   const [txAmount, setTxAmount] = useState('');
   const [txWalletId, setTxWalletId] = useState('cash');
-  const [txType, setTxType] = useState<'expense' | 'income'>('expense');
+  const [txType, setTxType] = useState<'expense' | 'income'>('income');
+  const [txCategory, setTxCategory] = useState<string>('Sueldo');
+  const [txNote, setTxNote] = useState('');
+  const [recentTxs, setRecentTxs] = useState<RecentTx[]>([]);
   const [monthlyIncome, setMonthlyIncome] = useState(0);
   const [monthlyExpense, setMonthlyExpense] = useState(0);
 
@@ -361,7 +392,30 @@ export default function App() {
       target.currency === 'VES' ? val / Math.max(activeRate, 1) : val;
     if (txType === 'income') setMonthlyIncome((v) => v + inUsd);
     else setMonthlyExpense((v) => v + inUsd);
+
+    const labelNote = txNote.trim()
+      ? `${txCategory} · ${txNote.trim()}`
+      : txCategory;
+
+    setRecentTxs((prev) => [
+      {
+        id: `tx_${Date.now()}`,
+        type: txType,
+        category: txCategory,
+        amount: val,
+        currency: target.currency,
+        walletName: target.name,
+        note: txNote.trim(),
+        date: new Date().toLocaleTimeString('es-VE', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      },
+      ...prev.slice(0, 9),
+    ]);
+
     setTxAmount('');
+    setTxNote('');
 
     if (supabaseClient && authUser) {
       void syncWalletBalance(supabaseClient, target.id, nextBalance);
@@ -372,7 +426,7 @@ export default function App() {
         exchangeRate: target.currency === 'VES' ? activeRate : 1,
         amountInBaseUsd: inUsd,
         type: txType,
-        note: txType === 'income' ? 'Ingreso rápido PWA' : 'Gasto rápido PWA',
+        note: labelNote,
       });
     }
   };
@@ -611,23 +665,59 @@ export default function App() {
           })}
 
           <div className="card-pad">
-            <div style={{ fontSize: 13, fontWeight: 700 }}>Movimiento rápido</div>
+            <div style={{ fontSize: 13, fontWeight: 700 }}>
+              Registrar ingreso o gasto
+            </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                className={txType === 'expense' ? 'btn-primary' : 'btn-secondary'}
-                style={{ flex: 1 }}
-                onClick={() => setTxType('expense')}
-              >
-                Gasto
-              </button>
               <button
                 className={txType === 'income' ? 'btn-primary' : 'btn-secondary'}
                 style={{ flex: 1 }}
-                onClick={() => setTxType('income')}
+                onClick={() => {
+                  setTxType('income');
+                  setTxCategory('Sueldo');
+                }}
               >
-                Ingreso
+                + Ingreso / Ganancia
+              </button>
+              <button
+                className={txType === 'expense' ? 'btn-primary' : 'btn-secondary'}
+                style={{ flex: 1 }}
+                onClick={() => {
+                  setTxType('expense');
+                  setTxCategory('Comida');
+                }}
+              >
+                - Gasto
               </button>
             </div>
+
+            {/* Category selector chips (Sueldo, Ganancia de servicio, etc.) */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {(txType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map(
+                (cat) => (
+                  <button
+                    key={cat}
+                    className="btn-secondary"
+                    style={{
+                      fontSize: 11,
+                      padding: '6px 10px',
+                      background:
+                        txCategory === cat
+                          ? 'var(--primary-soft)'
+                          : 'var(--surface-subtle)',
+                      borderColor:
+                        txCategory === cat ? 'var(--primary)' : 'var(--border)',
+                      color:
+                        txCategory === cat ? 'var(--on-primary)' : 'var(--muted)',
+                    }}
+                    onClick={() => setTxCategory(cat)}
+                  >
+                    {cat}
+                  </button>
+                )
+              )}
+            </div>
+
             <select
               className="input"
               value={txWalletId}
@@ -639,6 +729,12 @@ export default function App() {
                 </option>
               ))}
             </select>
+            <input
+              className="input"
+              placeholder="Nota opcional (ej. Quincena, Cliente diseño)"
+              value={txNote}
+              onChange={(e) => setTxNote(e.target.value)}
+            />
             <div style={{ display: 'flex', gap: 8 }}>
               <input
                 className="input tabular"
@@ -651,6 +747,51 @@ export default function App() {
                 Guardar
               </button>
             </div>
+
+            {recentTxs.length > 0 && (
+              <div style={{ marginTop: 8 }}>
+                <div
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: 'var(--muted)',
+                    marginBottom: 6,
+                  }}
+                >
+                  ÚLTIMOS MOVIMIENTOS
+                </div>
+                {recentTxs.map((tx) => (
+                  <div
+                    key={tx.id}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      padding: '8px 0',
+                      borderBottom: '1px solid var(--border)',
+                      fontSize: 13,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 600 }}>{tx.category}</div>
+                      <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                        {tx.walletName}
+                        {tx.note ? ` · ${tx.note}` : ''} · {tx.date}
+                      </div>
+                    </div>
+                    <div
+                      className="tabular"
+                      style={{
+                        fontWeight: 700,
+                        color: tx.type === 'income' ? 'var(--up)' : 'var(--down)',
+                      }}
+                    >
+                      {tx.type === 'income' ? '+' : '-'}
+                      {fmt(tx.amount, tx.currency)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </>
       )}
