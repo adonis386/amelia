@@ -42,9 +42,9 @@ export interface AmeliaAiResponse {
 }
 
 const GEMINI_MODELS = [
+  'gemini-4-hydrogen',
   'gemini-3.5-flash-lite',
   'gemini-2.5-flash-lite',
-  'gemini-3.8-flash',
 ] as const;
 
 function parseAgentResponse(rawText: string): AmeliaAiResponse {

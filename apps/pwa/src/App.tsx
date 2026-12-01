@@ -1365,7 +1365,7 @@ export default function App() {
               </div>
               <div style={{ fontSize: 11, color: 'var(--muted)' }}>
                 {geminiKey
-                  ? 'Gemini 3.8 Flash conectado · Analiza tus saldos reales'
+                  ? 'Gemini 4 Hydrogen conectado · Analiza tus saldos reales'
                   : 'Agrega tu API Key de Gemini en Ajustes'}
               </div>
             </div>
