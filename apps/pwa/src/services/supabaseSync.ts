@@ -275,6 +275,21 @@ export async function syncWalletBalance(
     .eq('id', accountId);
 }
 
+export async function updateSupabaseWallet(
+  supabase: SupabaseClient,
+  accountId: string,
+  name: string,
+  balance: number
+): Promise<void> {
+  await supabase
+    .from('accounts')
+    .update({
+      name: name.trim(),
+      current_balance: Math.round(balance * 100) / 100,
+    })
+    .eq('id', accountId);
+}
+
 export async function deleteSupabaseWallet(
   supabase: SupabaseClient,
   accountId: string

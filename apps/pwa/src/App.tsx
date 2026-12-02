@@ -41,6 +41,7 @@ import {
   syncWalletBalance,
   updateSupabaseBudget,
   updateSupabaseGoal,
+  updateSupabaseWallet,
 } from './services/supabaseSync';
 
 type Tab = 'home' | 'plan' | 'pos' | 'ai' | 'settings';
@@ -221,6 +222,9 @@ export default function App() {
   const [newWalletName, setNewWalletName] = useState('');
   const [newWalletCurrency, setNewWalletCurrency] = useState<Currency>('USD');
   const [newWalletBalance, setNewWalletBalance] = useState('');
+  const [editingWalletId, setEditingWalletId] = useState<string | null>(null);
+  const [editWalletName, setEditWalletName] = useState('');
+  const [editWalletBalance, setEditWalletBalance] = useState('');
   const [transferFromId, setTransferFromId] = useState('');
   const [transferToId, setTransferToId] = useState('');
   const [transferAmount, setTransferAmount] = useState('');
@@ -1126,30 +1130,99 @@ export default function App() {
               const equivUsd =
                 w.currency === 'VES' ? w.balance / Math.max(activeRate, 1) : w.balance;
               return (
-                <div key={w.id} className="wallet-row">
-                  <div>
-                    <div className="wallet-name">{w.name}</div>
-                    <div className="wallet-sub">{w.currency}</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div className="wallet-bal tabular">
-                      <div>{fmt(w.balance, w.currency)}</div>
-                      {w.currency !== 'USD' && (
-                        <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>
-                          ≈ {fmt(equivUsd, 'USD')}
-                        </div>
-                      )}
+                <div key={w.id}>
+                  <div className="wallet-row">
+                    <div>
+                      <div className="wallet-name">{w.name}</div>
+                      <div className="wallet-sub">{w.currency}</div>
                     </div>
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      style={{ padding: '4px 7px', fontSize: 11 }}
-                      title="Eliminar billetera"
-                      onClick={() => handleDeleteWallet(w)}
-                    >
-                      ×
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <div className="wallet-bal tabular" style={{ marginRight: 4 }}>
+                        <div>{fmt(w.balance, w.currency)}</div>
+                        {w.currency !== 'USD' && (
+                          <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>
+                            ≈ {fmt(equivUsd, 'USD')}
+                          </div>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        style={{ padding: '4px 7px', fontSize: 11 }}
+                        title="Editar billetera"
+                        onClick={() => {
+                          if (editingWalletId === w.id) {
+                            setEditingWalletId(null);
+                          } else {
+                            setEditingWalletId(w.id);
+                            setEditWalletName(w.name);
+                            setEditWalletBalance(String(w.balance));
+                          }
+                        }}
+                      >
+                        ✎
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        style={{ padding: '4px 7px', fontSize: 11 }}
+                        title="Eliminar billetera"
+                        onClick={() => handleDeleteWallet(w)}
+                      >
+                        ×
+                      </button>
+                    </div>
                   </div>
+                  {editingWalletId === w.id && (
+                    <div className="card-pad" style={{ paddingTop: 6, paddingBottom: 10 }}>
+                      <input
+                        className="input"
+                        placeholder="Nombre del banco"
+                        value={editWalletName}
+                        onChange={(e) => setEditWalletName(e.target.value)}
+                      />
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <input
+                          className="input tabular"
+                          placeholder="Saldo exacto"
+                          inputMode="decimal"
+                          value={editWalletBalance}
+                          onChange={(e) => setEditWalletBalance(e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() => {
+                            const nextName = editWalletName.trim() || w.name;
+                            const nextBal = Number(
+                              editWalletBalance.replace(',', '.')
+                            );
+                            if (!Number.isFinite(nextBal)) return;
+                            const rounded = Math.round(nextBal * 100) / 100;
+                            setWallets((prev) =>
+                              prev.map((x) =>
+                                x.id === w.id
+                                  ? { ...x, name: nextName, balance: rounded }
+                                  : x
+                              )
+                            );
+                            if (supabaseClient && authUser) {
+                              void updateSupabaseWallet(
+                                supabaseClient,
+                                w.id,
+                                nextName,
+                                rounded
+                              );
+                            }
+                            setEditingWalletId(null);
+                            showToast(`✓ ${nextName} actualizado`);
+                          }}
+                        >
+                          Guardar
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })
