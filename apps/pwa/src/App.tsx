@@ -1691,35 +1691,47 @@ export default function App() {
           )}
 
           <div style={{ fontWeight: 700, fontSize: 15, marginTop: 8 }}>
-            Google Gemini API Key
+            Amelia IA (Google Gemini)
           </div>
-          <input
-            className="input"
-            type="password"
-            placeholder="AIza..."
-            value={geminiKey}
-            onChange={(e) => setGeminiKey(e.target.value)}
-          />
+          {import.meta.env.VITE_GEMINI_API_KEY ? (
+            <div style={{ fontSize: 12, color: 'var(--up)', fontWeight: 600 }}>
+              Conectado y disponible para tu cuenta ✓
+            </div>
+          ) : (
+            <input
+              className="input"
+              type="password"
+              placeholder="AIza..."
+              value={geminiKey}
+              onChange={(e) => setGeminiKey(e.target.value)}
+            />
+          )}
 
           <div style={{ fontWeight: 700, fontSize: 15, marginTop: 8 }}>
-            Supabase (Opcional · Base de datos en la nube)
+            Base de datos en la nube
           </div>
-          <input
-            className="input"
-            placeholder="https://tu-proyecto.supabase.co"
-            value={supabaseUrl}
-            onChange={(e) => setSupabaseUrl(e.target.value)}
-          />
-          <input
-            className="input"
-            type="password"
-            placeholder="Supabase Anon Key"
-            value={supabaseKey}
-            onChange={(e) => setSupabaseKey(e.target.value)}
-          />
-          <div style={{ fontSize: 12, color: supabaseClient ? 'var(--up)' : 'var(--muted)' }}>
-            Estado Supabase: {supabaseClient ? 'Configurado ✓' : 'Modo local (offline)'}
-          </div>
+          {import.meta.env.VITE_SUPABASE_URL &&
+          import.meta.env.VITE_SUPABASE_ANON_KEY ? (
+            <div style={{ fontSize: 12, color: 'var(--up)', fontWeight: 600 }}>
+              Supabase activo ✓
+            </div>
+          ) : (
+            <>
+              <input
+                className="input"
+                placeholder="https://tu-proyecto.supabase.co"
+                value={supabaseUrl}
+                onChange={(e) => setSupabaseUrl(e.target.value)}
+              />
+              <input
+                className="input"
+                type="password"
+                placeholder="Supabase Anon Key"
+                value={supabaseKey}
+                onChange={(e) => setSupabaseKey(e.target.value)}
+              />
+            </>
+          )}
 
           <div
             style={{
