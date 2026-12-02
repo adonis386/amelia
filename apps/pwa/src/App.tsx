@@ -27,6 +27,8 @@ import {
   deleteSupabaseDebt,
   deleteSupabaseGoal,
   deleteSupabaseRecurring,
+  deleteSupabaseTransaction,
+  deleteSupabaseWallet,
   hydrateOrSeedFromSupabase,
   insertSupabaseAiMessage,
   insertSupabaseBudget,
@@ -61,17 +63,9 @@ interface PosItem {
 
 const STORAGE_KEY = 'amelia_pwa_state_v1';
 
-const INITIAL_WALLETS: Wallet[] = [
-  { id: 'bdv', name: 'BDV (Banco de Venezuela)', currency: 'VES', balance: 14874.45 },
-  { id: 'ves2', name: 'Banco Bolívares (Principal)', currency: 'VES', balance: 339051.32 },
-  { id: 'cash', name: 'Efectivo USD', currency: 'USD', balance: 475 },
-  { id: 'usdt', name: 'Billetera USDT', currency: 'USDT', balance: 0 },
-];
+const INITIAL_WALLETS: Wallet[] = [];
 
-const INITIAL_ITEMS: PosItem[] = [
-  { id: 'p1', name: 'Gorra Clásica', priceUsd: 15, stock: 12, type: 'product' },
-  { id: 'p2', name: 'Servicio Express', priceUsd: 25, stock: 0, type: 'service' },
-];
+const INITIAL_ITEMS: PosItem[] = [];
 
 const INCOME_CATEGORIES = [
   'Sueldo',
@@ -92,10 +86,12 @@ const EXPENSE_CATEGORIES = [
 
 interface RecentTx {
   id: string;
+  accountId?: string;
   type: 'income' | 'expense';
   category: string;
   amount: number;
   currency: Currency;
+  amountInBaseUsd?: number;
   walletName: string;
   note: string;
   date: string;
@@ -229,80 +225,14 @@ export default function App() {
   const [transferToId, setTransferToId] = useState('');
   const [transferAmount, setTransferAmount] = useState('');
 
-  // Hydrate from localStorage
+  // Cloud-only state: no localStorage financial data bleed between users
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      if (Array.isArray(saved.wallets)) setWallets(saved.wallets);
-      if (Array.isArray(saved.items)) setItems(saved.items);
-      if (Array.isArray(saved.recurring)) setRecurring(saved.recurring);
-      if (Array.isArray(saved.budgets)) setBudgets(saved.budgets);
-      if (Array.isArray(saved.debts)) setDebts(saved.debts);
-      if (Array.isArray(saved.goals)) setGoals(saved.goals);
-      if (Array.isArray(saved.recentTxs)) setRecentTxs(saved.recentTxs);
-      if (Array.isArray(saved.posCustomers)) setPosCustomers(saved.posCustomers);
-      if (Array.isArray(saved.posSuppliers)) setPosSuppliers(saved.posSuppliers);
-      if (typeof saved.monthlyIncome === 'number') setMonthlyIncome(saved.monthlyIncome);
-      if (typeof saved.monthlyExpense === 'number') setMonthlyExpense(saved.monthlyExpense);
-      if (typeof saved.bcvRate === 'number') setBcvRate(saved.bcvRate);
-      if (typeof saved.customRate === 'number') setCustomRate(saved.customRate);
-      if (typeof saved.geminiKey === 'string' && saved.geminiKey)
-        setGeminiKey(saved.geminiKey);
-      if (typeof saved.supabaseUrl === 'string' && saved.supabaseUrl)
-        setSupabaseUrl(saved.supabaseUrl);
-      if (typeof saved.supabaseKey === 'string' && saved.supabaseKey)
-        setSupabaseKey(saved.supabaseKey);
+      localStorage.removeItem(STORAGE_KEY);
     } catch {
-      // ignore corrupted storage
+      // ignore
     }
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          wallets,
-          items,
-          recurring,
-          budgets,
-          debts,
-          goals,
-          recentTxs,
-          posCustomers,
-          posSuppliers,
-          monthlyIncome,
-          monthlyExpense,
-          bcvRate,
-          customRate,
-          geminiKey,
-          supabaseUrl,
-          supabaseKey,
-        })
-      );
-    } catch {
-      // ignore quota errors
-    }
-  }, [
-    wallets,
-    items,
-    recurring,
-    budgets,
-    debts,
-    goals,
-    recentTxs,
-    posCustomers,
-    posSuppliers,
-    monthlyIncome,
-    monthlyExpense,
-    bcvRate,
-    customRate,
-    geminiKey,
-    supabaseUrl,
-    supabaseKey,
-  ]);
 
   // Auto-sync live BCV USD & EUR rates on startup
   useEffect(() => {
@@ -344,18 +274,18 @@ export default function App() {
       try {
         const cloud = await hydrateOrSeedFromSupabase(supabaseClient, user.id);
         if (!mounted) return;
+        setWallets(cloud.wallets);
         if (cloud.wallets.length > 0) {
-          setWallets(cloud.wallets);
           setTxWalletId(cloud.wallets[0]!.id);
           setTransferFromId(cloud.wallets[0]!.id);
           setTransferToId(cloud.wallets[1]?.id ?? cloud.wallets[0]!.id);
         }
-        if (cloud.goals.length > 0) setGoals(cloud.goals);
-        if (cloud.recurring.length > 0) setRecurring(cloud.recurring);
-        if (cloud.budgets.length > 0) setBudgets(cloud.budgets);
-        if (cloud.debts.length > 0) setDebts(cloud.debts);
-        if (cloud.posItems.length > 0) setItems(cloud.posItems);
-        if (cloud.recentTxs.length > 0) setRecentTxs(cloud.recentTxs);
+        setGoals(cloud.goals);
+        setRecurring(cloud.recurring);
+        setBudgets(cloud.budgets);
+        setDebts(cloud.debts);
+        setItems(cloud.posItems);
+        setRecentTxs(cloud.recentTxs);
         if (cloud.aiMessages.length > 0) setMessages(cloud.aiMessages);
         setMonthlyIncome(cloud.monthlyIncomeUsd);
         setMonthlyExpense(cloud.monthlyExpenseUsd);
@@ -595,6 +525,43 @@ export default function App() {
     setNewWalletBalance('');
     setWalletAction('none');
     showToast(`✓ Billetera "${name}" creada`);
+  };
+
+  const handleDeleteWallet = (wallet: Wallet) => {
+    setWallets((prev) => prev.filter((w) => w.id !== wallet.id));
+    if (supabaseClient && authUser) {
+      void deleteSupabaseWallet(supabaseClient, wallet.id);
+    }
+    showToast(`✓ Billetera "${wallet.name}" eliminada`);
+  };
+
+  const handleDeleteTx = (tx: RecentTx) => {
+    setRecentTxs((prev) => prev.filter((t) => t.id !== tx.id));
+    const target =
+      (tx.accountId ? wallets.find((w) => w.id === tx.accountId) : undefined) ??
+      wallets.find((w) => w.name === tx.walletName);
+    if (target) {
+      const reverseDelta = tx.type === 'income' ? -tx.amount : tx.amount;
+      const nextBal = Math.round((target.balance + reverseDelta) * 100) / 100;
+      setWallets((prev) =>
+        prev.map((w) => (w.id === target.id ? { ...w, balance: nextBal } : w))
+      );
+      if (supabaseClient && authUser) {
+        void syncWalletBalance(supabaseClient, target.id, nextBal);
+      }
+    }
+    const baseUsd =
+      tx.amountInBaseUsd ??
+      (tx.currency === 'VES' ? tx.amount / Math.max(activeRate, 1) : tx.amount);
+    if (tx.type === 'income') {
+      setMonthlyIncome((v) => Math.max(0, Math.round((v - baseUsd) * 100) / 100));
+    } else {
+      setMonthlyExpense((v) => Math.max(0, Math.round((v - baseUsd) * 100) / 100));
+    }
+    if (supabaseClient && authUser) {
+      void deleteSupabaseTransaction(supabaseClient, tx.id);
+    }
+    showToast('✓ Movimiento eliminado y saldo revertido');
   };
 
   const handleTransfer = () => {
@@ -1148,26 +1115,45 @@ export default function App() {
             </div>
           )}
 
-          {wallets.map((w) => {
-            const equivUsd =
-              w.currency === 'VES' ? w.balance / Math.max(activeRate, 1) : w.balance;
-            return (
-              <div key={w.id} className="wallet-row">
-                <div>
-                  <div className="wallet-name">{w.name}</div>
-                  <div className="wallet-sub">{w.currency}</div>
-                </div>
-                <div className="wallet-bal tabular">
-                  <div>{fmt(w.balance, w.currency)}</div>
-                  {w.currency !== 'USD' && (
-                    <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>
-                      ≈ {fmt(equivUsd, 'USD')}
-                    </div>
-                  )}
-                </div>
+          {wallets.length === 0 ? (
+            <div className="card-pad" style={{ paddingTop: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                Aún no tienes bancos ni billeteras. Toca <strong>+ Billetera</strong> para registrar tus propias cuentas.
               </div>
-            );
-          })}
+            </div>
+          ) : (
+            wallets.map((w) => {
+              const equivUsd =
+                w.currency === 'VES' ? w.balance / Math.max(activeRate, 1) : w.balance;
+              return (
+                <div key={w.id} className="wallet-row">
+                  <div>
+                    <div className="wallet-name">{w.name}</div>
+                    <div className="wallet-sub">{w.currency}</div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div className="wallet-bal tabular">
+                      <div>{fmt(w.balance, w.currency)}</div>
+                      {w.currency !== 'USD' && (
+                        <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>
+                          ≈ {fmt(equivUsd, 'USD')}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      style={{ padding: '4px 7px', fontSize: 11 }}
+                      title="Eliminar billetera"
+                      onClick={() => handleDeleteWallet(w)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
 
           <div className="card-pad">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1217,17 +1203,27 @@ export default function App() {
                         {tx.note ? ` · ${tx.note}` : ''} · {tx.date}
                       </div>
                     </div>
-                    <div
-                      className="tabular"
-                      style={{
-                        fontWeight: 700,
-                        whiteSpace: 'nowrap',
-                        flexShrink: 0,
-                        color: tx.type === 'income' ? 'var(--up)' : 'var(--down)',
-                      }}
-                    >
-                      {tx.type === 'income' ? '+' : '-'}
-                      {fmt(tx.amount, tx.currency)}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                      <div
+                        className="tabular"
+                        style={{
+                          fontWeight: 700,
+                          whiteSpace: 'nowrap',
+                          color: tx.type === 'income' ? 'var(--up)' : 'var(--down)',
+                        }}
+                      >
+                        {tx.type === 'income' ? '+' : '-'}
+                        {fmt(tx.amount, tx.currency)}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        style={{ padding: '4px 7px', fontSize: 11 }}
+                        title="Eliminar movimiento"
+                        onClick={() => handleDeleteTx(tx)}
+                      >
+                        ×
+                      </button>
                     </div>
                   </div>
                 ))}

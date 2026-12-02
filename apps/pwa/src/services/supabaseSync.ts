@@ -17,10 +17,12 @@ export interface SyncedWallet {
 
 export interface SyncedRecentTx {
   id: string;
+  accountId: string;
   type: 'income' | 'expense';
   category: string;
   amount: number;
   currency: Currency;
+  amountInBaseUsd: number;
   walletName: string;
   note: string;
   date: string;
@@ -76,7 +78,7 @@ export async function hydrateOrSeedFromSupabase(
   monthlyIncomeUsd: number;
   monthlyExpenseUsd: number;
 }> {
-  let { data: accRows, error: accErr } = await supabase
+  const { data: accRows, error: accErr } = await supabase
     .from('accounts')
     .select('id, name, type, currency, current_balance')
     .eq('user_id', userId)
@@ -84,20 +86,7 @@ export async function hydrateOrSeedFromSupabase(
 
   if (accErr) throw accErr;
 
-  if (!accRows || accRows.length === 0) {
-    const seedPayload = DEFAULT_SEED_ACCOUNTS.map((a) => ({
-      ...a,
-      user_id: userId,
-    }));
-    const { data: inserted, error: seedErr } = await supabase
-      .from('accounts')
-      .insert(seedPayload)
-      .select('id, name, type, currency, current_balance');
-    if (seedErr) throw seedErr;
-    accRows = inserted ?? [];
-  }
-
-  const wallets: SyncedWallet[] = accRows.map((r) => ({
+  const wallets: SyncedWallet[] = (accRows ?? []).map((r) => ({
     id: String(r.id),
     name: String(r.name),
     currency: r.currency as Currency,
@@ -207,10 +196,12 @@ export async function hydrateOrSeedFromSupabase(
       const [catPart, ...rest] = rawNote.split(' · ');
       return {
         id: String(t.id),
+        accountId: String(t.account_id),
         type: t.type as 'income' | 'expense',
         category: catPart || (t.type === 'income' ? 'Ingreso' : 'Gasto'),
         amount: Number(t.amount) || 0,
         currency: t.currency as Currency,
+        amountInBaseUsd: Number(t.amount_in_base_currency) || 0,
         walletName: walletNameMap.get(String(t.account_id)) ?? 'Billetera',
         note: rest.join(' · '),
         date: new Date(String(t.date)).toLocaleDateString('es-VE', {
@@ -282,6 +273,20 @@ export async function syncWalletBalance(
     .from('accounts')
     .update({ current_balance: Math.round(newBalance * 100) / 100 })
     .eq('id', accountId);
+}
+
+export async function deleteSupabaseWallet(
+  supabase: SupabaseClient,
+  accountId: string
+): Promise<void> {
+  await supabase.from('accounts').delete().eq('id', accountId);
+}
+
+export async function deleteSupabaseTransaction(
+  supabase: SupabaseClient,
+  txId: string
+): Promise<void> {
+  await supabase.from('transactions').delete().eq('id', txId);
 }
 
 export async function recordSupabaseTransaction(
